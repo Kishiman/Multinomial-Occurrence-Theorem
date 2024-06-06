@@ -1,0 +1,324 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% % Lines starting with % are comments, which are ignored.
+% % This is a handy way of indicating the date and version of
+% % your document, to wit:
+% %
+% % LaTeX sample file
+% % Modified March, 2002
+% %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% % Title and author(s)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Multinomial Recurrence Theorem\\
+Mathematical Part}
+
+%%% first author
+\author{
+Fares Manai
+	\thanks{
+		Software Engineer,
+		Ecole National des Ingenieures de Tunis,
+		fares.manai@etudiant-enit.utm.tn
+	}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{article}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% %
+% % The next command allows your in import encapsulated
+% % postscript files, .epsf or .eps files, which
+% % contain vector graphic image data.
+% %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{graphicx}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+
+
+
+\usepackage{epsfig} %% for loading postscript figures
+\usepackage{mathtools}
+
+\usepackage{nomencl}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% % We use newtheorem to define theorem-like structures
+% %
+% % Here are some common ones. . .
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{scolium}{Scolium}   %% And a not so common one.
+\newtheorem{definition}{Definition}
+\newenvironment{proof}{{\sc Proof:}}{~\hfill QED}
+\newenvironment{AMS}{}{}
+\newenvironment{keywords}{}{}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% %   The first thanks indicates your affiliation
+% %
+% %  Just the name here.
+% %
+% % Your mailing address goes at the end.
+% %
+% % \thanks is also how you indicate grant support
+% %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\makenomenclature
+
+
+\begin{document}
+
+\maketitle
+%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% abstract, keywords and Subject classification are optional.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+	{\it 
+        .\\
+		This theorem proposes a new equation for calculating the $n$th term of a standard Recurssive Sequence of $p$th order.\\
+		
+	
+	}
+\end{abstract}
+
+
+%\end{AMS}
+
+%%%%%%%%%%%%%%%%%%%%%%
+% % Here is the start of the Text
+%%%%%%%%%%%%%%%%%%%%%%
+ \newpage
+
+\section{Introduction}
+\subsection{Linear recursive sequence}
+To begin, let's establish the definition of a linear recursive sequence. Given an initial sequence $(u_i){0 \leq i < p}$ and a finite sequence of constants $(a_i){0 < i \leq p}$,
+$u(n)$ is a reccurssive sequence of order $p$ if:\\
+\begin{equation}\label{RS}
+         u(n)= \left\{ \begin{array}{ll}
+                          u_i & {,n < p.} \\
+                         \sum_{i=1}^{p}a_i u(n-i) & {,n \geq p.}
+                         \end{array} \right.
+   \end{equation}
+ \\
+ \textbf{Exemple:}
+An example is the Fibonacci sequence:
+\begin{equation}
+Fib(n)=Fib(n-1)+Fib(n-2), Fib(0)=Fib(1)=1
+\end{equation}
+$Fib:1,1,2,3,5,8,13,21,34,55,89,144,233..$
+\\
+\\Expressing $u_n$ and its first $p$ initial values can be achieved with the  matricial standarization:
+ \begin{equation}
+ 
+ \begin{bmatrix}
+  u_{n-p}  \\
+  u_{n-p+1}  \\
+  \vdots    \\
+  u_{n}  
+ \end{bmatrix}
+ =
+ \begin{bmatrix}
+  0 & 0 & \cdots & 0 & 0 \\
+  1 & 0 & \cdots & 0 & 0 \\
+  0 & 1 & \cdots & 0 & 0\\
+  \vdots  & \vdots  & \ddots & \vdots & \vdots  \\
+    0 & 0 & \cdots & 1  & 0 \\
+
+  a_{1} & a_{2} & \cdots &a_{p-1} & a_{p} 
+ \end{bmatrix}^{(n-p)}
+ \begin{bmatrix}
+  u_{0}  \\
+  u_{1}  \\
+  \vdots    \\
+  u_{p}  
+ \end{bmatrix}
+ \end{equation}\\
+\\
+What I propose is of similar objective, a new formula to express recurssive sequences, and establish relationships between formula an existing expressions.\\
+\subsection{Linear Sequences space}
+We have defined a reccurssive sequence of $p$th order with two parameters, the polynome $P(x)=(\alpha_i)_p$ of dimension $p$ and a vector $(v_i)_p$ of length $p$ with the following equation:\\
+\begin{equation}\label{RS}
+         u(n)= \left\{ \begin{array}{ll}
+                          v_i & {,n < p.} \\
+                         \sum_{i=1}^{p}\alpha_i*u(n-i) & {,n \geq p.}
+                         \end{array} \right.
+\end{equation}
+so we can define the dimension of all recurssive sequences as $RS^p=V^pxP^p$\\
+however we are interested in recurssive sequences that share the same polynome $P$, and therfore we will define $RS(P)$ as the space of RSs of the polynome $P$.
+\begin{lemma}
+$(RS(P),C,+,.)$ is a linear space\\
+\begin{equation}\label{RS}
+         (a U(x)+b U(y))(n)=U(a.x+b.y)(n)\\
+\end{equation}
+This is a given conclusion given the previous matrix equation.
+\end{lemma}
+this lemma is critical for the following theory. Where we will try to approach a general problem with two diffrent methods, and eventually assert an equivalence relationship between them to finally reach the theory's goal.
+
+
+\newpage
+\section{The Mathematical Theory:Multinomial Occurrence Set}
+My approach would be to represent the problem in question, prove that is solvable by first a recurrsive sequence and second using what I call an Occurrence Set and and Multinomials, hence the name Multinomial Occurrence Set.\\
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{The Hopping Rabbit Problem}
+
+George has a rabbit in his yard, it can only be positioned in a single dimensional sequence of positions\\ $ (p_i)_{i=0}^\infty $, Goerge's rabbit is capable of performing 1 to $p$  different hops, the $x$th hop moves it \textbf{specifically} $x$ fields in the positive direction\\
+
+George trained his rabbit to hop in certain episodes $(e(n)_k)$ of length $n$, in each episode the rabbit starts at $p_0$ and hops till he reach speciffically $p_n$ . However, each episode has a unique sequence of positions $(p_i)$.\\
+
+ George gives each episode $e(n)_k$ a score $(s_k)$ , the way he calculates its score is simple, he has a sequene of $p$ coefficients $(a_j)_{j=1}^p$, The score starts at $1$,  each time the rabbit hops by a distance $x \in \left[1 .. \textit{p}\right]$ , he multiplies $s$ by $a_x$.\\
+
+George wants to know the total score of all the episodes his rabbit performs for a given target $n$.\\
+$HRP(n,p,(a)_i)=?$
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Recursive Sequence Resolution}
+Let's consider the following method to solve the hoping Rabbit Problem, given that the rabbit will eventually reach the last field $p_n$ in his last hop, let's divide all the episodes based on the before last field the rabbit has reached before performing the last hop.\\
+Taking into account that the rabbit has a maximum hop distance of $p$, the episodes are subdivided into $p$ subsets $(E(n)_i)$, Where each set $E(n)_i$ considers that the rabbit have accomplished all the possible paths to reach $p_{n-i}$ and performed the $i$th hop $j_i$. Using the scoring method on each subset $E(n)_i$ and multipling the result $s_i$ by the coefficient $a_i$ and summing the resulting scores will eventually give us the final solution.\\
+Hence it becomes clear that $E(n)_i$ represents the episodes the rabbit has performed for the same problem with $n'=n-i$,
+Therefore we can conclude the following recursion equation:
+\begin{equation}
+HRP(n,p,a)=\sum_{i=1}^{p}a_i*HRP(n-i,p,(a)_i)
+\end{equation}
+
+\subsection{Multinomial Occurrence Set}
+Let's define the following sets:\\
+\begin{equation}
+
+SEQ(n)=\cup_{i=1}^{n} \mathbb{N}^i
+\end{equation}
+\\
+A path $(j_i)$ is a sequence of $\mathbb{N}$ where the sum equal to $n$, as $j_i$ describes the $i$th hop that the rabbit has performed in a given episode.\\
+So we define the set of all possible paths as follows:
+\begin{equation}
+PATH(n,p)=\{(j_i) \in SEQ(n) , \forall i, 1\leq j_i \leq p , \sum_i j_i=n \}
+\end{equation}
+
+\begin{lemma}
+	each episode performed by the rabbit refers to an element in $PATH(n,p)$.
+\end{lemma}
+\textbf{Exemple:}
+$episode e=(0,1,3,5,6,9,10) <=> path p =(1,2,2,1,3,1)$
+
+Let be the following functions:\\
+
+$Score: PATH(n,p),\mathbb{C}^p \rightarrow \mathbb{C}$\\
+\begin{equation}
+Score(j,a)=\prod_{x \in s} a_x
+\end{equation}
+
+\begin{lemma}
+	for each episode, Score((j),(a)) is equal to the score defined by George given his method where $(a_i)$ are his scoring coefficients 
+\end{lemma}
+We can conclude so far that the solution to "The hoping Rabbit Problem" can be written as follows
+
+\begin{equation}
+HRP(n,p,a)=\sum_{j \in PATH(n,p)} Score(j,a)
+\end{equation}
+
+Given a $j \in PATH(n,p)$, performing any permutation between any number of its elements will result in a another $j' \in PATH(n,p)$ where $Score(j,a)=Score(j',p)$. 
+Therefore we are more interested in the number of occurrences of each hop x in $j$ rathe than its position.\\
+To reach that objective, we define the following sets and functions:\\
+\begin{equation}
+OS(n,p)=\{(x_i)_1^p, \sum_{i=1}^{p} i*x_i=n \}
+\end{equation}
+OS(n,p) is what I call an Occurrence Set,as each element $o \in OS(n,p)$ describes a set of paths that share the same Occurrence of each hop performed, thus the constraint that $\sum o_i*i=n$\\
+Since we have established that such paths share the same score, we can define a function that gives us that score from an Occurrence $o$.\\
+\begin{equation}
+OccurrenceScore(o,a)=\prod_{1}^{p} a_i^{o_i}
+\end{equation}
+
+Now let's consider a function from OS(n,p) to P(PATH(n,p)) that from an Occurrence $o$ gives a set of all the  paths that corresponds to the same Occurrence, since it gives all the possible allocations of a fixed collection of hops, we name it "alloc":\\
+$Alloc: {OS(n,p) \rightarrow P(PATH(n,p))$
+\begin{equation}
+Alloc(o)=\{s \in PATH(n,p), Occ(s)=o\}
+\end{equation}
+The reason we established this function is because we are intrested in the size of $Alloc(o)$ for $o \in OS(n,p)$. We can rewrite our solution diffrently as follows:
+
+\begin{equation}
+HRP(n,p,a)=\sum_{o \in OS(n,p)} OccurrenceScore(o,a)*size(Alloc(o))
+\end{equation}
+Having established that, we have two challenges, how to format $o \in OS(n,p)$ and finding the size(Alloc(o)).\\
+The first is through the following expression:\\
+\begin{equation}
+\sum_{k_2=0}^{(n)/2} ... \sum_{k_i=0}^{(n-\sum_{j=2}^{i-1}j*k_j)/i} ... \sum_{k_{p}=0}^{(n-\sum_{j=2}^{p-1}j*k_j)/{p}}}\\
+\end{equation}
+which will I will abriviate to the following:\\
+\begin{equation}
+[\sum_{k_i=0}^{(n-\sum_{j=1}^{i-1}j*k_j)/i}]_2^p\\
+\end{equation}
+Now to understand this expression, let's return to our definition of $OS(n,p)$ which contains all sequences of size $p$ that have the following constraint $\sum o_i*i=n$. The previous expression gives us exact constraint over $k_i for  1 <  i \leq p$, the first index $k_1$ can be deduced by substracting $n$ from the sum $(k_i)_2^{p}$, the reason we left the first index to the last is because it can fit to any "leftover" from the other indexs, thus at the end of the embedded sums we will have  $k \in OS(n,p)$\\
+
+\begin{equation}
+HRP(n,p,a)=[\sum_{k_i=0}^{(n-\sum_{j=1}^{i-1}j*k_j)/i}]_2^p OccurrenceScore(k,a)*size(Alloc(k))
+\end{equation}\\
+Now for the Second part, finding size(Alloc(k)). Since this is a problem of allocation I will be using Multinomials to achieve this goal.\\
+First, let's consider $y=\sum_1^p k_i$, $y$ in our case represents the total number of hops performed.\\
+Thus we want to allocate for each $i$, $k_i$ elemnets in $y$.\\
+We start by allocating $k_1$ in y. the number of possibilities is $\binom{y}{k_1}$, for the $k_2$ we do the same right? well not really since $k_1$ places has already been occuppied, so for $k_2$ the number of possibilities will be $\binom{y-k_1}{k_2}$ etc. Following this logic we can multiply all the seperate Multinomials to achieve the total number of possibilities in the following format:\\
+\begin{equation}
+Size(Alloc(k))=\prod_1^{p-1}(\binom{y-\sum_{j=1}^{i-1}k_j}{k_i})
+\end{equation}\\
+You may have noticed that I used k from 1 to $p-1$, well it is sufficient to have $p-1$ allocations since the last will be left with only 1 possibility, and since $y=\sum_1^p k_i$ and $k_1=n-\sum_{i=2}^{p}i*k_i$ then:\\
+\begin{equation}
+y=n-\sum_{i=2}^{p}i*k_i+\sum_2^p k_i=n-\sum_{i=2}^{p}(i-1)*k_i.\\
+\end{equation}
+\begin{equation}
+=>Size(Alloc(k))=\binom{n-\sum_{i=2}^{p}(i-1)*k_i}{n-\sum_{i=2}^{p}i*k_i} \prod_2^{p-1}(\binom{\sum_{j=i}^{p}k_j}{k_i})\\
+\end{equation}
+Reminder: $n=\sum_{i=1}^{p}i*k_i$\\
+We can achieve the final formula:\\
+\begin{equation}
+Man(n,p,a)=[\sum_{k_i=0}^{(n-\sum_{j=1}^{i-1}j*k_j)/i}]_2^p\binom{n-\sum_{i=2}^{p}(i-1)*k_i}{n-\sum_{j=2}^{p}j*k_j} \prod_2^{p-1}(\binom{\sum_{j=i}^{p}k_j}{k_i})\prod_{2}^{p} a_i^{k_i}a_i^{n-\sum_{j=2}^{p}j*k_j}\\
+\end{equation}\\
+Where $Man(n,p,a)=HRP(n,p,a)$ is the main function that will be used in my theory of Multinomial Occurrence Set.
+\newpage
+\subsection{Multinomial Occurrence Set Theory}
+
+\begin{theorem}\label{BinomOccSet}
+    For every reccurssive sequence of order $p$, coefficients $a_i$ and initial values $u_i$, defined as:\\
+    \begin{equation}
+         u(n)= \left\{ \begin{array}{l l}
+                          u_i & {,n < p.} \\
+                         \sum_{i=1}^{p}a_i*u(n-i) & {,n \geq p.}
+                         \end{array} \right.
+   \end{equation}
+   then:\\
+   \begin{equation}\label{BOS}
+         u(n)= \left\{ \begin{array}{ll}
+                          u_i & {,n < p.} \\
+                         \sum_{i=0}^{p-1}\sum_{j=0}^{i}a_{p-j}Man(n-p+j-i,p,a)*u_i & {,n \geq p.}
+                         \end{array} \right.
+   \end{equation}
+   where:\\
+   $
+Man(n,p,a)=0, n<0\\
+Man(0,p,a)=1\\
+
+Man(n,p,a)=[\sum_{k_i=0}^{(n-\sum_{j=1}^{i-1}j*k_j)/i}]_2^p\binom{n-\sum_{i=2}^{p}(i-1)*k_i}{n-\sum_{j=2}^{p}j*k_j} \prod_2^{p-1}(\binom{\sum_{j=i}^{p}k_j}{k_i})\prod_{2}^{p} a_i^{k_i}a_i^{n-\sum_{j=2}^{p}j*k_j}\\
+$                         
+\end{theorem}
+Having introduced the theory of Multinomial Occurrence set for Reccurssive Sequences. It is even more interesting to point to special property of the MAN function, which is obviously that the function is reccurssive itself, but also subdivdable, as the following relationsship clearifies:\\
+for any $ n,m \in \mathbb{N}\\
+MAN(n+m)=MAN(n)*MAN(m)+\sum_{i=1}^{p-1}\sum_{j=1}^{p-i}a_{i+j}Man(n-i)*Man(m-j)\\
+$
+This property will be further explored in the Algorithmical Part, as it would have major impact on optimization, nevertheless it was worth noting.
+\section{Conclusion}
+As I worked on this theory, I found that the most fluent proof is through using logic, which is why less details has been provided as I would assume some steps can easily be deduced following the same reasoning. However I am willing to invest time to more apporperly prove the theory and work on its aftermath if it receives sufficient mathematical interest.\\
+As the second part is in progress, I trust it will introduce more optimized approach toward calculating recurssive sequences in the world of Information Technology.\\
+
+
+
+
+
+
+\section*{About the author:}
+	3rd year Student in Artificial Intelligence,
+	Ecole National des Ingenieures de Tunis
+
+
+\end{document}

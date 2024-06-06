@@ -1,0 +1,518 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% % Lines starting with % are comments, which are ignored.
+% % This is a handy way of indicating the date and version of
+% % your document, to wit:
+% %
+% % LaTeX sample file
+% % Modified March, 2002
+% %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% % Title and author(s)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\title{Multinomial Recurrence Theorem\\
+Mathematical Part}
+
+%%% first author
+\author{
+Fares Manai
+	\thanks{
+		Software Engineer,
+		Ecole National des Ingenieures de Tunis,
+		fares.manai@etudiant-enit.utm.tn
+	}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{article}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% %
+% % The next command allows your in import encapsulated
+% % postscript files, .epsf or .eps files, which
+% % contain vector graphic image data.
+% %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{graphicx}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{hyperref}
+
+
+
+\usepackage{epsfig} %% for loading postscript figures
+\usepackage{mathtools}
+
+\usepackage{nomencl}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% % We use newtheorem to define theorem-like structures
+% %
+% % Here are some common ones. . .
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{scolium}{Scolium}   %% And a not so common one.
+\newtheorem{definition}{Definition}
+\newenvironment{proof}{{\sc Proof:}}{~\hfill QED}
+\newenvironment{AMS}{}{}
+\newenvironment{keywords}{}{}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% %   The first thanks indicates your affiliation
+% %
+% %  Just the name here.
+% %
+% % Your mailing address goes at the end.
+% %
+% % \thanks is also how you indicate grant support
+% %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\makenomenclature
+
+
+\begin{document}
+
+\maketitle
+%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% abstract, keywords and Subject classification are optional.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+	{\it 
+        .\\
+		This theorem proposes a new equation for calculating the $n$th term of a standard Recurssive Sequence of $p$th order.\\
+		
+	
+	}
+\end{abstract}
+
+
+%\end{AMS}
+
+%%%%%%%%%%%%%%%%%%%%%%
+% % Here is the start of the Text
+%%%%%%%%%%%%%%%%%%%%%%
+ \newpage
+
+\section{Introduction}
+\subsection{Linear recursive sequence}
+To begin, let's establish the definition of a linear recursive sequence. Given an initial sequence $(u_i){0 \leq i < p}$ and a finite sequence of constants $(\alpha_i){0 < i \leq p}$,
+$u(n)$ is a reccurssive sequence of order $p$ if:\\
+\begin{equation}\label{RS}
+         u(n)= \left\{ \begin{array}{ll}
+                          u_i & {,n < p.} \\
+                         \sum_{i=1}^{p}\alpha_i u(n-i) & {,n \geq p.}
+                         \end{array} \right.
+   \end{equation}
+ \\
+ \textbf{Exemple:}
+An example is the Fibonacci sequence:
+\begin{equation}
+Fib(n)=Fib(n-1)+Fib(n-2), Fib(0)=Fib(1)=1
+\end{equation}
+$Fib:1,1,2,3,5,8,13,21,34,55,89,144,233..$
+\\
+\\Expressing $u_n$ and its first $p$ initial values can be achieved with the  matricial standarization:
+ \begin{equation}
+ 
+ \begin{bmatrix}
+  u_{n-(p-1)}  \\
+  u_{n-(p-1)+1}  \\
+  \vdots    \\
+  u_{n}  
+ \end{bmatrix}
+ =
+ \begin{bmatrix}
+  0 & 1 & \cdots  & 0 \\
+  \vdots  & \vdots  & \ddots  & \vdots  \\
+    0 & 0 & \cdots   & 1 \\
+
+  \alpha_{p} & \alpha_{p-1} & \cdots & \alpha_{1} 
+ \end{bmatrix}^{(n-(p-1))}
+ \begin{bmatrix}
+  u_{0}  \\
+  u_{1}  \\
+  \vdots    \\
+  u_{p-1}  
+ \end{bmatrix}
+ \end{equation}\\
+\\
+What I propose is of similar objective, a new formula to express recurssive sequences, and establish relationships between formula an existing expressions.\\
+\subsection{Linear Sequences space}
+We have defined a reccurssive sequence of $p$ th order with two parameters, the polynomial $P(x)=(\alpha_i)$ of dimension $p$ and a vector $(v_i)$ of length $p$ with the following equation:\\
+\begin{equation}\label{RS}
+         u(n)= \left\{ \begin{array}{ll}
+                          v_i & {,n < p.} \\
+                         \sum_{i=1}^{p}\alpha_i*u(n-i) & {,n \geq p.}
+                         \end{array} \right.
+\end{equation}
+so we can define the dimension of all recurssive sequences as $RS^p=V^pxP^p$\\
+however we are interested in recurssive sequences that share the same polynomial $P$, and therfore we will define $RS(P)$ as the space of RSs of the polynomial $P$.
+\begin{lemma}
+$(RS(P),C,+,.)$ is a linear space\\
+\begin{equation}\label{RS}
+         (a U(x)+b U(y))(n)=U(a.x+b.y)(n)\\
+\end{equation}
+\end{lemma}
+This is true given the previous matrix equation.
+
+
+
+\section{Multinomial Occurrence Theory}
+
+\subsection{Linear distribution}
+We want to distribute all the multiplication of sum in the expression of $u_n$ until we reach a weighted sum in function of its initial values. It follows a similar method to the \href{https://en.wikipedia.org/wiki/Multinomial_theorem}{Multinomial theorem}
+\begin{equation}
+    
+(x_1 + x_2 + \ldots + x_p)^n = \sum_{k_1 + k_2 + \ldots + k_p = n} \binom{n}{k_1, k_2, \ldots, k_p} \cdot x_1^{k_1} \cdot x_2^{k_2} \cdot \ldots \cdot x_p^{k_p}
+
+\end{equation}
+
+we define \\
+$PATH(n,p)=\{(j_i) \in SEQ(n) , \forall i, 1\leq j_i \leq p , \sum_i j_i=n \}$ \\
+as the set of all possible sequences of terms in $[1,p]$ where the sum of the terms equals to $n$
+we propose that the distribution of multiplication in the recursive sequence from the $n$ term to the $k (<n)$  term is the sum of all possible paths from $n-k$ where the weight for each path is the product of  $\alpha_i$ for each term $i$  the sequence. We call this function Manaian and define it as follows
+\begin{equation}
+Man(n,p,\alpha)=0, n<0\\
+Man(0,p,\alpha)=1\\
+Man(n,p,\alpha)=\sum_{k \in PATH(n,p)}^{} \prod_{i \in k}^{} \alpha_i\\
+\end{equation}
+the obstacle is that the initial values of the sequences are independent and don't be distributed, for example we can not express $u_2=a-1u_1+\alpha_2u_0$.
+To determine all the distributions to $u_0$ we can calculate the the distributions from $u_n$ to $u_p$ and multiply it by $\alpha_p$ since $u_p$ is the only term that distributes to $u_0$\\
+for $u_1$ there are only two terms $u_^p$ and $u_(p+1)$, thus all distributions to $u_1$ equals the union of distributions from $u_n$ to $u_p$ multiplied by $\alpha_(p-1)$ and distributions from $u_n$ to $u_(p+1)$ multiplied by $\alpha_p$.\\
+with this logic we can express $u_n$ as the weighted sum of the initial $p$ values as follows: 
+
+\begin{theorem}\\
+    
+\\
+    For every reccurssive sequence of order $p$, coefficients $\alpha_i$ and initial values $u_i$, defined as:\\
+    \begin{equation}
+         u(n)= \left\{ \begin{array}{l l}
+                          u_i & {,n < p.} \\
+                         \sum_{i=1}^{p}\alpha_i*u(n-i) & {,n \geq p.}
+                         \end{array} \right.
+   \end{equation}
+   then:\\
+   \begin{equation}\label{MOS}
+         u(n)= \left\{ \begin{array}{ll}
+                          u_i & {,n < p.} \\
+                         \sum_{i=0}^{p-1}\sum_{j=p-i}^{p}Man(n-j-i,p,\alpha)\alpha_{j}u_i & {,n \geq p.}
+                         \end{array} \right.
+    
+   \end{equation}
+where:\\
+$
+PATH(n,p)=\{(j_i) \in SEQ(n) , \forall i, 1\leq j_i \leq p , \sum_i j_i=n \}
+$
+and
+$
+Man(n,p,\alpha)=0, n<0\\
+Man(0,p,\alpha)=1\\
+Man(n,p,\alpha)=\sum_{k \in PATH(n,p)}^{} \prod_{i \in k}^{} \alpha_i\\
+$
+
+\end{theorem}
+\subsubsection{proof}
+First we will prove the recursive property of $Man(n,p,\alpha)$:
+\begin{lemma}\\
+\begin{equation}
+    Man(n,p,\alpha)=\sum_{i=1}^{p}\alpha_i Man(n-i,p,\alpha)
+    
+\end{equation}
+
+\end{lemma}
+\\
+To prove:
+\[
+Man(n,p,\alpha) = \sum_{i=1}^{p} \alpha_i \cdot Man(n-i,p,\alpha)
+\]
+
+Consider the cases:
+
+\begin{enumerate}
+    \item For \(n < 0\), \(Man(n,p,\alpha) = 0\) (given in the definition).
+    \item For \(n = 0\), \(Man(0,p,\alpha) = 1\) (given in the definition).
+\end{enumerate}
+
+Now, let's consider the case \(n \geq p\):
+
+\begin{align*}
+Man(n,p,\alpha) &= \sum_{k \in PATH(n,p)} \prod_{i \in k} \alpha_i \\
+&= \sum_{k \in PATH(n,p)} \alpha_{j_1} \cdot \alpha_{j_2} \cdot \ldots \cdot \alpha_{j_m} \quad \text{(where \(k = \{j_1, j_2, \ldots, j_m\}\))} \\
+&= \sum_{j_1=1}^{p} \sum_{k' \in PATH(n-j_1,p)} \alpha_{j_1} \cdot \prod_{i \in k'} \alpha_i \quad \text{(grouping all paths by their first term \(j_1\))} \\
+&= \sum_{j_1=1}^{p} \alpha_{j_1} \cdot Man(n-j_1,p,\alpha) \quad \text{(using the definition of \(Man(n,p,\alpha)\))} \\
+&= \sum_{i=1}^{p} \alpha_i \cdot Man(n-i,p,\alpha) \quad \text{(renaming \(i = j_1\))}
+\end{align*}
+
+This completes the proof for the recursion relation:
+\[
+Man(n,p,\alpha) = \sum_{i=1}^{p} \alpha_i \cdot Man(n-i,p,\alpha)
+\]
+
+\\
+
+\textbf{Proving}
+\\
+$
+u(n) = \sum_{i=0}^{p-1}\sum_{j=p-i}^{p}Man(n-j-i,p,\alpha)\alpha_{j}u_i
+$
+
+Assume that the main theorem holds for \(n\) (inductive hypothesis):
+
+
+Now, let's consider \(u(n+1)\) using the recursive definition:
+
+\begin{align*}
+u(n+1) &= \sum_{k=1}^{p} \alpha_i u(n+1-k) \\
+&= \sum_{k=1}^{p} \alpha_k \left(\sum_{i=0}^{p-1}\sum_{j=p-i}^{p}Man((n+1-k)-j-i,p,\alpha)\alpha_{j}u_i\right) \quad \text{(by the inductive hypothesis)} \\
+&= \sum_{i=0}^{p-1}\sum_{j=p-i}^{p} \left(\sum_{k=1}^{p}\alpha_k Man(n+1-k-j-i,p,\alpha)\right) \alpha_{j}u_i \quad \text{(shifting independent sums)} \\
+&= \sum_{i=0}^{p-1}\sum_{j=p-i}^{p} Man(n-j-i,p,\alpha) \alpha_{j}u_i \quad \text{(using the recursive property of Manaian}
+\end{align*}
+
+Now, we can express \(u(n+1)\) in the form given by theory:
+\[
+u(n+1) = \sum_{i=0}^{p-1}\sum_{j=p-i}^{p} Man((n+1)-j-i,p,\alpha)\alpha_{j}u_i
+\]
+\newpage
+\subsection{Multinomial Occurrence}
+The Multinomial occurrence theorem is an optimal expression of the Manaian function by grouping  paths on $PATH(n,p)$ that gives the same product.
+for example:\\
+$
+PATH(3,2)=\{(3) (2,1) (1,2) (1,1,1)\}
+$\\
+the 2 paths $(2,1) (1,2)$ will yield the same product \alpha_{1} \alpha_{2}.
+\\
+
+Given a path $j \in PATH(n,p)$, performing any permutation between any number of its terms will result in a another $j' \in PATH(n,p)$ where\\
+$
+\prod_{k \in j}^{} \alpha_k = \prod_{k \in j'}^{} \alpha_k
+$\\
+
+Therefore we are more interested in the number of occurrences of possible value $x \in [1,p]$ in $j$ rather than their position.\\
+To reach that objective, we define the following set:\\
+\begin{equation}
+OS(n,p)=\{(o_k)_1^p, \sum_{k=1}^{p} k*o_k=n \}
+\end{equation}
+
+$OS(n,p)$ is what I call an Occurrence Set, as each sequence $o \in OS(n,p)$ is of size $p$ and $(o)_k , k \in [1,p]$ describes the number Occurrences $k$ performs in a path, also know as the sum of Kronecker delta function. thus the constraint that $\sum o_k*k=n$\\
+
+we define\\
+
+$Occ: {PATH(n,p) \rightarrow OS(n,p))}$
+\begin{equation}
+Occ(p)=o, o_k=N_k(p); \\
+where \\
+N_x(s) = \sum_{k=1}^{\text{length}(s)} \delta_{x, s_k}
+\end{equation}
+$Occ^{-1}: {OS(n,p) \rightarrow P(PATH(n,p))}$
+\begin{equation}
+Occ^{-1}(o)=\{j \in PATH(n,p), Occ(j)=o\}
+\end{equation}
+
+
+since each path $j \in PATH(n,p)$ can be mapped to an Occurrence $o$ on $OS(n,p)$
+we can rewrite the Manaian as follows:
+\begin{equation}
+Man(n,p,\alpha)=\sum_{o \in OS(n,p)}^{} \lvert Occ^{-1}(o) \rvert \prod_{i=1}^{p} \alpha_i^{o_i}
+\end{equation}
+where
+$\lvert Occ^{-1}(o) \rvert$ is the cardinal of the set of paths of the Occurrence o.\\
+Since we have established that such paths share the same score, we can define a function that gives us that score from an Occurrence $o$.\\
+\\
+\textbf{I am not gonna sugar coat it!}\\
+\begin{align*}
+\lvert Occ^{-1}(o) \rvert&=\binom{\sum_{k=1}^{p} o_k}{o_k}\\
+&=\frac{(\sum_{k=1}^{p} o_k)!}{(\prod_{k=1}^{p} o_k!)} 
+\end{align*}
+\textbf{Generelization}\\
+
+we introduce the superset of Occurence Sets:\\
+$OS(n)=OS(n,n)=\{(o_k) \geq 0, \sum_{k=1}^{n} k o_k=n \}$ 
+the superset includes occurences with $o_k>0, k>p$, these terms will be nullified in the Manaian as $\alpha_k=0, k>p$.\\
+we can abbreviate $Man(n,p,\alpha_i)$ to $Man(n,\alpha_i)=Man(n,n,\alpha_i)$ and the General Multinomial Occurrence Theorem states:\\
+
+\begin{theorem}    
+\\
+    For every reccurssive sequence of order $p$, coefficients $\alpha_i$ and initial values $u_i$, defined as:\\
+    \begin{equation}
+         u(n)= \left\{ \begin{array}{l l}
+                          u_i & {,n < p.} \\
+                         \sum_{i=1}^{p}\alpha_iu(n-i) & {,n \geq p.}
+                         \end{array} \right.
+   \end{equation}
+   then:\\
+   \begin{equation}\label{MOS}
+         u(n)= \left\{ \begin{array}{ll}
+                          u_i & {,n < p.} \\
+                         \sum_{i=0}^{p-1}\sum_{j=p-i}^{p}Man(n-j-i,\alpha)\alpha_{j}u_i & {,n \geq p.}
+                         \end{array} \right.
+    
+   \end{equation}
+where:\\
+$
+OS(n)=\{(o_k) \geq 0, \sum_{k=1}^{n} k*o_k=n \}
+$
+\\
+and\\
+$
+Man(n,\alpha_i)=0, n<0\\
+Man(n,\alpha_i) =\sum_{o \in OS(n)}^{} \binom{\sum_{}^{} o_k}{o_k} \prod_{k=1}^{n} \alpha_k^{o_k}\\
+\\
+= \sum_{k_1 + 2\cdot k_2 + \ldots + n\cdot k_n = n} \binom{k_1+ k_2+\ldots+ k_n}{k_1, k_2, \ldots, k_n} \cdot \alpha_1^{k_1} \cdot \alpha_2^{k_2} \cdot \ldots \cdot \alpha_n^{k_n}\\
+$
+\end{theorem}
+
+
+
+\subsection{Matricial Equivalance}
+
+Based on the established Multinomial occurence theorem for reccursive sequence, we can express the matrix standarization in function of the Manaian function
+
+ \begin{equation}
+ 
+ \begin{bmatrix}
+  u_{n-(p-1)}  \\
+  u_{n-(p-1)+1}  \\
+  \vdots    \\
+  u_{n}  
+ \end{bmatrix}
+ =
+ \begin{bmatrix}
+  0 & 1 & \cdots  & 0 \\
+  \vdots  & \vdots  & \ddots  & \vdots  \\
+    0 & 0 & \cdots   & 1 \\
+
+  \alpha_{p} & \alpha_{p-1} & \cdots & \alpha_{1} 
+ \end{bmatrix}^{(n-(p-1))}
+ \begin{bmatrix}
+  u_{0}  \\
+  u_{1}  \\
+  \vdots    \\
+  u_{p-1}  
+ \end{bmatrix}
+ \\
+ =
+ \begin{bmatrix}
+  R_0 \\
+  R_1 \\
+  \vdots\\
+  R_{p-1}
+ \end{bmatrix} \begin{bmatrix}
+  u_{0}  \\
+  u_{1}  \\
+  \vdots    \\
+  u_{p-1}  
+ \end{bmatrix}
+ % \begin{bmatrix}
+ %  0 & 1 & \cdots  & 0 \\
+ %  \vdots  & \vdots  & \ddots  & \vdots  \\
+ %    0 & 0 & \cdots   & 1 \\
+
+ %  Man(n-p,\alpha)\alpha_{p} & Man(n-p,\alpha)\alpha_{p-1}+Man(n-p-1,\alpha)\alpha_{p} & \cdots & \sum_{j=1}^{p}Man(n-j-(p-1),\alpha)\alpha_{j} 
+ % \end{bmatrix}
+ where:\\
+
+ R_r_c= \left\{ \begin{array}{ll}
+                  \delta_{r+n-(p-1), c} & {,r < 2p-n-1.} \\
+                 \sum_{j=p-c}^{p}Man((n-(p-1)+r)-j-c,\alpha)\alpha_{j} & {,r \geq 2p-n-1.}
+                 \end{array} \right.
+ \end{equation}\\
+\\
+the row $R_r$ represents the $u_{n-(p-1)+r}$ in function of the initial $u_c$\\
+$u_{n-(p-1)+r}=\sum_{c=0}^{p-1} R_r_c u_c$\\
+to apply the recursion:\\
+$n-(p-1)+r\geq p=>r \geq 2p-n-1$\\
+\\
+$R_r_c$ is the correspondent coefficient to $u_c$:\\
+\\
+$R_r_c=\sum_{j=p-c}^{p}Man((n-(p-1)+r)-j-c,\alpha)\alpha_{j}$\\
+\\
+otherwise for $r < 2p-n-1$:\\
+$R_r_c=1=>n-(p-1)+r=c\\
+=> R_r_c=\delta_{n-(p-1)+r, c}$\\
+\begin{equation}
+     \begin{bmatrix}
+  0 & 1 & \cdots  & 0 \\
+  \vdots  & \vdots  & \ddots  & \vdots  \\
+    0 & 0 & \cdots   & 1 \\
+
+  \alpha_{p} & \alpha_{p-1} & \cdots & \alpha_{1} 
+ \end{bmatrix}^{N}
+ \\
+ =\begin{bmatrix}R_r_c(N)\end{bmatrix}=\left\{ \begin{array}{ll}
+                  \delta_{r+N, c} & {,r < p-N.} \\
+                 \sum_{j=p-c}^{p}Man(N+r-j-c,\alpha)\alpha_{j} & {,r \geq p-N.}
+                 \end{array} \right.
+
+
+
+
+R_r_0(N)=Man(N+r-p,\alpha)\alpha_{p}
+\\
+R_{p-1}_c(N)=\sum_{j=p-c}^{p} Man(N+(p-1)-j-c,\alpha)\alpha_{j}
+\\
+R_r_c(N+M)=\sum_{k=0}^{p-1} R_r_k(N) R_k_c(M)
+\\
+
+
+\begin{equation}
+
+ R_{(p-1)}_{0} (N+M) &=Man(N+M+(p-1)-p,\alpha) \alpha_{p}
+ \\ \\
+ =\alpha_{p}Man(N+M-1,\alpha)
+ \\ \\
+ =\sum_{k=0}^{p-1} 
+ R_{(p-1)}_k(N) 
+ R_k_{0}(M)
+ \\ \\
+=\sum_{k=0}^{p-1}
+\sum_{j=p-k}^{p}\alpha_{j}Man(N+(p-1)-j-k,\alpha)
+\alpha_{p}Man(M+k-p,\alpha)
+\\
+=>(divide by \alpha_p)
+\\
+Man(N+M-1,\alpha)=\sum_{k=0}^{p-1}
+\sum_{j=p-k}^{p}\alpha_{j}Man(N+(p-1)-j-k,\alpha)Man(M+k-p,\alpha)
+\\
+=>(N'=N-1)
+\\
+Man(N+M,\alpha)=\sum_{k=0}^{p-1}
+\sum_{j=p-k}^{p}\alpha_{j}Man(N+p-j-k,\alpha)Man(M+k-p,\alpha)
+\\
+=>(k'=p-k)
+\\
+Man(N+M,\alpha)=\sum_{k=1}^{p}
+\sum_{j=k}^{p}\alpha_{j}Man(N+k-j,\alpha)Man(M-k,\alpha)
+\\
+=>(j'=j-k)
+\\
+Man(N+M,\alpha)=\sum_{k=1}^{p}
+\sum_{j=0}^{p-k}\alpha_{j+k}Man(N-j,\alpha)Man(M-k,\alpha)
+\\
+\end{equation}
+
+\begin{lemma}\\
+$
+Man(N+M,\alpha)=\sum_{k=1}^{M}
+\sum_{j=0}^{N}\alpha_{j+k}Man(M-k,\alpha)Man(N-j,\alpha)
+$
+\end{lemma}
+
+\subsection{TO DO}
+
+Manai Transform of a sequence $(u_i)_{1}^{\infty}$ is defined as: \\
+\begin{equation}
+    TMan(u)_n= Man(n,u)=\sum_{o \in OS(n)}^{} \binom{\sum_{}^{} o_k}{o_k} \prod_{k=1}^{n} u_k^{o_k}\\
+\end{equation}
+
+\begin{equation}
+    Man(n,\alpha)= Man(n,\alpha^*)+\alpha_0\sum_{m=0}^{n}Man(m,\alpha^*)
+\end{equation}
+
+\section*{About the author:}
+	Fares MANAI\\
+    Software Engineer\\ 
+    graduated from	Ecole National des Ingenieures de Tunis
+
+
+\end{document}

@@ -1,0 +1,991 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% % Lines starting with % are comments, which are ignored.
+% % This is a handy way of indicating the date and version of
+% % your document, to wit:
+% %
+% % LaTeX sample file
+% % Modified March, 2002
+% %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% % Title and author(s)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\title{Multinomial occurrence theorem for linear recursive sequences}
+\author{Fares Manai\thanks{Software Engineer, Ecole Nationale des Ingénieurs de Tunis (ENIT)}\thanks{Master in Information System Techniques, ENIT}}
+        % \and
+        % Theeco Author\thanks{
+        %               The Virtual University
+        %           }\thanks{This work was
+        %           supported by NSB grant number G983578765401.}
+        }
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{article}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% %
+% % The next command allows your in import encapsulated
+% % postscript files, .epsf or .eps files, which
+% % contain vector graphic image data.
+% %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{graphicx}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% % We use newtheorem to define theorem-like structures
+% %
+% % Here are some common ones. . .
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{amsmath}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{scolium}{Scolium}   %% And a not so common one.
+\newtheorem{definition}{Definition}
+\newenvironment{proof}{{\sc Proof:}}{~\hfill QED}
+\newenvironment{AMS}{}{}
+\newenvironment{keywords}{}{}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% %   The first thanks indicates your affiliation
+% %
+% %  Just the name here.
+% %
+% % Your mailing address goes at the end.
+% %
+% % \thanks is also how you indicate grant support
+% %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{document}
+\newpage
+\maketitle
+%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% abstract, keywords and Subject classification are optional.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+    This paper introduces a theorem providing an expression for linear homogeneous/non-homogeneous recursive sequences of finite/infinite order using a purely recursive function expressible in terms of multinomials, occurrence sets (partitions) and the recurrence coefficients. Through this framework, we derive new identities for the Bernoulli numbers and the Lucas sequences of the first and second kind.
+\end{abstract}
+
+% Most people don't use these, so they are "commented out"
+% by starting the lines with a "%"
+%\begin{keywords}
+%   \LaTeX, typesetting
+%\end{keywords}
+
+%\begin{AMS}
+%   50C60, 18C25
+%\end{AMS}
+
+%%%%%%%%%%%%%%%%%%%%%%
+% % Here is the start of the Text
+%%%%%%%%%%%%%%%%%%%%%%
+% \section{\LaTeX}
+% Use sectioning commands for headings. Often longer articles are divided into a few sections.
+
+
+% \LaTeX knows that a new paragraph has started if you skip a line in the input file.
+% It will automatically indent the proper amount.
+
+% You must use labelling commands, e.g. \verb2\label2, \verb2\ref2,
+% \verb2\bibitem2, and \verb2\cite2, to refer to sections of your document, such as
+% see Section~\ref{AbelSection}, see Figure~\ref{SelfdualFig}, or bibliography entries,
+% such as see~\cite{MyFavorite}.  Otherwise the look of the numbers, and sometimes the numbers
+% themselves, will be wrong in the final version at the printer.
+\newpage
+\section{Multinomial Occurrence Theorem}\label{Multinomial-Occurrence-Theorem}
+\begin{definition}
+for any sequence $(\alpha)$ starting from $1$, we define the Manaian of $(\alpha)$ denoted $ Man(n,\alpha)$ the following function:
+\begin{equation}\label{definition-manaian-recursive}
+ Man(n,\alpha)=
+ \left\{ 
+\begin{array}{l l}
+    0 & {,n<0} \\
+    1 & {,n=0} \\
+    \sum_{i=1}^{n}\alpha_i \cdot Man(n-i,\alpha) & {,n > 0}\\
+ \end{array} 
+ \right
+\end{equation}
+if $(\alpha)$ is a finite sequence of length $p>0$ then:
+\begin{equation}\label{definition-manaian-recursive-p}
+ Man(n,\alpha)=
+ \left\{ 
+\begin{array}{l l}
+    0 & {,n<0} \\
+    1 & {,n=0} \\
+    \sum_{i=1}^{p}\alpha_i \cdot Man(n-i,\alpha) & {,n > 0}\\
+\end{array} 
+ \right
+\end{equation}
+\end{definition}
+
+
+\begin{definition}\label{definition-path-set}
+We define  $PATH(n,p)$ a set of sequences of positive non zero integers of any length where:
+\begin{equation}
+PATH(n)=\{(k_i)_1^{\lvert k \rvert} , \forall i \in [1,|k|]: 1\leq k_i \leq n , \sum_{i = 1}^{|k|} k_i=n \}
+\end{equation}
+it describes the set of all possible sequences of non zero integers where the sum of the terms equals to $n$.\\
+we define the subset $PATH(n,p) \subseteq PATH(n)$ where $p>0$ as:
+
+\begin{equation}
+PATH(n,p)=\{(k_i)_1^{\lvert k \rvert} , \forall i \in [1,|k|]: 1\leq k_i \leq p , \sum_{i = 1}^{|k|} k_i=n \}
+\end{equation}
+it describes the set of all possible sequences of integers  $\in [1,p]$ where the sum of the terms equals to $n$.\\
+\end{definition}
+
+
+\begin{lemma}\label{defintion-lemma-path}
+for any sequence $(\alpha)$ starting from $1$:\\
+\begin{equation}
+\begin{align*}
+    Man(n,\alpha)&=\sum_{k \in PATH(n)} \prod_{i \in k} \alpha_i&, n>0\\
+\end{align*}
+\end{equation}
+if $(\alpha)$ is a finite sequence of length $p>0$ then:\\
+\begin{equation}
+\begin{align*}
+    Man(n,\alpha)&=\sum_{k \in PATH(n,p)} \prod_{i \in k} \alpha_i&, n>0\\
+\end{align*}
+\end{equation}
+\end{lemma}
+\begin{proof}
+\textbf{By induction}
+
+\textbf{Base Case:} \( n = 1 \)
+based on the definition \ref{definition-manaian-recursive} we have
+\begin{align*}
+     Man(1,\alpha)&=\sum_{i=1}^{1}\alpha_i \cdot Man(n-i,\alpha)\\
+     &=\alpha_1\\
+\end{align*}
+the set \( PATH(1) \) contains 1 sequence $(1)$.
+the lemma~\ref{defintion-lemma-path} yields
+\begin{align*}
+    Man(1,\alpha)&=\sum_{k \in PATH(1)} \prod_{i \in k} \alpha_i\\
+    &=\alpha_1\\
+\end{align*}
+\textbf{BASE CASE HOLDS}
+
+\textbf{Inductive Step:} Assume the lemma~\ref{defintion-lemma-path} holds $\forall x: 0< x < n$ . We want to prove it for \( $x = n$ \):
+\begin{align*}
+     Man(n,\alpha)&=\sum_{i=1}^{n}\alpha_i \cdot Man(n-i,\alpha)\\
+     &=\alpha_n + \sum_{i=1}^{n-1}\alpha_i \cdot Man(n-i,\alpha)\\
+\end{align*}
+for $1\leq i \leq n-1\implies1 \leq n-i \leq n-1$, thus we apply the lemma
+
+\begin{align*}
+    Man(n,\alpha)&=\alpha_n + \sum_{i=1}^{n-1}\alpha_i \cdot \sum_{k \in PATH(n-i)} \prod_{j \in k} \alpha_j\\
+\end{align*}
+let's consider the expression:
+$\sum_{k \in PATH(n)} \prod_{i \in k} \alpha_i$ for $n>0$
+there is only 1 path of length 1 $(n)$, all other paths have a head and a tail, let's group the remaining paths by their head, for each head $h<n-1$ the set of tails will 
+all the paths in $PATH(n-h)$:
+\begin{align*}
+   \sum_{k \in PATH(n)} \prod_{i \in k} \alpha_i&=\alpha_n + \sum_{h=1}^{n-1} \alpha_h \sum_{k \in PATH(n-h)} \prod_{j \in k} \alpha_j\\
+\end{align*}
+finally we conclude that
+\begin{align*}
+   Man(n,\alpha)&=\sum_{k \in PATH(n-i)} \prod_{i \in k} \alpha_i\\
+\end{align*}
+\end{proof}
+
+\begin{definition}\label{defintion-occurence-set}
+we define the occurrence set of $n$ denoted $OS(n)$ the set of sequences of positive integers of length $n$ where:\\
+\begin{equation}
+OS(n)=\{(o_k)_1^n, \sum_{k=1}^{n} k \cdot o_k=n \}
+\end{equation}
+we also define the subset $OS(n,p) \subseteq OS(n)$ the set of sequences of positive integers of length $p$ where:
+\begin{equation}
+OS(n,p) \subseteq OS(n) =\{o_i=0 , i > p \}
+\end{equation}
+\end{definition}
+
+\begin{definition}
+we define $Occ(k)$ a function  $k \in PATH(n)  \rightarrow OS(n) $ where
+\begin{align*}
+Occ(k)&=o \in OS(n)&,\forall i \in o: o_i=\sum_{j \in k} \delta_{i,j} \\ 
+\end{align*}
+where $\delta_{i,j}$ is Kronecker delta
+\begin{equation}
+\delta_{i, j}=
+\left\{ 
+\begin{array}{l l}
+    0 & {,i \neq j} \\
+    1 & {,i=j} \\
+ \end{array} 
+ \right
+\end{equation}
+$Occ(k \in PATH(n)) \in OS(n)$ is the occurence $o$ where each term $o_i$ counts the number of times the term $i$ occurs in the path $k$
+\end{definition}
+
+
+\begin{definition}
+we define $Occ^{-1}(o)$ a function  $o \in OS(n) \rightarrow  P(PATH(n))$ where
+\begin{equation}
+Occ^{-1}(o)=\{k \in PATH(n,p), Occ(k)=o\}
+\end{definition}
+
+\begin{lemma}
+for any sequence $(\alpha)$ starting from $1$
+\begin{equation}
+\begin{align*}
+Man(n,\alpha)&=\sum_{o \in OS(n)} \lvert Occ^{-1}(o) \rvert \prod_{i=1}^{p} \alpha_i^{o_i}& \\
+\end{align*}
+\end{equation}
+where
+$\lvert Occ^{-1}(o) \rvert$ is the cardinal of the set $Occ^{-1}(o)$.\\
+\end{lemma}
+
+\begin{lemma}
+$\forall o \in OS(n)$
+\begin{equation}
+\begin{align*}
+\lvert Occ^{-1}(o)) \rvert&=\binom{\sum o}{o}\\
+\end{align*}
+\end{equation}
+where $\binom{\sum o}{o}$ is the multinomial of the sequence $o$:
+\begin{align*}
+\binom{\sum o}{o}&=\frac{(\sum_{k=1}^{n} o_k)!}{(\prod_{k=1}^{n} o_k!)}\\
+&=\frac{(o_1 + \cdots + o_n)!}{o_1! \cdots o_n!}
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+    let's consider an occurrence $o$ and we want want how many path $k$ possible. we know the paths share the same length which is the sum of the terms in $o$:
+    $\sum o=|k|$.\\
+    we create an empty sequence $k_1..k_{|k|}$, we start with $1$ and choose $o_1$ possibilities to set the value 1 in the path. number of possibilities is $\binom{|k|}{o_1}$. after we selected a set of positions for the value 1, we extract the remaining empty position, we get another sub sequence of length $|k| - o_1$. we repeat the same process for $o_2$ and we get $\binom{|k| - o_1}{o_2}$. we repeat  until we reach $o_p$. 
+    
+    
+    The result is the following product
+\begin{align*}
+    \lvert Occ^{-1}(o)) \rvert&=\prod_{i=1}^{p} \binom{|k| -\sum_{j=1}^{i-1}o_j}{o_i}\\
+    &=\prod_{i=1}^{p}\frac{(|k| -\sum_{j=1}^{i-1}o_j)!}  {(o_i)!(|k| -\sum_{j=1}^{i-1}o_j - o_i)!}\\
+    &=\prod_{i=1}^{p}\frac{(|k| -\sum_{j=1}^{i-1}o_j)!}  {(o_i)!(|k| -\sum_{j=1}^{i}o_j)!}\\
+\end{align*}
+
+
+
+we notice that term  $(|k| -\sum_{j=1}^{i}o_j)!$ is abbreviated in the next term of the product, meaning only the first  nominator and the last denominator remain 
+\begin{align*}
+    \lvert Occ^{-1}(o)) \rvert&=\frac{|k|!}{(|k| - \sum_{j=1}^{n}o_j)!} \prod_{i=1}^{n}\frac{1}  {(o_i)!}\\
+    &=\frac{|k|!}{0!} \prod_{i=1}^{n}\frac{1}  {(o_i)!}\\
+    &=\frac{|k|!}{ \prod_{i=1}^{n}(o_i)!}\\
+    &=\binom{|k|}{o}\\
+    &=\binom{\sum o}{o}\\
+\end{align*}
+\end{proof}
+
+thus we conclude the following
+\begin{lemma}
+for any sequence $(\alpha)$ starting from $1$
+\begin{align*}
+Man(n,\alpha) &=\sum_{o \in OS(n)} \binom{\sum o}{o} \prod_{k=1}^{n} \alpha_k^{o_k}\\
+\end{align*}
+if $(\alpha)$ is a finite sequence of length $p>0$ then:\\
+\begin{equation}
+\begin{align*}
+    Man(n,\alpha)&=\sum_{o \in OS(n,p)} \binom{\sum o}{o} \prod_{k=1}^{p} \alpha_k^{o_k}\\
+\end{align*}
+\end{equation}
+\end{lemma}
+
+\newpage
+\begin{theorem}    
+for any $u(n)$ Linear homogeneous recursive series with constant coefficients of the $p^{th}$ defined as:\\
+\begin{align*}
+u(n)= \left\{ \begin{array}{l l}
+    u_n & {,n < p.} \\
+    \sum_{i=1}^{p}\alpha_iu(n-i) & {,n \geq p.}
+\end{array} \right.
+\end{align*}
+then $\forall n \geq p$: \\
+\begin{equation}
+\begin{align*}
+u(n)&=\sum_{k=0}^{p-1}\sum_{j=p-k}^{p}Man(n-j-k,\alpha)\alpha_{j}u_k \\
+\end{align*}
+\end{equation}
+\end{theorem}
+\begin{proof}
+\textbf{By induction}
+\textbf{Base Case:} \( n = p \)\\
+knowing that $\forall (j+k)>p, Man(p-j-k,\alpha)=0$  we can verify 
+\begin{align*}
+    \sum_{k=0}^{p-1}\sum_{j=p-k}^{p}Man(p-j-k,\alpha) \cdot \alpha_{j} \cdot u_k
+    &=\sum_{k=0}^{p-1}\sum_{j=p-k}^{p-k}Man(0,\alpha) \cdot \alpha_{j} \cdot u_k\\
+    &=\sum_{k=0}^{p-1} \alpha_{p-k} \cdot u_k\\
+\end{align*}
+\textbf{BASE CASE HOLDS}
+
+\textbf{Inductive Step 1: $p-1 < n \leq 2p-1$}\\
+Assume the theory holds $\forall x , p \leq x < n $  and $p-1 < n \leq 2p-1$. We want to prove it for $p+c,c \in [0..p-1]$.
+\begin{align*}
+u(p+c) &= \sum_{i=1}^{p} \alpha_l u(p+c-i) \\
+\end{align*}
+
+
+the recursion expression apply if
+\begin{align*}
+p+c-i\geq p
+\impliesc \geq i
+\end{align*}
+
+
+
+\begin{align*}
+u(p+c) &= \sum_{i=1}^{c} \alpha_i u(p+c-i) + \sum_{l=c+1}^{p} \alpha_l u(p+c-l)\\
+&= \sum_{i=1}^{c} \alpha_i \sum_{k=0}^{p-1}\sum_{j=p-k}^{p}Man(p+c-i-j-k,\alpha)\alpha_j u_k +\sum_{l=c+1}^{p} \alpha_l u_{p+c-l}\\
+&=\sum_{k=0}^{p-1}u_k\sum_{j=p-k}^{p}\alpha_j \sum_{i=1}^{c} \alpha_i ^{p}Man(p+c-i-j-k,\alpha) +\sum_{l=c+1}^{p} \alpha_l u_{p+c-l}\\
+\end{align*}
+we notice that $\forall i > c$:
+
+\begin{align*}
+c-i<0
+\impliesp+c-i<p
+\impliesp+c-i-k<p-k
+\end{align*}
+
+since $p-k \leq j \leq p$ \implies$p+c-i-j-k<0 \impliesMan(p+c-i-j-k,\alpha)=0 $ thus we can extend the sum as follows
+
+
+\begin{align*}
+u(p+c) &=\sum_{k=0}^{p-1}u_k\sum_{j=p-k}^{p}\alpha_j \sum_{i=1}^{p} \alpha_i ^{p}Man(p+c-i-j-k,\alpha) +\sum_{l=c+1}^{p} \alpha_l u_{p+c-l}\\
+\end{align*}
+
+
+ the relation $ \sum_{i=1}^{p} \alpha_i ^{p}Man(p+c-i-j-k,\alpha) = Man(p+c-j-k,\alpha)$ only if $p+c-j-k>0$ or $p+c-j-k < 0$ since the sum of zeroes is zero. Let's check when this value is zero:
+\begin{align*}
+p+c-j-k= 0
+\implies p+c-k=j
+\end{align*}
+
+
+
+thus we can write it as 
+\begin{align*}
+u(p+c) &=\sum_{k=0}^{p-1}u_k\sum_{j=p-k}^{p}\alpha_j Man(p+c-j-k,\alpha)\\
+&-\sum_{k=0}^{p-1}u_k \alpha_{p+c-k} Man(0,\alpha)
++\sum_{l=c+1}^{p} \alpha_l u_{p+c-l}\\
+\end{align*}
+
+
+
+and since 
+\begin{align*}
+k<c 
+\impliesc-k>0
+\impliesp+c-k>0
+\implies\alpha_{p+c-k}=0
+\end{align*}
+
+
+we reduce the sum to
+\begin{align*}
+u(p+c) &=\sum_{k=0}^{p-1}u_k\sum_{j=p-k}^{p}\alpha_j Man(p+c-j-k,\alpha)
+-\sum_{k=c}^{p-1}\alpha_{p+c-k}  u_k 
++\sum_{l=c+1}^{p} \alpha_l u_{p+c-l}\\
+\end{align*}
+
+
+($l'=p+c-l$)
+\begin{align*}
+u(p+c) &=\sum_{k=0}^{p-1}u_k\sum_{j=p-k}^{p}\alpha_j Man(p+c-j-k,\alpha)
+-\sum_{k=c}^{p-1}u_k \alpha_{p+c-k} Man(0,\alpha)
++\sum_{l=c}^{p-1} \alpha_{p+c-l} u_{l}\\
+&=\sum_{k=0}^{p-1}u_k\sum_{j=p-k}^{p}\alpha_j Man(p+c-j-k,\alpha)
+\end{align*}
+and thus the lemma hold for $n=p+c, c \in [0..p-1]$\\
+\textbf{Inductive Step 2: $n>2p-1$}\\
+evident
+\end{proof}
+
+
+\begin{theorem}    
+for any $u(n)$ Linear homogeneous recursive series with constant coefficients of infinite order defined as:\\
+\begin{align*}
+u(n)= \left\{ \begin{array}{l l}
+    u_0 & {,n = 0.} \\
+    \sum_{i=1}^{n}\alpha_iu(n-i) & {,n \geq 1.}
+\end{array} \right.
+\end{align*}
+then: \\
+\begin{equation}
+\begin{align*}
+u(n)&=u_0 \cdot Man(n,\alpha) \\
+\end{align*}
+\end{equation}
+\end{theorem}
+evident
+
+\begin{theorem}    
+\\
+for any  $u(n)$ Linear non-homogeneous recursive series with constant coefficients of the $p^{th}$ order defined as:\\
+\begin{align*}
+u(n)= \left\{ \begin{array}{l l}
+    u_n & {,n < p.} \\
+    g_n + \sum_{i=1}^{p}\alpha_iu(n-i) & {,n \geq p.}
+\end{array} \right.
+\end{align*}
+then $\forall n \geq p$:  \\
+\begin{equation}
+\begin{align*}
+u(n)&=\sum_{k=0}^{p-1}\sum_{j=p-k}^{p}Man(n-j-k,p,\alpha) \alpha_{j}u_k +\sum_{m=0}^{n-p}Man(m,p,\alpha) g_{n-m}  \\
+\end{align*}
+\end{equation}
+\end{theorem}
+
+
+\begin{proof}\textbf{By induction}
+
+
+\textbf{Base Case:} \( n = p \)\\
+knowing that $\forall (j+k)>p, Man(p-j-k,\alpha)=0$  we can verify 
+\begin{align*}
+    \sum_{k=0}^{p-1}\sum_{j=p-k}^{p}Man(n-j-k,p,\alpha)\alpha_{j}u_k +\sum_{m=0}^{p-p}Man(m,p,\alpha) g_{p-0} &\\
+    =\sum_{k=0}^{p-1}\sum_{j=p-k}^{p-k}Man(0,\alpha) \cdot \alpha_{j} \cdot u_k+g_p Man(0,p,\alpha)&\\
+    =\sum_{k=0}^{p-1} \alpha_{p-k} \cdot u_k +g_p&\\
+\end{align*}
+\textbf{BASE CASE HOLDS}
+
+\textbf{Inductive Step 1: $p-1 < n \leq 2p-1$}\\
+Assume the theory holds $\forall x , p \leq x < n $  and $p-1 < n \leq 2p-1$. We want to prove it for $p+c,c \in [0..p-1]$.
+\begin{align*}
+u(p+c) &= \sum_{i=1}^{p} \alpha_l u(p+c-i) \\
+\end{align*}
+
+\begin{align*}
+u(p+c) &= g_{p+c} + \sum_{i=1}^{p} \alpha_i u(p+c - i) \\
+&= g_{p+c} + \sum_{i=1}^{c} \alpha_i \left( \sum_{k=0}^{p-1} \sum_{j=p-k}^{p} Man(p+c-i-j-k,\alpha)\alpha_{j}u_k +\sum_{m=0}^{p+c-i-p} Man(m,\alpha) g_{p+c-i-m}\right)  \\
+&+\sum_{i=c+1}^{p} \alpha_i u_{p+c-i}\\
+&=  \sum_{i=1}^{c} \sum_{k=0}^{p-1} \sum_{j=p-k}^{p} \alpha_i Man(p+c-i-j-k,\alpha)\alpha_{j}u_k+\sum_{i=c+1}^{p} \alpha_i u_{p+c-i}\\
+&+ g_{p+c} +\sum_{i=1}^{c} \alpha_i \sum_{m=0}^{p+c-i-p}Man(m,\alpha) g_{p+c-i-m}  \\
+\end{align*}
+as proven in the case of the linear homogeneous recursive series with constant coefficients:
+
+\begin{align*}
+u(p+c)&=  \sum_{k=0}^{p-1} \sum_{j=p-k}^{p}  Man(p+c-j-k,\alpha)\alpha_{j}u_k\\
+&+ g_{p+c} +\sum_{i=1}^{c} \alpha_i \sum_{m=0}^{p+c-i-p} Man(m,\alpha) g_{p+c-i-m}  \\
+\end{align*}
+
+
+
+$(m'=m+i)\implies$\\
+\begin{align*}
+&=  \sum_{k=0}^{p-1} \sum_{j=p-k}^{p}  Man(p+c-j-k,\alpha)\alpha_{j}u_k+ g_{p+c} +\sum_{i=1}^{c} \alpha_i \sum_{m=i}^{c}Man(m-i,\alpha) g_{p+c-m}  \\
+&=  \sum_{k=0}^{p-1} \sum_{j=p-k}^{p} Man(p+c-j-k,\alpha)\alpha_{j}u_k+ g_{p+c} +\sum_{i=1}^{c} \alpha_i \sum_{m=1}^{c} Man(m-i,\alpha) g_{p+c-m}  \\
+&=  \sum_{k=0}^{p-1} \sum_{j=p-k}^{p}  Man(p+c-j-k,\alpha)\alpha_{j}u_k+ g_{p+c} + \sum_{m=1}^{c}g_{p+c-m} \sum_{i=1}^{c} \alpha_i  Man(m-i,\alpha) \\
+&=  \sum_{k=0}^{p-1} \sum_{j=p-k}^{p}  Man(p+c-j-k,\alpha)\alpha_{j}u_k+ g_{p+c} + \sum_{m=1}^{c}Man(m,\alpha) g_{p+c-m} \\
+&=  \sum_{k=0}^{p-1} \sum_{j=p-k}^{p}  Man(p+c-j-k,\alpha)\alpha_{j}u_k+ \sum_{m=0}^{p+c-p}Man(m,\alpha) g_{p+c-m} \\
+\end{align*}
+
+
+\textbf{Inductive Step 2: $n>2p-1$}\\
+evident
+\end{proof}
+
+
+\begin{theorem}    
+\\
+for any $u(n)$ Linear non-homogeneous recursive series with constant coefficients of infinite order defined as:\\
+\begin{align*}
+u(n)= \left\{ \begin{array}{l l}
+    u_0 & {,n = 0.} \\
+    g_n + \sum_{i=1}^{n}\alpha_iu(n-i) & {,n \geq 1.}
+\end{array} \right.
+\end{align*}
+then:  \\
+\begin{equation}
+\begin{align*}
+u(n)&=u_0 \cdot Man(n,\alpha) +\sum_{m=0}^{n-1} g_{n-m} \cdot Man(m,\alpha)\\
+\end{align*}
+\end{equation}
+\end{theorem}
+evident
+
+\begin{theorem}\label{theorem-5}    
+\\
+for any $u(n)$ Linear homogeneous recursive Sequence with variable coefficients defined as:\\
+\begin{align*}
+u(n)= \left\{ \begin{array}{l l}
+    u_0 & {,n = 0.} \\
+    \sum_{k=1}^{n}F(n,k) u_{n-k} & {,n \geq 1.}
+\end{array} \right.
+\end{align*}
+
+then: \\
+\begin{equation}\label{equation-homegenous-variable-path}
+\begin{align*}
+ u(n)&=u_0\sum_{k \in PATH(n)} F^{PATH}(k)\\
+\end{align*}
+\end{equation}
+where:
+\begin{align*}
+F^{PATH}(k)&=\prod_{i=1}^{|k|} F(n-\sum_{j=1}^{i-1}k_j ,k_i)\\ 
+\end{align*}
+if $F^{PATH}(k \in PATH(n))$ is permutation invariant ( $\forall k'$ permutation of $k$,$F^{PATH}(k)=F^{PATH}(k')$), then there exist a function $F^{OS}(o \in OS(n))$  where $\forall k \in PATH(n)$, $F^{OS}(occ(k))=F^{PATH}(k)$ and:\\
+\begin{equation}\label{equation-homegenous-variable-os}
+ u(n)=u_0\sum_{o \in OS(n)} \binom{\sum o}{o} F^{OS}(o)\\
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We make the first evaluation for $u_{n-k}$
+\begin{align*}
+    u_{n-k_1}&=u_0&n=k_1\\
+    &=\sum_{k_2=1}^{n-k_1}F(n-k_1,k_2) u_{n-k_1-k_2}&n>k_1\\
+\end{align*}
+\begin{align*}
+    u_n &=\sum_{k_1=1}^{n}F(n,k_1) u_{n-k_1} \\
+    &=F(n,n) u_0+\sum_{k_1=1}^{n-1}F(n,k_1)\sum_{k_2=1}^{n-k_1}F(n-k_1,k_2) u_{n-k_1-k_2}\\
+    &=F(n,n) u_0+\sum_{k_1=1}^{n-1}\sum_{k_2=1}^{n-k_1}F(n,k_1)F(n-k_1,k_2) u_{n-k_1-k_2}\\
+    (k2=n-k_1)&\implies\\
+    &=F(n,n) u_0+\sum_{k_1=1}^{n-1} F(n,k_1) F(n-k_1,n-k_1)u_{0}+\sum_{k_2=1}^{n-k_1-1}F(n,k_1)F(n-k_1,k_2) u_{n-k_1-k_2}\\
+    &=u_0(\sum_{k_1=n}F(n,k_1) +\sum_{k_1+k_2=n} F(n,k_1) F(n-k_1,k_2))\\
+    &+\sum_{k_1=1}^{n-1}\sum_{k_2=1}^{n-k_1-1}F(n,k_1)F(n-k_1,k_2) u_{n-k_1-k_2}\\
+\end{align*}
+while $n-k_1-\dots-k_{|k|-1} > 0$ we continue to evaluate $u_{n-k_1-\dots-k_{|k|-1}}$ until $n-k_1-\dots-k_{|k|} = 0 \impliesn-k_1-\dots-k_{|k|-1}=k_{|k|}$
+\begin{align*}
+    u_{n}&=\sum_{k_1 + \cdot k_2 + \ldots + \cdot k_m = n}F(n,k_1)F(n-k_1,k_2) \ldots F(n-k_1-\ldots-k_{|k|-1},k_m) u_{0}\\
+    &=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|} F(n-\sum_{j=1}^{i-1}k_j ,k_i) u_{0}\\
+\end{align*}
+
+\end{proof}
+\section{Applications}
+to simplicity some expressions we may abbreviate the multinomial as follows\\
+$\binom{n}{x_1,\cdots x_p}$ is the multinomial of $(n-x_1 -\cdots -x_p ,x_1,\cdots, x_p)$
+\begin{align*}
+    \binom{n}{x_1,\cdots x_p}&=\frac{n!}{(n-x_1 - \cdots -x_p)!x_1!\cdots x_p!}\\
+\end{align*}
+\subsection{Bernoulli series}
+the Bernoulli series satisfies the following recursive relation:
+\begin{align*}
+    Bernoulli(0) &=1  &\\ 
+    Bernoulli(n) &=\sum_{k=0}^{n-1} \binom{n}{k}\frac{-1}{n-k+1}Bernoulli(k)&n>0   \\ 
+\end{align*}
+\begin{align*}
+(k'=n-k)&\implies \\
+&=\sum_{k=1}^{n} \binom{n}{n-k} \frac{-1}{n-(n-k)+1}Bernoulli(n-k)  \\
+&=\sum_{k=1}^{n} \binom{n}{k} \frac{-1}{k+1}Bernoulli(n-k)  \\
+\end{align*}
+applying theorem~\ref{theorem-5} equation ~\ref{equation-homegenous-variable-path} with:
+\begin{align*}
+Bernoulli(0) &=1\\ 
+F(n,k)&=\binom{n}{k} \frac{-1}{k+1}\\
+F^{PATH}(k)&=\prod_{i=1}^{|k|}\binom{n-\sum_{j=1}^{i-1}k_j}{k_i} \frac{-1}{k_i+1}  \\
+\end{align*}
+we have
+\begin{align*}
+Bernoulli(n) &=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}\binom{n-\sum_{j=1}^{i-1}k_j}{k_i} \frac{-1}{k_i+1} \\
+&=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}\frac{(n-\sum_{j=1}^{i-1}k_j)!}{k_i!(n-\sum_{j=1}^{i}k_j)!} \frac{-1}{k_i+1} \\
+&=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}(n)!\frac{1}{k_i!} \frac{-1}{k_i+1} \\
+&=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}(n)!\frac{-1}{(k_i+1)!} \\
+\end{align*}
+the function  $F^{PATH}(k)=(n)!\prod_{i=1}^{|k|}\frac{-1}{(k_i+1)!}$ is permutation invariant:
+\begin{align*}
+F^{OS}(o)&=n!\frac{(-1)^{\sum o_k}}{\prod_{k=1}^{n} (k+1)!^{o_k} }\\
+&=n!\prod_{k=1}^{n}\frac{(-1)}{(k+1)! }^{o_k}\\
+\end{align*}
+we applying equation~\ref{equation-homegenous-variable-os}
+\begin{align*}
+Bernoulli(n) &=\sum_{o \in OS(n)}\binom{\sum o}{o}n!\prod_{k=1}^{n}\frac{(-1)}{(k+1)! }^{o_k} \\
+&=n!\sum_{o \in OS(n)}\binom{\sum o}{o}\prod_{k=1}^{n}\frac{(-1)}{(k+1)! }^{o_k} \\
+\end{align*}
+we notice that $\sum_{o \in OS(n)}\binom{\sum o}{o}\prod_{k=1}^{n}\frac{(-1)}{(k+1)! }^{o_k} 
+= Man(n,\alpha)$ where $\alpha_i=\frac{-1}{(i+1)!}$ \\
+Finally we can express Bernoulli in function of a Manaian
+\begin{equation}\label{bernoulli-manaian}
+Bernoulli(n) &=n! \cdot Man(n,(\frac{-1}{(i+1)!})_{i=1}^{\infty})\\
+\end{equation}
+
+\subsection{Recursive Series of $2^{nd}$ order}
+Let there be a homogeneous linear recursive sequence of the $2^{nd}$ order, $u(n)$, defined by the recurrence relation:
+\begin{align*}
+    u(n)= \left\{ \begin{array}{l l}
+        u_0 & {,n = 0.} \\
+        u_1 & {,n = 1.} \\
+        \alpha_1 u_{n-1} + \alpha_2 u_{n-2} & {,n > 1.} \\
+    \end{array} \right.
+\end{align*}
+where  ($\alpha_1$ , $\alpha_2$) are constants.\\
+then:\\
+\begin{equation*}
+u(n)= \left\{ \begin{array}{ll}
+    u_0 & {,n = 0.} \\
+    u_1 & {,n = 1.} \\
+    Man(n-2,\alpha)\alpha_{2}u_0+Man(n-1,\alpha)u_1 & {,n \geq p.}
+\end{array} \right.
+\end{equation*}
+\\
+The Manaian of $2^{nd}$ order\\
+\begin{align*}
+Man(n,(\alpha_1,\alpha_2))&=\sum_{o \in OS(n,2)}^{} \binom{o_1+o_2}{o_1 o_2}\alpha_1^{n-2o_2}\alpha_2^{o_2} \\
+% &=\sum_{o_2=0}^{n/2} \frac{((n-2o_2)+o_2)!}{o_2!(n-2o_2)!}\alpha_1^{n-2o_2}\alpha_2^{o_2} \\
+% &=\sum_{o_2=0}^{n/2} \frac{(n-o_2)!}{o_2!(n-2o_2)!}\alpha_1^{n-2o_2}\alpha_2^{o_2} \\
+% &=\sum_{o_2=0}^{n/2} \frac{(n-o_2)!}{o_2!((n-o_2)-o_2)!}\alpha_1^{n-2o_2}\alpha_2^{o_2} \\
+% &=\sum_{o_2=0}^{n/2} \binom{n-o_2}{o_2}\alpha_1^{n-2o_2}\alpha_2^{o_2} \\
+&=\sum_{k=0}^{n/2} \binom{n-k}{k}\alpha_1^{n-2k}\alpha_2^{k} \\    
+\end{align*}
+
+
+\subsection{Fibonacci}
+\begin{align*}
+Fib_0&=0\\
+Fib_1&=1\\
+Fib(n)&=Fib_(n-1)+Fib_(n-2)\\
+\end{align*}
+Fibonaci in function of the Manaian:
+\begin{align*}
+Fib(n)&=Man(n-2,(1,1))*1*0+Man(n-1,(1,1))*1\\
+&=Man(n-1,(1,1))\\
+&=\sum_{k=0}^{(n-1)/2} \binom{n-1-k}{k}\\
+\end{align*}
+this is the expression found by Lucas \cite{Lucas-fibonacci}
+
+
+\subsection{Lucas sequences}
+Given two integer parameters $P$  and $Q$ , the Lucas sequences of the first kind $U_n ( P , Q )$  and of the second kind $V_n ( P , Q )$  are defined by the recurrence relations:
+\begin{align*}
+U_0(p, q) &= 0, \\
+U_1(p, q) &= 1, \\
+U_n(p, q) &= p \cdot U_{n-1}(p, q) - q \cdot U_{n-2}(p, q) \quad \text{for } n \geq 2,
+\end{align*}
+\begin{align*}
+V_0(p, q) &= 2, \\
+V_1(p, q) &= p, \\
+V_n(p, q) &= p \cdot V_{n-1}(p, q) - q \cdot V_{n-2}(p, q) \quad \text{for } n \geq 2.
+\end{align*}
+applying the Manaian for $U_n$:
+
+\begin{align*}
+U_n(p, q)&= Man(n-2,(p,-q))(-q) \cdot 0+Man(n-1,(p,-q)) \cdot 1 \\
+ &= Man(n-1,(p,-q)) \\
+ &= Man(n-1,(p,-q)) \\
+ &=\sum_{k=0}^{(n-1)/2} \binom{n-1-k}{k}p^{n-1-2k}(-q)^{k}  \\
+\end{align*}
+applying the Manaian for $V_n$:
+
+\begin{align*}
+V_n(p, q) &=  Man(n-2,(p,-q))(-q) \cdot 2+Man(n-1,(p,-q)) \cdot p \\
+ &=  Man(n,(p,-q)) - q \cdot Man(n-2,(p,-q)) \\
+ &=  \sum_{k=0}^{n/2}  \binom{n-k}{k}p^{n-2k}(-q)^{k}  
+-q\sum_{k=0}^{(n-2)/2}  \binom{n-2-k}{k}p^{n-2-2k}(-q)^{k}\\
+ % &=  \sum_{k=0}^{n/2}  \binom{n-k}{k}p^{n-2k}(-q)^{k}  + \sum_{k=0}^{n/2 -1} \binom{n-2-k}{k}p^{n-2(k+1)}(-q)^{k+1}\\
+ % &=  \sum_{k=0}^{n/2}  \binom{n-k}{k}p^{n-2k}(-q)^{k}  + \sum_{k=1}^{n/2}  \binom{n-1-k}{k-1}p^{n-2k}(-q)^{k}\\
+&=p^{n}+\sum_{k=1}^{n/2}  (\binom{n-k}{k}+\binom{n-1-k}{k-1})p^{n-2k}(-q)^{k}\\
+\end{align*}
+
+$\binom{n-1-k}{k-1}=\binom{n-k}{k}-\binom{n-1-k}{k}\implies$\\
+
+\begin{align*}
+&=p^{n}+\sum_{k=1}^{n/2}  (2 \cdot \binom{n-k}{k}-\binom{n-1-k}{k})p^{n-2k}(-q)^{k}\\ 
+% &=p^{n}+\sum_{k=1}^{n/2}  (2 \cdot \frac{(n-k)!}{k! \cdot (n-2k)!}-\frac{(n-k-1)!}{k!(n-2k-1)!})p^{n-2k}(-q)^{k}\\ 
+% &=p^{n}+\sum_{k=1}^{n/2}  \frac{2 \cdot (n-k)!-(n-2k)(n-k-1)!}{k! \cdot (n-2k)!}p^{n-2k}(-q)^{k}\\
+% &=p^{n}+\sum_{k=1}^{n/2}  \frac{2 \cdot (n-k)(n-k-1)!-(n-2k)(n-k-1)!}{k! \cdot (n-2k)!}p^{n-2k}(-q)^{k}\\
+% &=p^{n}+\sum_{k=1}^{n/2}  \frac{n \cdot (n-k-1)!}{k! \cdot (n-2k)!}p^{n-2k}(-q)^{k}\\ 
+&=p^{n}+\sum_{k=1}^{n/2}  \frac{n}{n-k} \cdot \binom{n-k}{k}p^{n-2k}(-q)^{k}\\
+\end{align*}
+
+ $k=0 \impliesp^n$\\
+ 
+\begin{align*}
+% &=\sum_{k=0}^{n/2}  \frac{n}{n-k} \cdot \binom{n-k}{k}p^{n-2k}(-q)^{k}\\  
+&=n \sum_{k=0}^{n/2}  \frac{(-1)^{k}}{n-k} \cdot \binom{n-k}{k}p^{n-2k} \cdot q^{k}\\  
+\end{align*}
+\subsection{Characteristic Polynomial of $2^{nd}$ order}
+Let there be the following characteristic Polynomial of a recursive sequence:
+\begin{align*}
+    E(X)&=(X-a)(X-b)\\
+    &=X^{2}+(-a-b) \cdot X + a \cdot b\\
+\end{align*}
+the correspondent  recursive sequences of $2^{nd}$ order satisfy the following relation:
+\begin{equation*}
+ u(n)= \left\{ \begin{array}{l l}
+                  u_0 & {,n = 0.} \\
+                  u_1 & {,n = 1.} \\
+                  (a+b) \cdot u(n-1) - a\cdot b \cdot u_(n-2) & {,n > 1.} \\
+                 \end{array} \right.
+\end{equation*}
+they can be expressed as follows
+\begin{align*}
+ u(n)= \left\{ \begin{array}{l l}
+              \beta_1 \cdot a^{n} +  \beta_2 b^{n} & {,a \neq b.} \\
+              (\beta_1 + \beta_2 \cdot n) \cdot a^{n}  & {,a = b.} \\
+             \end{array} \right.
+\end{align*}
+Manian expression:
+\begin{align*}
+u(n)&= Man(n-2,\alpha)\alpha_{2} &\cdot& u_0  \\
+  & Man(n-1,\alpha) &\cdot& u_1 \\
+  &=\\
+  &\alpha_{2} u_0  &\cdot& Man(n-2,\alpha)  \\
+  & u_1 &\cdot& Man(n-1,\alpha)  \\
+\end{align*}
+if non homogenous
+\begin{align*}
+u(n)&=\alpha_{2} u_0  &\cdot& Man(n-2,\alpha)  \\
+  & u_1 &\cdot& Man(n-1,\alpha)  \\
+  &\sum_{m=0}^{n-2} Man(m,\alpha)&\cdot&g_{n-m} \\
+\end{align*}
+By selecting initial values $(0,1)$ we can express $Man(n-1)$ in function of its roots
+\begin{align*}
+    u'_0&=0&
+    u'_1&=1\\
+\end{align*}
+\begin{align*}
+u'(n)&=Man(n-1,\alpha)\\
+\end{align*}
+\begin{enumerate}
+\item  \textbf{$(X-a)(X-b)$}
+\begin{align*}
+    \alpha_1&=a+b&
+    \alpha_2&=-ab\\
+\end{align*}
+
+\begin{align*}  
+u'(n)&=\frac{a^{n} - b^{n}}{a-b}\\
+Man(n,\alpha)&=\frac{a^{n+1} - b^{n+1}}{a-b}\\
+\end{align*}
+
+
+\impliesfor any $u(n)$
+\begin{align*}
+u(n)&=\frac{1}{a-b} \cdot\\
+&(-ab \cdot u_0) &\cdot& (a^{n-1} - b^{n-1})\\
+&u_1 &\cdot& (a^{n} - b^{n})\\
+&=\frac{1}{(a-b)} \cdot\\
+&(-b \cdot u_0 + u_1)   &\cdot& a^{n}\\
+& (  a \cdot u_0 - u_1 )     &\cdot& b^{n}\\
+\end{align*}
+if non Homogenous
+\begin{align*}
+u(n)&=\frac{1}{(a-b)} \cdot\\
+&(-b \cdot u_0 + u_1)   &\cdot& a^{n}\\
+& (  a \cdot u_0 - u_1 )     &\cdot& b^{n}\\
+&\sum_{m=0}^{n-2} (a^{m+1} - b^{m+1}) &\cdot& g_{n-m}\\
+\end{align*}
+We can conclude this relation
+\begin{align*}
+Man(n,\alpha)&=\frac{a^{n+1} - b^{n+1}}{a-b}\\
+&=\sum_{k=0}^{n/2} \binom{n-k}{k}(a+b)^{n-2k}\cdot(-a \cdot b)^{k}\\
+&=\sum_{k=0}^{n/2} (-1)^{k} \binom{n-k}{k}(a+b)^{n-2k}\cdot a^{k} \cdot b^{k}\\
+\end{align*}
+
+$(a+b)^{n-2k} = \sum_{i=0}^{n-2k} \binom{n-2k}{i} a^{n-2k-i} \cdot b^i$
+
+\begin{align*}
+Man(n,\alpha)
+&= \sum_{k=0}^{n/2} (-1)^{k} \binom{n-k}{k}\sum_{i=0}^{n-2k} \binom{n-2k}{i} a^{n-2k-i} \cdot b^i \cdot a^{k} \cdot b^{k}\\
+% &= \sum_{k=0}^{n/2} (-1)^{k} \binom{n-k}{k}\sum_{i=0}^{n-2k} \binom{n-2k}{i} a^{n-k-i} \cdot b^{k+i}\\
+% &= \sum_{k=0}^{n/2} (-1)^{k} \sum_{i=0}^{n-2k} \frac{(n-k)!}{k!(n-2k)!} \frac{(n-2k)!}{i!(n-2k-i)!} a^{n-(k+i)} \cdot b^{k+i}\\
+% &= \sum_{k=0}^{n/2} (-1)^{k} \sum_{i=0}^{n-2k} \frac{(n-k)!}{k!i!(n-2k-i)!}  a^{n-(k+i)} \cdot b^{k+i}\\
+&= \sum_{k=0}^{n/2} (-1)^{k} \sum_{i=0}^{n-2k}\binom{n-k}{k,i}  a^{n-(k+i)} \cdot b^{k+i}\\
+\end{align*}
+\begin{equation}
+ \sum_{k=0}^{n/2} (-1)^{k} \sum_{i=0}^{n-2k}\binom{n-k}{k,i}  a^{n-(k+i)} \cdot b^{k+i}=\frac{a^{n+1} - b^{n+1}}{a-b}  
+\end{equation}
+\item \textbf{$(X-a)^2$}
+\begin{align*}
+    \alpha_1&=2a&
+    \alpha_2&=-a^2\\
+\end{align*}
+\begin{align*}
+    u'(n)&=n a^{n-1}\\
+Man(n,\alpha)&=(n+1) a^{n}\\
+\end{align*}
+
+\impliesfor any $u(n)$
+\begin{align*}
+u(n)&=(-a^2 \cdot u_0) &\cdot& (n-1)\cdot a^{n-2}\\
+& u_1 &\cdot& (n) a^{n-1}\\
+&=\frac{1}{a} \cdot\\
+&a \cdot u_0      &\cdot& a^{n}\\
+&(-a \cdot u_0 + u_1)   &\cdot& n \cdot a^{n}\\
+\end{align*}
+if non Homogenous
+\begin{align*}
+u(n)&=\frac{1}{a} \cdot\\
+&a \cdot u_0      &\cdot& a^{n}\\
+&(-a \cdot u_0 + u_1)   &\cdot& n \cdot a^{n}\\
+&\sum_{m=0}^{n-2} (m+1) a^{m} &\cdot& g_{n-m}\\
+\end{align*}
+
+We can conclude this relation
+\begin{align*}
+    Man(n,\alpha)&=(n+1) a^{n+1}\\
+    &=\sum_{k=0}^{n/2} (-1)^{k} \binom{n-k}{k}(2a)^{n-2k}\cdot a^{2k}\\
+    &=\sum_{k=0}^{n/2} (-1)^{k} \binom{n-k}{k}2^{n-2k} a^{n+1}\\
+    \end{align*}
+divide by $a^{n+1} \implies$
+\begin{align*}
+&=\sum_{k=0}^{n/2} (-1)^{k} \binom{n-k}{k}2^{n-2k}\\
+\end{align*}
+\begin{equation}
+    \sum_{k=0}^{n/2} (-1)^{k} \binom{n-k}{k}2^{n-2k}=n+1\\    
+\end{equation}
+
+\end{enumerate}
+
+
+\subsection{Lucas Series Examples}
+\begin{itemize}
+\item \textbf{integers series}
+the series of integers $(0,1,2,\cdots,n)$ can be expressed a Lucas sequence of the first kind $U_n(2,1)$
+\begin{align*}
+    U_n(2,1)&= Man(n-1,(2,-1))\\
+    &=\sum_{k=0}^{(n-1)/2} \binom{n-1-k}{k}2^{n-1-2k}(-1)^{k}\\
+    &=n
+\end{align*}
+\item \textbf{Lucas Numbers}
+Lucas numbers are the Lucas series of the second kind $V_n(1,-1)$
+\begin{align*}
+    V_n(1,-1)&=Man(n,(1,1)) - (-1) \cdot  Man(n-2,(1,1))\\
+    &=\sum_{k=0}^{n/2}  \frac{n}{n-k} \cdot \binom{n-k}{k}\\
+\end{align*}
+\item \textbf{Pell Numbers}
+Pell numbers are Lucas series of the first kind $U_n(2,-1)$
+\begin{align*}
+    U_n(2,-1)&=Man(n-1,(2,1))\\
+    &=\sum_{k=0}^{(n-1)/2} \binom{n-1-k}{k}2^{n-1-2k}\\
+\end{align*}
+\item \textbf{Pell–Lucas Numbers}
+Pell–Lucas numbers numbers are Lucas series of the second kind $V_n(2,-1)$
+\begin{align*}
+    V_n(2,-1)&=Man(n,(2,1)) +  Man(n-2,(2,1))\\
+    &=\sum_{k=0}^{n/2}  \frac{n}{n-k} \cdot \binom{n-k}{k}2^{n-2k}\\
+\end{align*}
+\end{itemize}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+\section{Complexity}
+
+\begin{lemma}\\
+for any sequence $(\alpha)$ starting from $1$
+\begin{equation}
+\begin{align*}
+Man(n+m,\alpha)&=Man(n,\alpha) \cdot Man(M,\alpha) \\
+&+\sum_{i=1}^{n}\sum_{j=1}^{m}\alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha)\\
+\end{align*}
+\end{equation}
+
+if $(\alpha)$ is a finite sequence of length $p>0$ then:\\
+\begin{equation}
+\begin{align*}
+Man(n+m,\alpha)&=Man(n,\alpha) \cdot Man(M,\alpha) \\
+&+\sum_{i=1}^{p}\sum_{j=1}^{p-i}\alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha)\\
+\end{align*}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+
+We divide the set of sequences \( PATH(n+m) \) into five subsets:
+
+\textbf{Subset 1:} Sequences of length 1 with sum \( n+m \). There is only one such sequence: \( (n+m) \). 
+
+\textbf{Subset 2:} Sequences \( k \) that can be divided into a start sequence in \( PATH(n) \) and an end sequence in \( PATH(m) \).
+
+\textbf{Subset 3:} Sequences \( k \) that start with $i > n$ and ends with a sequence in \( PATH(m-i) \).
+
+\textbf{Subset 4:} Sequences \( k \) that end with $i > n$ and starts with a sequence in \( PATH(n-i) \).
+
+\textbf{Subset 5:} Sequences \( k \) such that there exists \( 0 < i < n \) and \( 0 < j < m \) where \( k \) starts with a sequence in \( PATH(n-i) \), then the term \( (i+j) \) and ends with a sequence in \( PATH(m-j) \).
+
+Now, let's analyze for each subset what the sum of the product of the terms of each path $k$ yields: 
+
+\textbf{Subset 1:} 1 path (n+m).
+this yields $\alpha_{n+m}$
+
+\textbf{Subset 2:} can be expressed as the product of the Manaian of the start sequence and the Manaian of the end sequence, for all possible combinations of such sequences.
+this yields $Man(n,\alpha) \cdot Man(m,\alpha)$
+
+\textbf{Subset 3:} can be expressed as the product of the $\alpha_i$ and all possible  sequences of length $(n+m-i)$ for $i \in [n+1,n+m-1]$.
+this yields $\sum_{i=n+1}^{n+m-1}\alpha_i \cdot Man(n+m-i,\alpha)$
+
+\textbf{Subset 4:} can be expressed as the product of the $\alpha_i$ and all possible  sequences of length $(n+m-i)$ for $i \in [m+1,n+m-1]$.
+this yields $\sum_{i=m+1}^{n+m-1}\alpha_i \cdot Man(n+m-i,\alpha)$
+
+\textbf{Subset 5:} can be expressed as the product of all possible sequences of length $(n-i)$ for $i \in [1,n-1]$ the $\alpha_{i+j}$ and all  possible sequences of length $(m-j)$ for $j \in [1,m-1]$.
+this yields $\sum_{i=1}^{n-1}\sum_{j=1}^{m-1}\alpha_i Man(n-i,\alpha) \cdot \alpha_{i+j} \cdot Man(m-j,\alpha)$
+\\
+
+By summing up the contributions from all five subsets, we obtain 
+
+\begin{align*}
+Man(n+m,\alpha)&=\alpha_{n+m}+\\
+&+Man(n,\alpha) \cdot Man(m,\alpha) \\
+&+\sum_{j=n+1}^{n+m-1}\alpha_j \cdot Man(n+m-j,\alpha) \\
+&+\sum_{i=m+1}^{n+m-1}\alpha_i \cdot Man(n+m-i,\alpha) \\
+&+\sum_{i=1}^{n-1}\sum_{j=1}^{m-1} Man(n-i,\alpha) \cdot \alpha_{i+j} \cdot Man(m-j,\alpha) \\
+&=\alpha_{n+m}\\
+&+Man(n,\alpha) \cdot Man(m,\alpha) \\
+&+\sum_{j=1}^{m-1}\alpha_{n+j} \cdot Man(m-j,\alpha) \\
+&+\sum_{i=1}^{n-1}\alpha_{i+m} \cdot Man(n-i,\alpha) \\
+&+\sum_{i=1}^{n-1}\sum_{j=1}^{m-1} \alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha) \\
+\end{align*}
+
+we notice that:\\
+the 1st expression is the 5th expression with $i=n$ and $j=m$\\
+the 3rd expression is the 5th expression with $i=n$\\
+the 4th  expression is the 5th expression with $j=m$\\
+Hence, we have\\
+\begin{align*}
+Man(n+m,\alpha) &=\sum_{i=n}^{n}\sum_{j=m}^{m}\alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha) \\
+&+Man(n,\alpha) \cdot Man(m,\alpha) \\
+&+\sum_{i=n}^{n}\sum_{j=1}^{m-1} \alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha) \\
+&+\sum_{i=1}^{n-1}\sum_{j=m}^{m} \alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha) \\
+&+\sum_{i=1}^{n-1}\sum_{j=1}^{m-1} \alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha) \\
+&=Man(n,\alpha) \cdot Man(M,\alpha) \\
+&+\sum_{i=1}^{n}\sum_{j=1}^{m}\alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha)\\
+\end{align*}
+\end{proof}
+
+
+\section*{About the author:}
+
+\subsection*{Fares Manai}
+    Software Engineer, Master degree in Information System Techniques,
+    Ecole National des Ingenieures de Tunis,
+    fares.manai.sw@gmail.com
+
+% \subsection*{Theco Author}~
+%    Department of Statistics,
+%    The Virtual University,
+%    New York, NY 13291-5555.
+%    also@aol.com
+
+
+\begin{thebibliography}{9}
+    %  \bibitem{MyFavorite}
+    %      {\sc Lamport, L.,}
+    %      ``\LaTeX - A Document Preparation System'',
+    %      Addison-Wesley, 1998.
+
+
+    % \bibitem{BobsPaper}
+    %      {\sc Fillioque R.} and {\sc Heliotrope, B.,}
+    %      {\em Why Fermat's last theorem is really a lemma,}
+    %      American Mathematical Weekly,
+    %      Vol. 7, No. 1, pp 115-116, 1998.
+% @book{lucas1891,
+%   author    = {Lucas, Édouard},
+%   title     = {Théorie des Nombres},
+%   year      = {1891},
+%   publisher = {Gauthier-Villars et Fils},
+%   address   = {Paris},
+% }
+\bibitem{Lucas-fibonacci}
+     {\sc Lucas, É.},
+     {\em Théorie des Nombres,}
+     Paris,
+     p. 7, 1891.
+\end{thebibliography}
+\end{document}

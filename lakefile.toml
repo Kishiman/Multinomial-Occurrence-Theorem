@@ -1,0 +1,10 @@
+name = "MOS"
+version = "0.1.0"
+defaultTargets = ["mos"]
+
+[[lean_lib]]
+name = "MOS"
+
+[[lean_exe]]
+name = "mos"
+root = "Main"

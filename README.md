@@ -18,7 +18,7 @@ Bernoulli numbers and for the Lucas sequences of the first and second kind follo
 | `MOS/MultinomialOccurrence.lean` | the Lean 4 / Mathlib formalization |
 | `AxiomAudit.lean` | `#print axioms` check for every result; run it to reproduce the claims below |
 | `axioms.log` | output of that check, as committed |
-| `MOS/Basic.lean`, `MOS.lean`, `Main.lean` | library root and executable stub |
+| `MOS.lean` | library root |
 | `code/occurence_set.py` | occurrence-set helper script |
 | `legacy/` | earlier LaTeX drafts, kept for history |
 
@@ -93,6 +93,11 @@ The Lean development was drafted with the assistance of a large language model a
 then checked by the Lean compiler. Compilation guarantees the proofs; it does not
 guarantee that the statements say what the paper says, so that correspondence was
 checked by hand.
+
+## License
+
+Apache License 2.0 — see `LICENSE`. This is the license Mathlib itself uses, so the
+formalization and its dependency are under the same terms.
 
 ## Citing
 

@@ -1,6 +1,9 @@
 name = "MOS"
 version = "0.1.0"
-defaultTargets = ["mos"]
+# The library only. Making the `mos` executable a default target forces `lake build`
+# to native-compile every Mathlib module it imports (`:c.o` targets), which takes hours
+# and fails on toolchains that are perfectly able to check the proofs.
+defaultTargets = ["MOS"]
 
 [[lean_lib]]
 name = "MOS"

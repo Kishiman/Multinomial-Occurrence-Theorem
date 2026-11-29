@@ -13,11 +13,30 @@ Conventions used throughout (they match the paper up to re-indexing):
 * `manZ α m` extends the Manaian to integer arguments with `Man(m) = 0` for `m < 0`.
 * Sums `∑_{i=1}^{p} α_i x_{n-i}` are written `∑ i ∈ range p, α (i + 1) * x (n - (i + 1))`.
 
-Status: every statement below is proved, except the two counting lemmas about occurrence
-sets / multinomials (`card_paths_with_parts`, which `man_eq_sum_partitions` relies on), which
-are marked `sorry`. None of the main theorems depend on them.
+Status: every statement below is proved, with a single exception. The counting lemma
+`card_paths_with_parts` (the paper's `|Occ⁻¹(o)| = binom(Σ o, o)`) is stated and marked
+`sorry`, and `man_eq_sum_partitions` (the occurrence-set form of the Manaian) is derived
+*from* it, so it is conditional on it too. Nothing else depends on either one: Theorems
+1-5 and every application below are unconditional, and `#print axioms` reports exactly
+`[propext, Classical.choice, Quot.sound]` for each of them.
 
-This file has NOT yet been compiled; see the accompanying instructions.
+Builds with `lake build` on toolchain `leanprover/lean4:v4.36.0` against the Mathlib
+revision pinned in `lake-manifest.json`: 0 errors, and the `sorry` named above is the
+only one in the file.
+
+Claims of the paper that are *not* formalized here, and so rest only on the arguments
+given there:
+
+* the permutation-invariance argument of Theorem 5 and the occurrence-set equation
+  obtained from it (only Theorem 5's path form is proved);
+* the closed form of `V_n(p, q)` and the Lucas, Pell and Pell-Lucas specializations
+  derived from it (`lucasV_eq_man` stops at the Manaian form);
+* the finite-order (length `p`) variants of the occurrence-set lemma and of the
+  `Man(n + m)` addition formula.
+
+Note also that `bernoulli_eq_man` proves the paper's Bernoulli identity by induction on
+the recurrence, not along the paper's occurrence-set derivation; the statement is the
+same, the route is not.
 -/
 import Mathlib
 

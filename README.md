@@ -1,1 +1,101 @@
-# MOS
+# Multinomial Occurrence Theorem
+
+Paper and Lean 4 formalization for *Multinomial occurrence theorem for linear recursive
+sequences*, by Fares Manai.
+
+The paper introduces the **Manaian** `Man(n, α)`, a purely recursive function of a
+coefficient sequence, and uses it to express linear recursive sequences —
+homogeneous and non-homogeneous, of finite and of infinite order, and with variable
+coefficients — in terms of multinomials over occurrence sets. New identities for the
+Bernoulli numbers and for the Lucas sequences of the first and second kind follow.
+
+## Contents
+
+| Path | What it is |
+| --- | --- |
+| `draft.tex` | the paper (LaTeX source) |
+| `draft-fixes.csv` | every editorial fix applied to the draft, with the previous text and the problem it had |
+| `MOS/MultinomialOccurrence.lean` | the Lean 4 / Mathlib formalization |
+| `AxiomAudit.lean` | `#print axioms` check for every result; run it to reproduce the claims below |
+| `axioms.log` | output of that check, as committed |
+| `MOS/Basic.lean`, `MOS.lean`, `Main.lean` | library root and executable stub |
+| `code/occurence_set.py` | occurrence-set helper script |
+| `legacy/` | earlier LaTeX drafts, kept for history |
+
+`draft.tex` carries inline `% [FIX n]` comments recording, for each correction, the
+problem and the text it replaced. They are LaTeX comments and do not render.
+
+## Building the formalization
+
+Requires [elan](https://github.com/leanprover/elan); it installs the pinned toolchain
+automatically from `lean-toolchain`.
+
+```sh
+lake exe cache get   # fetch prebuilt Mathlib (optional but much faster)
+lake build
+```
+
+The build is pinned: toolchain `leanprover/lean4:v4.36.0`, with the exact Mathlib
+revision recorded in `lake-manifest.json`. Do not run `lake update` unless you intend
+to move to a newer Mathlib — the proofs are checked against the pinned revision only.
+CI builds the project on every push (`.github/workflows/lean_action_ci.yml`).
+
+## What is machine-checked
+
+Everything in `MOS/MultinomialOccurrence.lean` is proved, with one exception, stated
+here rather than buried in the file:
+
+* **`card_paths_with_parts`** — the paper's counting lemma `|Occ⁻¹(o)| = binom(Σ o, o)`
+  — is marked `sorry`.
+* **`man_eq_sum_partitions`** — the occurrence-set form of the Manaian — is derived
+  from it, so it is conditional on it.
+
+Nothing else depends on either. Theorems 1–5 and all of the applications are
+unconditional; `#print axioms` reports exactly `[propext, Classical.choice,
+Quot.sound]` for each of them, which is Lean's standard axiom set.
+
+Reproduce that audit with:
+
+```sh
+lake env lean AxiomAudit.lean
+```
+
+It prints the axiom dependencies of all 22 results. Exactly two of them —
+`card_paths_with_parts` and `man_eq_sum_partitions` — carry `sorryAx`; the other 20 are
+clean. `axioms.log` is the committed output of that run.
+
+Proved: the Manaian and its order-`p` and integer-argument forms; Lemma 1 in both the
+`PATH(n)` and `PATH(n, p)` forms; Theorems 1–4; Theorem 5 in its path form; the
+closed form of the order-2 Manaian; Fibonacci; the Lucas sequences `U_n` and `V_n` as
+Manaians and the closed form of `U_n`; the characteristic-polynomial identities
+including the double root; the Bernoulli identity `B_n = n! · Man(n, α)` with
+`α_i = −1/(i+1)!`; and the addition formula for `Man(n + m, α)`.
+
+Not formalized, and so resting only on the proofs in the paper: the
+permutation-invariance argument of Theorem 5 and the occurrence-set equation obtained
+from it; the closed form of `V_n(p, q)` and the Lucas, Pell and Pell–Lucas
+specializations; the finite-order variants of the occurrence-set lemma and of the
+addition formula.
+
+One route differs from the paper's: `bernoulli_eq_man` proves the Bernoulli identity
+by induction on the recurrence rather than through the occurrence-set derivation of
+the paper. The statement is the same; the derivation is not the one verified.
+
+## Conventions
+
+The Lean statements match the paper up to re-indexing, which the file documents in its
+header. In short: a coefficient sequence is `α : ℕ → R` over a commutative ring, with
+`α 0` unused; a finite sequence `(α₁, …, α_p)` is `trunc p α`; `manZ` extends the
+Manaian to integer arguments with `Man(m) = 0` for `m < 0`; and `∑_{i=1}^{p} α_i
+x_{n−i}` is written `∑ i ∈ range p, α (i + 1) * x (n - (i + 1))`.
+
+The Lean development was drafted with the assistance of a large language model and
+then checked by the Lean compiler. Compilation guarantees the proofs; it does not
+guarantee that the statements say what the paper says, so that correspondence was
+checked by hand.
+
+## Citing
+
+Please cite the paper. If you refer to the formalization specifically, cite this
+repository and give the commit, since the `sorry` above and the pinned Mathlib
+revision are both properties of a particular commit.

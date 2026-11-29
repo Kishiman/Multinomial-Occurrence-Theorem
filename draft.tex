@@ -772,7 +772,43 @@ F^{PATH}(k)&=\prod_{i=1}^{|k|}\binom{n-\sum_{j=1}^{i-1}k_j}{k_i} \frac{-1}{k_i+1
 we have
 \begin{align*}
 Bernoulli(n) &=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}\binom{n-\sum_{j=1}^{i-1}k_j}{k_i} \frac{-1}{k_i+1} \\
+% [FIX 30] PROBLEM: the transition to "$n!$ outside the product" was asserted in a single step with
+% [FIX 30] no justification, which is the step a reader is most likely to stop at (it is also
+% [FIX 30] where the $(n!)^{|k|}$ error of FIX 12 hid). The unchanged line above is now
+% [FIX 30] followed by the derivation: partial sums $s_i=\sum_{j \leq i}k_j$, the split of the
+% [FIX 30] product into a $k_i$-only part and a partial-sum part, and the telescoping
+% [FIX 30] $\prod (n-s_{i-1})!/(n-s_i)! = (n-s_0)!/(n-s_{|k|})! = n!/0! = n!$, whose value is
+% [FIX 30] independent of $k$ and so factors out of the sum. The step from $1/k_i! \cdot
+% [FIX 30] (-1)/(k_i+1)$ to $-1/(k_i+1)!$ is also named.
+% [FIX 30] OLD: &=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}\frac{(n-\sum_{j=1}^{i-1}k_j)!}{k_i!(n-\sum_{j=1}^{i}k_j)!} \frac{-1}{k_i+1} \\
 &=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}\frac{(n-\sum_{j=1}^{i-1}k_j)!}{k_i!(n-\sum_{j=1}^{i}k_j)!} \frac{-1}{k_i+1} \\
+\end{align*}
+the factorial parts of consecutive factors telescope, which is what leaves a single
+$n!$ outside the product. Write the partial sums
+\begin{align*}
+s_i&=\sum_{j=1}^{i}k_j \qquad (0 \leq i \leq |k|)\\
+\end{align*}
+so that $s_0=0$, $s_i-s_{i-1}=k_i$, and $s_{|k|}=n$ because the parts of
+$k \in PATH(n)$ sum to $n$. In this notation the general factor is
+\begin{align*}
+\binom{n-\sum_{j=1}^{i-1}k_j}{k_i} \frac{-1}{k_i+1}&=\frac{(n-s_{i-1})!}{k_i!\,(n-s_i)!} \frac{-1}{k_i+1}\\
+\end{align*}
+and the product splits into a part that depends on $k_i$ alone and a part that depends
+only on the partial sums:
+\begin{align*}
+\prod_{i=1}^{|k|}\frac{(n-s_{i-1})!}{k_i!\,(n-s_i)!} \frac{-1}{k_i+1}&=\left(\prod_{i=1}^{|k|}\frac{1}{k_i!} \frac{-1}{k_i+1}\right)\left(\prod_{i=1}^{|k|}\frac{(n-s_{i-1})!}{(n-s_i)!}\right)\\
+\end{align*}
+in the second product the denominator of the factor of index $i$ is the numerator of the
+factor of index $i+1$, so every intermediate factorial cancels:
+\begin{align*}
+\prod_{i=1}^{|k|}\frac{(n-s_{i-1})!}{(n-s_i)!}&=\frac{(n-s_0)!}{(n-s_1)!} \cdot \frac{(n-s_1)!}{(n-s_2)!} \cdots \frac{(n-s_{|k|-1})!}{(n-s_{|k|})!}\\
+&=\frac{(n-s_0)!}{(n-s_{|k|})!}=\frac{n!}{0!}=n!\\
+\end{align*}
+only the two ends survive, and they are the same for every $k \in PATH(n)$: the factor
+$n!$ therefore comes out of the product and out of the sum. Hence, using
+$(k_i+1)!=(k_i+1)\,k_i!$ for the last line,
+\begin{align*}
+Bernoulli(n)
 % [FIX 12] PROBLEM: the $n!$ was written inside the product, which multiplies it $|k|$ times
 % [FIX 12] and means $(n!)^{|k|}$. The telescoping
 % [FIX 12] $\prod_{i=1}^{|k|}(n-\sum_{j<i}k_j)!/(n-\sum_{j\leq i}k_j)!$ leaves a single
@@ -882,9 +918,18 @@ applying the Manaian for $U_n$:
 
 \begin{align*}
 U_n(p, q)&= Man(n-2,(p,-q))(-q) \cdot 0+Man(n-1,(p,-q)) \cdot 1 \\
+% [FIX 32] PROBLEM: the line "$=Man(n-1,(p,-q))$" was printed twice in a row in the $U_n$
+% [FIX 32] derivation, which renders as a repeated step with nothing between the two.
+% [FIX 32] OLD:  &= Man(n-1,(p,-q)) \\
+% [FIX 32] OLD:  &= Man(n-1,(p,-q)) \\
  &= Man(n-1,(p,-q)) \\
- &= Man(n-1,(p,-q)) \\
+% [FIX 31] PROBLEM: the closed form of $U_n$ stopped at $(-q)^{k}$, leaving the sign of each term
+% [FIX 31] folded into the base. The step $(-q)^{k}=(-1)^{k}q^{k}$ is now written out, so
+% [FIX 31] the alternating sign is visible and the result is stated in the same shape as
+% [FIX 31] the $V_n$ identity below, which ends in $(-1)^{k} \cdot q^{k}$.
+% [FIX 31] OLD:  &=\sum_{k=0}^{(n-1)/2} \binom{n-1-k}{k}p^{n-1-2k}(-q)^{k}  \\
  &=\sum_{k=0}^{\lfloor (n-1)/2 \rfloor} \binom{n-1-k}{k}p^{n-1-2k}(-q)^{k}  \\
+ &=\sum_{k=0}^{\lfloor (n-1)/2 \rfloor} (-1)^{k} \cdot \binom{n-1-k}{k}p^{n-1-2k} q^{k}  \\
 \end{align*}
 applying the Manaian for $V_n$:
 
@@ -1102,11 +1147,14 @@ Lucas numbers are the Lucas series of the second kind $V_n(1,-1)$
 \begin{align*}
     V_n(1,-1)&=Man(n,(1,1)) - (-1) \cdot  Man(n-2,(1,1))\\
 % [FIX 29b] PROBLEM: inherits the $n \geq 1$ restriction of the $n/(n-k)$ form of $V_n$.
+% [FIX 29b] (The restriction is justified where that form is derived, above; the body
+% [FIX 29b] text deliberately carries no cross-reference to a FIX tag, since these tags
+% [FIX 29b] exist only in these comments and must never reach the rendered page.)
 % [FIX 29b] OLD:     &=\sum_{k=0}^{n/2}  \frac{n}{n-k} \cdot \binom{n-k}{k}\\
 % [FIX 29b] OLD: \end{align*}
     &=\sum_{k=0}^{\lfloor n/2 \rfloor}  \frac{n}{n-k} \cdot \binom{n-k}{k}\\
 \end{align*}
-for $n \geq 1$ (see FIX 29).
+for $n \geq 1$
 \item \textbf{Pell Numbers}
 Pell numbers are Lucas series of the first kind $U_n(2,-1)$
 \begin{align*}
@@ -1118,11 +1166,12 @@ Pell–Lucas numbers numbers are Lucas series of the second kind $V_n(2,-1)$
 \begin{align*}
     V_n(2,-1)&=Man(n,(2,1)) +  Man(n-2,(2,1))\\
 % [FIX 29c] PROBLEM: inherits the $n \geq 1$ restriction of the $n/(n-k)$ form of $V_n$.
+% [FIX 29c] (Same as FIX 29b: no FIX cross-reference in the body text.)
 % [FIX 29c] OLD:     &=\sum_{k=0}^{n/2}  \frac{n}{n-k} \cdot \binom{n-k}{k}2^{n-2k}\\
 % [FIX 29c] OLD: \end{align*}
     &=\sum_{k=0}^{\lfloor n/2 \rfloor}  \frac{n}{n-k} \cdot \binom{n-k}{k}2^{n-2k}\\
 \end{align*}
-for $n \geq 1$ (see FIX 29).
+for $n \geq 1$
 \end{itemize}
 
 
@@ -1140,7 +1189,9 @@ for $n \geq 1$ (see FIX 29).
 
 
 \newpage
-\section{Complexity}
+% [FIX 33b] PROBLEM: the Complexity section had no label; FIX 33 refers to its addition formula.
+% [FIX 33b] OLD: \section{Complexity}
+\section{Complexity}\label{complexity}
 
 \begin{lemma}\\
 for any sequence $(\alpha)$ starting from $1$
@@ -1239,6 +1290,62 @@ Man(n+m,\alpha) &=\sum_{i=n}^{n}\sum_{j=m}^{m}\alpha_{i+j} \cdot Man(n-i,\alpha)
 \end{proof}
 
 
+% [FIX 33] PROBLEM: the paper announced no formal verification, although a Lean 4 development
+% [FIX 33] accompanies it. Published without this section, a reader has no way to know
+% [FIX 33] which claims are machine-checked -- and the development contains one
+% [FIX 33] deliberately assumed lemma, so an unqualified "formalized in Lean" claim
+% [FIX 33] would be false. This section states exactly what is checked, what is
+% [FIX 33] assumed, and how to reproduce the check. Remove the last sentence if the
+% [FIX 33] tooling disclosure is not wanted.
+% [FIX 33] OLD: \section*{About the author:}
+\section{Formal verification}\label{formal-verification}
+The statements of this paper have been formalized in the Lean~4 proof
+assistant \cite{lean4} against the Mathlib library \cite{mathlib}. The
+development is available at \cite{mos-lean}. The following are
+machine-checked, and depend on no assumption beyond the three axioms of
+Lean's logic (\texttt{propext}, \texttt{Classical.choice},
+\texttt{Quot.sound}):
+\begin{itemize}
+\item the Manaian of equation~\eqref{definition-manaian-recursive} and its
+      order-$p$ form~\eqref{definition-manaian-recursive-p}, together with the
+      convention $Man(m,\alpha)=0$ for $m<0$;
+\item lemma~\ref{defintion-lemma-path}, in both the $PATH(n)$ and the
+      $PATH(n,p)$ form;
+\item Theorems 1, 2, 3 and 4;
+\item Theorem~\ref{theorem-5} in its path
+      form~\eqref{equation-homegenous-variable-path};
+\item the applications: the closed form of the Manaian of order $2$,
+      Fibonacci, the expression of the Lucas sequences $U_n$ and $V_n$ as
+      Manaians and the closed form of $U_n$, the characteristic-polynomial
+      identities including the double-root case,
+      equation~\eqref{bernoulli-manaian} for the Bernoulli numbers, and the
+      addition formula for $Man(n+m,\alpha)$ of section~\ref{complexity}.
+\end{itemize}
+Three groups of statements are \emph{not} covered by the formalization and
+rest only on the proofs given here:
+\begin{itemize}
+\item the counting lemma $\lvert Occ^{-1}(o) \rvert=\binom{\sum o}{o}$, which
+      the development states but assumes; consequently the occurrence-set form
+      of the Manaian derived from it is also conditional there;
+\item the permutation-invariance argument of Theorem~\ref{theorem-5} and the
+      occurrence-set equation~\eqref{equation-homegenous-variable-os} obtained
+      from it;
+\item the closed form of $V_n(p,q)$ and the Lucas, Pell and Pell--Lucas
+      specializations derived from it.
+\end{itemize}
+Equation~\eqref{bernoulli-manaian} is machine-checked, but by induction on the
+recurrence rather than along the occurrence-set derivation given above; the two
+routes agree on the result, and only the first is verified.
+
+The development builds with the Lean toolchain
+\texttt{leanprover/lean4:v4.36.0} against the Mathlib revision recorded in the
+repository's \texttt{lake-manifest.json}; \texttt{lake build} checks it, and
+the audit script \texttt{AxiomAudit.lean} included there reproduces the axiom
+dependencies quoted above. It was drafted
+with the assistance of a large language model and then checked by the Lean
+compiler; the correspondence between each Lean statement and the
+statement it formalizes here was verified by hand.
+
 \section*{About the author:}
 
 \subsection*{Fares Manai}
@@ -1277,5 +1384,21 @@ Man(n+m,\alpha) &=\sum_{i=n}^{n}\sum_{j=m}^{m}\alpha_{i+j} \cdot Man(n-i,\alpha)
      {\em Théorie des Nombres,}
      Paris,
      p. 7, 1891.
+% [FIX 33c] PROBLEM: references required by the new Formal verification section (FIX 33).
+% [FIX 33c] OLD: \end{thebibliography}
+\bibitem{lean4}
+     {\sc de Moura, L.} and {\sc Ullrich, S.},
+     {\em The Lean 4 Theorem Prover and Programming Language,}
+     Automated Deduction -- CADE 28,
+     Lecture Notes in Computer Science, Vol. 12699, pp. 625--635, 2021.
+\bibitem{mathlib}
+     {\sc The mathlib Community},
+     {\em The Lean Mathematical Library,}
+     Proceedings of the 9th ACM SIGPLAN International Conference on
+     Certified Programs and Proofs (CPP 2020), pp. 367--381, 2020.
+\bibitem{mos-lean}
+     {\sc Manai, F.},
+     {\em Multinomial occurrence theorem: Lean 4 formalization,}
+     \texttt{https://github.com/Kishiman/Multinomial-Occurrence-Theorem}
 \end{thebibliography}
 \end{document}

@@ -1,0 +1,49 @@
+/-
+Axiom audit for the formalization.
+
+Run from the project root:
+
+    lake env lean AxiomAudit.lean
+
+Every name below should report `[propext, Classical.choice, Quot.sound]` — Lean's three
+standard axioms — except the first two, which are expected to carry `sorryAx`:
+`card_paths_with_parts` is the counting lemma the paper proves but this development
+assumes, and `man_eq_sum_partitions` is derived from it.
+
+This file is deliberately not imported by `MOS.lean`, so it is not part of the library
+build; it is a check you run, not a module.
+-/
+import MOS.MultinomialOccurrence
+
+open Manaian
+
+-- The unproved counting lemma itself (expected: sorryAx)
+#print axioms Manaian.card_paths_with_parts
+-- Lemma 4, which is derived from it (expected: sorryAx)
+#print axioms Manaian.man_eq_sum_partitions
+
+-- Lemma 1
+#print axioms Manaian.man_eq_sum_paths
+#print axioms Manaian.man_trunc_eq_sum_paths
+
+-- Theorems 1-5
+#print axioms Manaian.thm_homogeneous_order_p
+#print axioms Manaian.thm_nonhomogeneous_order_p
+#print axioms Manaian.thm_homogeneous_infinite
+#print axioms Manaian.thm_nonhomogeneous_infinite
+#print axioms Manaian.thm_variable_coefficients
+
+-- Applications
+#print axioms Manaian.second_order
+#print axioms Manaian.man_two_closed
+#print axioms Manaian.fib_eq_man
+#print axioms Manaian.fib_eq_sum_choose
+#print axioms Manaian.lucasU_eq_man
+#print axioms Manaian.lucasU_closed
+#print axioms Manaian.lucasV_eq_man
+#print axioms Manaian.man_roots
+#print axioms Manaian.man_roots_div
+#print axioms Manaian.man_double_root
+#print axioms Manaian.sum_choose_two_pow
+#print axioms Manaian.bernoulli_eq_man
+#print axioms Manaian.man_add

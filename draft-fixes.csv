@@ -57,7 +57,7 @@ Bernoulli(n) &=n! \cdot Man(n,(\frac{-1}{(i+1)!})_{i=1}^{\infty})\\
 \end{equation}","\begin{equation}\label{bernoulli-manaian}
 Bernoulli(n) = n! \cdot Man(n,(\frac{-1}{(i+1)!})_{i=1}^{\infty})
 \end{equation}"
-"6","LaTeX compile error","818","1","a trailing ""\\"" inside ""equation"" is an error.","    \sum_{k=0}^{n/2} (-1)^{k} \binom{n-k}{k}2^{n-2k}=n+1\\    ","    \sum_{k=0}^{n/2} (-1)^{k} \binom{n-k}{k}2^{n-2k}=n+1"
+"6","LaTeX compile error","818","1","a trailing ""\\"" inside ""equation"" is an error.","    \sum_{k=0}^{n/2} (-1)^{k} \binom{n-k}{k}2^{n-2k}=n+1\\    ","    \sum_{k=0}^{\lfloor n/2 \rfloor} (-1)^{k} \binom{n-k}{k}2^{n-2k}=n+1"
 "7","Mathematical gap","393-394","1","""evident"" was not a proof, and the gap was real: Inductive Step 1 only covers $p \leq n \leq 2p-1$, so every $n \geq 2p$ was left unproved. The argument below closes it (and is in fact shorter than Step 1, because for $n \geq 2p$ no boundary term survives). This mirrors the Lean proof, which establishes the formula for all $n \geq p$ in one induction.","\textbf{Inductive Step 2: $n>2p-1$}\\
 evident","\textbf{Inductive Step 2: $n \geq 2p$}\\
 Assume the theorem holds $\forall x, p \leq x < n$, and let $n \geq 2p$.
@@ -122,7 +122,7 @@ where we substituted $m'=m+i$, used $\mathcal{M}(m'-i)=0$ for $i>m'$, and
 $\sum_{i=1}^{n}\alpha_i \mathcal{M}(m'-i)=\mathcal{M}(m')$ for $m'>0$.
 \end{proof}"
 "11","Mathematical error","809","1","wrong exponent. With $\alpha_1=2a,\ \alpha_2=-a^2$ and $u'_0=0,\ u'_1=1$ we have $u'(n)=n a^{n-1}=Man(n-1,\alpha)$, hence $Man(n,\alpha)=(n+1)a^{n}$ -- as stated correctly a few lines above. The Lean formalization checks this as man_double_root : man (trunc 2 (c2 (2*a) (-(a^2)))) n = (n+1) * a^n.","    Man(n,\alpha)&=(n+1) a^{n+1}\\","    Man(n,\alpha)&=(n+1) a^{n}\\"
-"11b","Mathematical error","811","1","wrong exponent, same slip: $(2a)^{n-2k}\cdot a^{2k}=2^{n-2k}a^{n-2k}a^{2k} =2^{n-2k}a^{n}$, not $a^{n+1}$.","    &=\sum_{k=0}^{n/2} (-1)^{k} \binom{n-k}{k}2^{n-2k} a^{n+1}\\","    &=\sum_{k=0}^{n/2} (-1)^{k} \binom{n-k}{k}2^{n-2k} a^{n}\\"
+"11b","Mathematical error","811","1","wrong exponent, same slip: $(2a)^{n-2k}\cdot a^{2k}=2^{n-2k}a^{n-2k}a^{2k} =2^{n-2k}a^{n}$, not $a^{n+1}$.","    &=\sum_{k=0}^{n/2} (-1)^{k} \binom{n-k}{k}2^{n-2k} a^{n+1}\\","    &=\sum_{k=0}^{\lfloor n/2 \rfloor} (-1)^{k} \binom{n-k}{k}2^{n-2k} a^{n}\\"
 "11c","Mathematical error","813","1","follows from FIX 11/11b: the common factor is $a^{n}$, not $a^{n+1}$. (The resulting identity $\sum(-1)^k\binom{n-k}{k}2^{n-2k}=n+1$ was already correct and is unchanged; Lean checks it as sum_choose_two_pow.)","divide by $a^{n+1} \implies$","divide by $a^{n}$:"
 "12","Mathematical error","575","1","the $n!$ was written inside the product, which multiplies it $|k|$ times and means $(n!)^{|k|}$. The telescoping $\prod_{i=1}^{|k|}(n-\sum_{j<i}k_j)!/(n-\sum_{j\leq i}k_j)!$ leaves a single $n!/0!$, so it is one factor outside the product.","&=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}(n)!\frac{1}{k_i!} \frac{-1}{k_i+1} \\","&=\sum_{k \in PATH(n)}n!\prod_{i=1}^{|k|}\frac{1}{k_i!} \frac{-1}{k_i+1} \\"
 "12b","Mathematical error","576","1","same as FIX 12: $n!$ belongs outside the product.","&=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}(n)!\frac{-1}{(k_i+1)!} \\","&=\sum_{k \in PATH(n)}n!\prod_{i=1}^{|k|}\frac{-1}{(k_i+1)!} \\"
@@ -162,22 +162,119 @@ $\sum_{i=1}^{n}\alpha_i \mathcal{M}(m'-i)=\mathcal{M}(m')$ for $m'>0$.
 "28b","Mathematical error","898","1","two slips: the threshold is $i>m$ (not $i>n$) and the head sums to $n+m-i$ (not $n-i$), matching the stated $\sum_{i=m+1}^{n+m-1}\alpha_i Man(n+m-i,\alpha)$.","\textbf{Subset 4:} Sequences \( k \) that end with $i > n$ and starts with a sequence in \( PATH(n-i) \).","\textbf{Subset 4:} Sequences \( k \) that end with $i > m$ and start with a sequence in \( PATH(n+m-i) \)."
 "28c","Mathematical error","917","1","stray $\alpha_i$: a Subset 5 path contributes the single coefficient $\alpha_{i+j}$ for its middle term, and the displayed sum a few lines below (correctly) has no $\alpha_i$ factor.","this yields $\sum_{i=1}^{n-1}\sum_{j=1}^{m-1}\alpha_i Man(n-i,\alpha) \cdot \alpha_{i+j} \cdot Man(m-j,\alpha)$","this yields $\sum_{i=1}^{n-1}\sum_{j=1}^{m-1} Man(n-i,\alpha) \cdot \alpha_{i+j} \cdot Man(m-j,\alpha)$"
 "29","Missing hypothesis","687-688","1","the $n/(n-k)$ form of $V_n$ requires $n \geq 1$; this was not stated.","&=n \sum_{k=0}^{n/2}  \frac{(-1)^{k}}{n-k} \cdot \binom{n-k}{k}p^{n-2k} \cdot q^{k}\\  
-\end{align*}","&=n \sum_{k=0}^{n/2}  \frac{(-1)^{k}}{n-k} \cdot \binom{n-k}{k}p^{n-2k} \cdot q^{k}\\  
+\end{align*}","&=n \sum_{k=0}^{\lfloor n/2 \rfloor}  \frac{(-1)^{k}}{n-k} \cdot \binom{n-k}{k}p^{n-2k} \cdot q^{k}\\  
 \end{align*}
 valid for $n \geq 1$. (At $n=0$ the right-hand side is $0$ while $V_0(p,q)=2$;
 the derivation divides by $n-k$ and splits off the $k=0$ term, both of which
 presuppose $n \geq 1$.)"
-"29b","Missing hypothesis","837-838","1","inherits the $n \geq 1$ restriction of the $n/(n-k)$ form of $V_n$.","    &=\sum_{k=0}^{n/2}  \frac{n}{n-k} \cdot \binom{n-k}{k}\\
-\end{align*}","    &=\sum_{k=0}^{n/2}  \frac{n}{n-k} \cdot \binom{n-k}{k}\\
+"29b","Missing hypothesis","837-838","1","inherits the $n \geq 1$ restriction of the $n/(n-k)$ form of $V_n$. (The restriction is justified where that form is derived, above; the body text deliberately carries no cross-reference to a FIX tag, since these tags exist only in these comments and must never reach the rendered page.)","    &=\sum_{k=0}^{n/2}  \frac{n}{n-k} \cdot \binom{n-k}{k}\\
+\end{align*}","    &=\sum_{k=0}^{\lfloor n/2 \rfloor}  \frac{n}{n-k} \cdot \binom{n-k}{k}\\
 \end{align*}
-for $n \geq 1$ (see FIX 29)."
-"29c","Missing hypothesis","849-850","1","inherits the $n \geq 1$ restriction of the $n/(n-k)$ form of $V_n$.","    &=\sum_{k=0}^{n/2}  \frac{n}{n-k} \cdot \binom{n-k}{k}2^{n-2k}\\
-\end{align*}","    &=\sum_{k=0}^{n/2}  \frac{n}{n-k} \cdot \binom{n-k}{k}2^{n-2k}\\
+for $n \geq 1$"
+"29c","Missing hypothesis","849-850","1","inherits the $n \geq 1$ restriction of the $n/(n-k)$ form of $V_n$. (Same as FIX 29b: no FIX cross-reference in the body text.)","    &=\sum_{k=0}^{n/2}  \frac{n}{n-k} \cdot \binom{n-k}{k}2^{n-2k}\\
+\end{align*}","    &=\sum_{k=0}^{\lfloor n/2 \rfloor}  \frac{n}{n-k} \cdot \binom{n-k}{k}2^{n-2k}\\
 \end{align*}
-for $n \geq 1$ (see FIX 29)."
+for $n \geq 1$"
+"30","Mathematical gap","574","1","the transition to ""$n!$ outside the product"" was asserted in a single step with no justification, which is the step a reader is most likely to stop at (it is also where the $(n!)^{|k|}$ error of FIX 12 hid). The unchanged line above is now followed by the derivation: partial sums $s_i=\sum_{j \leq i}k_j$, the split of the product into a $k_i$-only part and a partial-sum part, and the telescoping $\prod (n-s_{i-1})!/(n-s_i)! = (n-s_0)!/(n-s_{|k|})! = n!/0! = n!$, whose value is independent of $k$ and so factors out of the sum. The step from $1/k_i! \cdot (-1)/(k_i+1)$ to $-1/(k_i+1)!$ is also named.","&=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}\frac{(n-\sum_{j=1}^{i-1}k_j)!}{k_i!(n-\sum_{j=1}^{i}k_j)!} \frac{-1}{k_i+1} \\","&=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}\frac{(n-\sum_{j=1}^{i-1}k_j)!}{k_i!(n-\sum_{j=1}^{i}k_j)!} \frac{-1}{k_i+1} \\
+\end{align*}
+the factorial parts of consecutive factors telescope, which is what leaves a single
+$n!$ outside the product. Write the partial sums
+\begin{align*}
+s_i&=\sum_{j=1}^{i}k_j \qquad (0 \leq i \leq |k|)\\
+\end{align*}
+so that $s_0=0$, $s_i-s_{i-1}=k_i$, and $s_{|k|}=n$ because the parts of
+$k \in PATH(n)$ sum to $n$. In this notation the general factor is
+\begin{align*}
+\binom{n-\sum_{j=1}^{i-1}k_j}{k_i} \frac{-1}{k_i+1}&=\frac{(n-s_{i-1})!}{k_i!\,(n-s_i)!} \frac{-1}{k_i+1}\\
+\end{align*}
+and the product splits into a part that depends on $k_i$ alone and a part that depends
+only on the partial sums:
+\begin{align*}
+\prod_{i=1}^{|k|}\frac{(n-s_{i-1})!}{k_i!\,(n-s_i)!} \frac{-1}{k_i+1}&=\left(\prod_{i=1}^{|k|}\frac{1}{k_i!} \frac{-1}{k_i+1}\right)\left(\prod_{i=1}^{|k|}\frac{(n-s_{i-1})!}{(n-s_i)!}\right)\\
+\end{align*}
+in the second product the denominator of the factor of index $i$ is the numerator of the
+factor of index $i+1$, so every intermediate factorial cancels:
+\begin{align*}
+\prod_{i=1}^{|k|}\frac{(n-s_{i-1})!}{(n-s_i)!}&=\frac{(n-s_0)!}{(n-s_1)!} \cdot \frac{(n-s_1)!}{(n-s_2)!} \cdots \frac{(n-s_{|k|-1})!}{(n-s_{|k|})!}\\
+&=\frac{(n-s_0)!}{(n-s_{|k|})!}=\frac{n!}{0!}=n!\\
+\end{align*}
+only the two ends survive, and they are the same for every $k \in PATH(n)$: the factor
+$n!$ therefore comes out of the product and out of the sum. Hence, using
+$(k_i+1)!=(k_i+1)\,k_i!$ for the last line,
+\begin{align*}
+Bernoulli(n)"
+"31","Clarification","658","1","the closed form of $U_n$ stopped at $(-q)^{k}$, leaving the sign of each term folded into the base. The step $(-q)^{k}=(-1)^{k}q^{k}$ is now written out, so the alternating sign is visible and the result is stated in the same shape as the $V_n$ identity below, which ends in $(-1)^{k} \cdot q^{k}$."," &=\sum_{k=0}^{(n-1)/2} \binom{n-1-k}{k}p^{n-1-2k}(-q)^{k}  \\"," &=\sum_{k=0}^{\lfloor (n-1)/2 \rfloor} \binom{n-1-k}{k}p^{n-1-2k}(-q)^{k}  \\
+ &=\sum_{k=0}^{\lfloor (n-1)/2 \rfloor} (-1)^{k} \cdot \binom{n-1-k}{k}p^{n-1-2k} q^{k}  \\"
+"32","Typo","656-657","1","the line ""$=Man(n-1,(p,-q))$"" was printed twice in a row in the $U_n$ derivation, which renders as a repeated step with nothing between the two."," &= Man(n-1,(p,-q)) \\
+ &= Man(n-1,(p,-q)) \\"," &= Man(n-1,(p,-q)) \\"
+"33","Reproducibility","952","1","the paper announced no formal verification, although a Lean 4 development accompanies it. Published without this section, a reader has no way to know which claims are machine-checked -- and the development contains one deliberately assumed lemma, so an unqualified ""formalized in Lean"" claim would be false. This section states exactly what is checked, what is assumed, and how to reproduce the check. Remove the last sentence if the tooling disclosure is not wanted.","\section*{About the author:}","\section{Formal verification}\label{formal-verification}
+The statements of this paper have been formalized in the Lean~4 proof
+assistant \cite{lean4} against the Mathlib library \cite{mathlib}. The
+development is available at \cite{mos-lean}. The following are
+machine-checked, and depend on no assumption beyond the three axioms of
+Lean's logic (\texttt{propext}, \texttt{Classical.choice},
+\texttt{Quot.sound}):
+\begin{itemize}
+\item the Manaian of equation~\eqref{definition-manaian-recursive} and its
+      order-$p$ form~\eqref{definition-manaian-recursive-p}, together with the
+      convention $Man(m,\alpha)=0$ for $m<0$;
+\item lemma~\ref{defintion-lemma-path}, in both the $PATH(n)$ and the
+      $PATH(n,p)$ form;
+\item Theorems 1, 2, 3 and 4;
+\item Theorem~\ref{theorem-5} in its path
+      form~\eqref{equation-homegenous-variable-path};
+\item the applications: the closed form of the Manaian of order $2$,
+      Fibonacci, the expression of the Lucas sequences $U_n$ and $V_n$ as
+      Manaians and the closed form of $U_n$, the characteristic-polynomial
+      identities including the double-root case,
+      equation~\eqref{bernoulli-manaian} for the Bernoulli numbers, and the
+      addition formula for $Man(n+m,\alpha)$ of section~\ref{complexity}.
+\end{itemize}
+Three groups of statements are \emph{not} covered by the formalization and
+rest only on the proofs given here:
+\begin{itemize}
+\item the counting lemma $\lvert Occ^{-1}(o) \rvert=\binom{\sum o}{o}$, which
+      the development states but assumes; consequently the occurrence-set form
+      of the Manaian derived from it is also conditional there;
+\item the permutation-invariance argument of Theorem~\ref{theorem-5} and the
+      occurrence-set equation~\eqref{equation-homegenous-variable-os} obtained
+      from it;
+\item the closed form of $V_n(p,q)$ and the Lucas, Pell and Pell--Lucas
+      specializations derived from it.
+\end{itemize}
+Equation~\eqref{bernoulli-manaian} is machine-checked, but by induction on the
+recurrence rather than along the occurrence-set derivation given above; the two
+routes agree on the result, and only the first is verified.
+
+The development builds with the Lean toolchain
+\texttt{leanprover/lean4:v4.36.0} against the Mathlib revision recorded in the
+repository's \texttt{lake-manifest.json}; \texttt{lake build} checks it, and
+the audit script \texttt{AxiomAudit.lean} included there reproduces the axiom
+dependencies quoted above. It was drafted
+with the assistance of a large language model and then checked by the Lean
+compiler; the correspondence between each Lean statement and the
+statement it formalizes here was verified by hand.
+
+\section*{About the author:}"
+"33b","Reproducibility","868","1","the Complexity section had no label; FIX 33 refers to its addition formula.","\section{Complexity}","\section{Complexity}\label{complexity}"
+"33c","Reproducibility","990","1","references required by the new Formal verification section (FIX 33).","\end{thebibliography}","\bibitem{lean4}
+     {\sc de Moura, L.} and {\sc Ullrich, S.},
+     {\em The Lean 4 Theorem Prover and Programming Language,}
+     Automated Deduction -- CADE 28,
+     Lecture Notes in Computer Science, Vol. 12699, pp. 625--635, 2021.
+\bibitem{mathlib}
+     {\sc The mathlib Community},
+     {\em The Lean Mathematical Library,}
+     Proceedings of the 9th ACM SIGPLAN International Conference on
+     Certified Programs and Proofs (CPP 2020), pp. 367--381, 2020.
+\bibitem{mos-lean}
+     {\sc Manai, F.},
+     {\em Multinomial occurrence theorem: Lean 4 formalization,}
+     \texttt{https://github.com/Kishiman/Multinomial-Occurrence-Theorem}
+\end{thebibliography}"
 "G1","Global mechanical","multiple","8","""\implies"" glued to the next token produced undefined control sequences such as ""\impliesc"", ""\impliesp"", ""\impliesn"", ""\impliesMan"" and ""\implies\alpha"".","\impliesc \geq i","\implies c \geq i"
 "G2","Global mechanical","multiple","17","Summation upper limit n/2 is not an integer for odd n; the index runs up to the floor.","\sum_{k=0}^{n/2}","\sum_{k=0}^{\lfloor n/2 \rfloor}"
-"G2","Global mechanical","multiple","4","Summation upper limit (n-1)/2 is not an integer for even n; the index runs up to the floor.","^{(n-1)/2}","^{\lfloor (n-1)/2 \rfloor}"
+"G2","Global mechanical","multiple","5","Summation upper limit (n-1)/2 is not an integer for even n; the index runs up to the floor.","^{(n-1)/2}","^{\lfloor (n-1)/2 \rfloor}"
 "G2","Global mechanical","multiple","1","Summation upper limit (n-2)/2 is not an integer for odd n; the index runs up to the floor.","^{(n-2)/2}","^{\lfloor (n-2)/2 \rfloor}"
 "G3","Global mechanical","multiple","4","The superscript attaches to the fraction box, so the exponent does not clearly apply to the whole fraction.","\frac{(-1)}{(k+1)! }^{o_k}","\left(\frac{-1}{(k+1)!}\right)^{o_k}"
 "G4","Global mechanical","multiple","3","Undefined capital M: the lemma is stated in n and m.","Man(n,\alpha) \cdot Man(M,\alpha)","Man(n,\alpha) \cdot Man(m,\alpha)"

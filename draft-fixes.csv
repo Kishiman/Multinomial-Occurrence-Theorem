@@ -1,0 +1,184 @@
+﻿"fix_id","category","orig_line","occurrences","problem","old_text","new_text"
+"1","LaTeX compile error","12-19","1","\title and \author appeared BEFORE \documentclass, which is a fatal LaTeX error (everything before \documentclass is illegal). There was also a stray closing brace left over from the commented-out second author: \author{...} already closes on its own line. The title block has been moved into the preamble, just before \begin{document}.","\title{Multinomial occurrence theorem for linear recursive sequences}
+\author{Fares Manai\thanks{Software Engineer, Ecole Nationale des Ingénieurs de Tunis (ENIT)}\thanks{Master in Information System Techniques, ENIT}}
+        % \and
+        % Theeco Author\thanks{
+        %               The Virtual University
+        %           }\thanks{This work was
+        %           supported by NSB grant number G983578765401.}
+        }","(removed; replaced by annotation only)"
+"1b","LaTeX compile error","56-58","1","\title/\author relocated here from before \documentclass (see FIX 1). Also: \newpage before \maketitle emitted a stray blank first page.","\begin{document}
+\newpage
+\maketitle","\title{Multinomial occurrence theorem for linear recursive sequences}
+\author{Fares Manai\thanks{Software Engineer, Ecole Nationale des Ing\'enieurs de Tunis (ENIT)}\thanks{Master in Information System Techniques, ENIT}}
+
+\begin{document}
+\maketitle"
+"2","LaTeX compile error","103","1","""\right"" with no delimiter is a fatal error; it must be ""\right."""," \right"," \right."
+"2","LaTeX compile error","114","1","""\right"" with no delimiter is a fatal error; it must be ""\right."""," \right"," \right."
+"2","LaTeX compile error","212","1","""\right"" with no delimiter is a fatal error; it must be ""\right."""," \right"," \right."
+"3a","LaTeX compile error","511-515","1","""align*"" cannot be nested inside ""equation"" (amsmath error). This block carries a \label that is \ref\'d in the Bernoulli section, so it must stay numbered: use a numbered ""align"" and keep the \label inside it. The trailing ""\\"" before \end was also dropped (it adds an empty row).","\begin{equation}\label{equation-homegenous-variable-path}
+\begin{align*}
+ u(n)&=u_0\sum_{k \in PATH(n)} F^{PATH}(k)\\
+\end{align*}
+\end{equation}","\begin{align}\label{equation-homegenous-variable-path}
+ u(n)&=u_0\sum_{k \in PATH(n)} F^{PATH}(k)
+\end{align}"
+"3b","LaTeX compile error","136","1","""align*"" cannot be nested inside ""equation"" (amsmath error); the","\begin{equation}","(removed; replaced by annotation only)"
+"3b","LaTeX compile error","142","1","""align*"" cannot be nested inside ""equation"" (amsmath error); the","\begin{equation}","(removed; replaced by annotation only)"
+"3b","LaTeX compile error","226","1","""align*"" cannot be nested inside ""equation"" (amsmath error); the","\begin{equation}","(removed; replaced by annotation only)"
+"3b","LaTeX compile error","237","1","""align*"" cannot be nested inside ""equation"" (amsmath error); the","\begin{equation}","(removed; replaced by annotation only)"
+"3b","LaTeX compile error","281","1","""align*"" cannot be nested inside ""equation"" (amsmath error); the","\begin{equation}","(removed; replaced by annotation only)"
+"3b","LaTeX compile error","298","1","""align*"" cannot be nested inside ""equation"" (amsmath error); the","\begin{equation}","(removed; replaced by annotation only)"
+"3b","LaTeX compile error","407","1","""align*"" cannot be nested inside ""equation"" (amsmath error); the","\begin{equation}","(removed; replaced by annotation only)"
+"3b","LaTeX compile error","425","1","""align*"" cannot be nested inside ""equation"" (amsmath error); the","\begin{equation}","(removed; replaced by annotation only)"
+"3b","LaTeX compile error","492","1","""align*"" cannot be nested inside ""equation"" (amsmath error); the","\begin{equation}","(removed; replaced by annotation only)"
+"3b","LaTeX compile error","872","1","""align*"" cannot be nested inside ""equation"" (amsmath error); the","\begin{equation}","(removed; replaced by annotation only)"
+"3b","LaTeX compile error","880","1","""align*"" cannot be nested inside ""equation"" (amsmath error); the","\begin{equation}","(removed; replaced by annotation only)"
+"3b","LaTeX compile error","140","1","""equation"" wrapper is redundant around an align* and is removed.","\end{equation}","(removed; replaced by annotation only)"
+"3b","LaTeX compile error","146","1","""equation"" wrapper is redundant around an align* and is removed.","\end{equation}","(removed; replaced by annotation only)"
+"3b","LaTeX compile error","230","1","""equation"" wrapper is redundant around an align* and is removed.","\end{equation}","(removed; replaced by annotation only)"
+"3b","LaTeX compile error","241","1","""equation"" wrapper is redundant around an align* and is removed.","\end{equation}","(removed; replaced by annotation only)"
+"3b","LaTeX compile error","285","1","""equation"" wrapper is redundant around an align* and is removed.","\end{equation}","(removed; replaced by annotation only)"
+"3b","LaTeX compile error","302","1","""equation"" wrapper is redundant around an align* and is removed.","\end{equation}","(removed; replaced by annotation only)"
+"3b","LaTeX compile error","411","1","""equation"" wrapper is redundant around an align* and is removed.","\end{equation}","(removed; replaced by annotation only)"
+"3b","LaTeX compile error","429","1","""equation"" wrapper is redundant around an align* and is removed.","\end{equation}","(removed; replaced by annotation only)"
+"3b","LaTeX compile error","496","1","""equation"" wrapper is redundant around an align* and is removed.","\end{equation}","(removed; replaced by annotation only)"
+"3b","LaTeX compile error","877","1","""equation"" wrapper is redundant around an align* and is removed.","\end{equation}","(removed; replaced by annotation only)"
+"3b","LaTeX compile error","885","1","""equation"" wrapper is redundant around an align* and is removed.","\end{equation}","(removed; replaced by annotation only)"
+"4","LaTeX compile error","220-222","1","two problems. (a) The equation was never closed: \end{equation} was missing before \end{definition} (fatal). (b) The fibre was taken inside PATH(n,p) although Occ^{-1} is declared on OS(n), whose paths range over PATH(n); the order-p restriction belongs to OS(n,p), not here.","\begin{equation}
+Occ^{-1}(o)=\{k \in PATH(n,p), Occ(k)=o\}
+\end{definition}","\begin{equation}
+Occ^{-1}(o)=\{k \in PATH(n), Occ(k)=o\}
+\end{equation}
+\end{definition}"
+"5","LaTeX compile error","591-593","1","""&"" and ""\\"" are not allowed inside ""equation"" (a one-line environment).","\begin{equation}\label{bernoulli-manaian}
+Bernoulli(n) &=n! \cdot Man(n,(\frac{-1}{(i+1)!})_{i=1}^{\infty})\\
+\end{equation}","\begin{equation}\label{bernoulli-manaian}
+Bernoulli(n) = n! \cdot Man(n,(\frac{-1}{(i+1)!})_{i=1}^{\infty})
+\end{equation}"
+"6","LaTeX compile error","818","1","a trailing ""\\"" inside ""equation"" is an error.","    \sum_{k=0}^{n/2} (-1)^{k} \binom{n-k}{k}2^{n-2k}=n+1\\    ","    \sum_{k=0}^{n/2} (-1)^{k} \binom{n-k}{k}2^{n-2k}=n+1"
+"7","Mathematical gap","393-394","1","""evident"" was not a proof, and the gap was real: Inductive Step 1 only covers $p \leq n \leq 2p-1$, so every $n \geq 2p$ was left unproved. The argument below closes it (and is in fact shorter than Step 1, because for $n \geq 2p$ no boundary term survives). This mirrors the Lean proof, which establishes the formula for all $n \geq p$ in one induction.","\textbf{Inductive Step 2: $n>2p-1$}\\
+evident","\textbf{Inductive Step 2: $n \geq 2p$}\\
+Assume the theorem holds $\forall x, p \leq x < n$, and let $n \geq 2p$.
+For every $1 \leq i \leq p$ we have $n-i \geq 2p-p = p$, so the induction
+hypothesis applies to \emph{every} term of the recurrence; unlike Step 1 no
+initial value $u_k$ with $k<p$ is reached, so there is nothing to split off:
+\begin{align*}
+u(n) &= \sum_{i=1}^{p}\alpha_i u(n-i)
+      = \sum_{i=1}^{p}\alpha_i \sum_{k=0}^{p-1}\sum_{j=p-k}^{p} Man(n-i-j-k,\alpha)\alpha_j u_k\\
+     &= \sum_{k=0}^{p-1}u_k \sum_{j=p-k}^{p}\alpha_j \sum_{i=1}^{p}\alpha_i Man(n-j-k-i,\alpha)
+\end{align*}
+Since $0 \leq k \leq p-1$ and $p-k \leq j \leq p$ we have $j+k \leq 2p-1 < 2p \leq n$,
+hence $n-j-k \geq 1 > 0$. So by definition~\ref{definition-manaian-recursive-p},
+applied at a \emph{strictly positive} argument,
+$\sum_{i=1}^{p}\alpha_i Man(n-j-k-i,\alpha) = Man(n-j-k,\alpha)$ exactly, with no
+$Man(0,\alpha)$ boundary term to subtract. Therefore
+\begin{align*}
+u(n) &= \sum_{k=0}^{p-1}u_k\sum_{j=p-k}^{p}\alpha_j Man(n-j-k,\alpha)
+\end{align*}
+which is the claimed formula, and the induction is complete."
+"8","Mathematical gap","477-478","1","same gap as FIX 7: ""evident"" left every $n \geq 2p$ unproved, since Inductive Step 1 only covers $p \leq n \leq 2p-1$.","\textbf{Inductive Step 2: $n>2p-1$}\\
+evident","\textbf{Inductive Step 2: $n \geq 2p$}\\
+Assume the theorem holds $\forall x, p \leq x < n$, and let $n \geq 2p$. As in the
+homogeneous case $n-i \geq p$ for every $1 \leq i \leq p$, so the induction hypothesis
+applies to every term and no initial value $u_k$ is reached:
+\begin{align*}
+u(n) &= g_n + \sum_{i=1}^{p}\alpha_i u(n-i)\\
+     &= g_n + \sum_{i=1}^{p}\alpha_i\left(\sum_{k=0}^{p-1}\sum_{j=p-k}^{p}Man(n-i-j-k,\alpha)\alpha_j u_k
+        + \sum_{m=0}^{n-i-p}Man(m,\alpha)g_{n-i-m}\right)
+\end{align*}
+The $u_k$ group is handled exactly as in the homogeneous case: $j+k \leq 2p-1 < n$
+gives $n-j-k>0$, so $\sum_{i=1}^{p}\alpha_i Man(n-j-k-i,\alpha)=Man(n-j-k,\alpha)$ and
+that group contributes $\sum_{k=0}^{p-1}\sum_{j=p-k}^{p}Man(n-j-k,\alpha)\alpha_j u_k$.
+For the forcing group substitute $m'=m+i$ and exchange the order of summation:
+\begin{align*}
+\sum_{i=1}^{p}\alpha_i\sum_{m=0}^{n-i-p}Man(m,\alpha)g_{n-i-m}
+ &= \sum_{i=1}^{p}\alpha_i\sum_{m'=i}^{n-p}Man(m'-i,\alpha)g_{n-m'}\\
+ &= \sum_{m'=1}^{n-p}g_{n-m'}\sum_{i=1}^{p}\alpha_i Man(m'-i,\alpha)
+  = \sum_{m'=1}^{n-p}g_{n-m'}Man(m',\alpha)
+\end{align*}
+using $Man(m'-i,\alpha)=0$ for $i>m'$ and the recurrence at $m'>0$. Adding the
+$m'=0$ term $g_n = Man(0,\alpha)g_n$ gives $\sum_{m=0}^{n-p}Man(m,\alpha)g_{n-m}$,
+which completes the induction."
+"9","Missing proof","413","1","the entire proof was the bare word ""evident"", sitting outside any proof environment. It is a one-line induction; writing it out costs nothing and stops a referee wondering which of the ""evident""s hides a real gap.","evident","\begin{proof}
+By induction on $n$. For $n=0$, $u(0)=u_0=u_0 \cdot Man(0,\alpha)$. For $n \geq 1$,
+assuming the claim for all $x<n$,
+\begin{align*}
+u(n)&=\sum_{i=1}^{n}\alpha_i u(n-i)=u_0\sum_{i=1}^{n}\alpha_i Man(n-i,\alpha)=u_0 \cdot Man(n,\alpha)
+\end{align*}
+by definition~\ref{definition-manaian-recursive}.
+\end{proof}"
+"10","Missing proof","498","1","same as FIX 9: the proof was the bare word ""evident"".","evident","\begin{proof}
+By induction on $n$. For $n=0$ both sides equal $u_0$ (the sum is empty). For
+$n \geq 1$ assume the claim for all $x<n$ and write $\mathcal{M}(t)=Man(t,\alpha)$:
+\begin{align*}
+u(n)&=g_n+\sum_{i=1}^{n}\alpha_i u(n-i)
+     =g_n+\sum_{i=1}^{n}\alpha_i\left(u_0 \mathcal{M}(n-i)+\sum_{m=0}^{n-i-1}g_{n-i-m}\mathcal{M}(m)\right)\\
+    &=u_0 \mathcal{M}(n)+g_n+\sum_{m'=1}^{n-1}g_{n-m'}\sum_{i=1}^{n}\alpha_i \mathcal{M}(m'-i)
+     =u_0 \mathcal{M}(n)+\sum_{m=0}^{n-1}g_{n-m}\mathcal{M}(m)
+\end{align*}
+where we substituted $m'=m+i$, used $\mathcal{M}(m'-i)=0$ for $i>m'$, and
+$\sum_{i=1}^{n}\alpha_i \mathcal{M}(m'-i)=\mathcal{M}(m')$ for $m'>0$.
+\end{proof}"
+"11","Mathematical error","809","1","wrong exponent. With $\alpha_1=2a,\ \alpha_2=-a^2$ and $u'_0=0,\ u'_1=1$ we have $u'(n)=n a^{n-1}=Man(n-1,\alpha)$, hence $Man(n,\alpha)=(n+1)a^{n}$ -- as stated correctly a few lines above. The Lean formalization checks this as man_double_root : man (trunc 2 (c2 (2*a) (-(a^2)))) n = (n+1) * a^n.","    Man(n,\alpha)&=(n+1) a^{n+1}\\","    Man(n,\alpha)&=(n+1) a^{n}\\"
+"11b","Mathematical error","811","1","wrong exponent, same slip: $(2a)^{n-2k}\cdot a^{2k}=2^{n-2k}a^{n-2k}a^{2k} =2^{n-2k}a^{n}$, not $a^{n+1}$.","    &=\sum_{k=0}^{n/2} (-1)^{k} \binom{n-k}{k}2^{n-2k} a^{n+1}\\","    &=\sum_{k=0}^{n/2} (-1)^{k} \binom{n-k}{k}2^{n-2k} a^{n}\\"
+"11c","Mathematical error","813","1","follows from FIX 11/11b: the common factor is $a^{n}$, not $a^{n+1}$. (The resulting identity $\sum(-1)^k\binom{n-k}{k}2^{n-2k}=n+1$ was already correct and is unchanged; Lean checks it as sum_choose_two_pow.)","divide by $a^{n+1} \implies$","divide by $a^{n}$:"
+"12","Mathematical error","575","1","the $n!$ was written inside the product, which multiplies it $|k|$ times and means $(n!)^{|k|}$. The telescoping $\prod_{i=1}^{|k|}(n-\sum_{j<i}k_j)!/(n-\sum_{j\leq i}k_j)!$ leaves a single $n!/0!$, so it is one factor outside the product.","&=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}(n)!\frac{1}{k_i!} \frac{-1}{k_i+1} \\","&=\sum_{k \in PATH(n)}n!\prod_{i=1}^{|k|}\frac{1}{k_i!} \frac{-1}{k_i+1} \\"
+"12b","Mathematical error","576","1","same as FIX 12: $n!$ belongs outside the product.","&=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}(n)!\frac{-1}{(k_i+1)!} \\","&=\sum_{k \in PATH(n)}n!\prod_{i=1}^{|k|}\frac{-1}{(k_i+1)!} \\"
+"12c","Mathematical error","578","1","same as FIX 12: $n!$ belongs outside the product.","the function  $F^{PATH}(k)=(n)!\prod_{i=1}^{|k|}\frac{-1}{(k_i+1)!}$ is permutation invariant:","the function  $F^{PATH}(k)=n!\prod_{i=1}^{|k|}\frac{-1}{(k_i+1)!}$ is permutation invariant:"
+"13","Mathematical error","372","1","the implication did not follow. $\alpha_{p+c-k}=0$ holds because the index EXCEEDS the length $p$ of the coefficient sequence, i.e. $p+c-k>p$; the stated $p+c-k>0$ says nothing about $\alpha$ vanishing.","\impliesp+c-k>0","\implies p+c-k>p"
+"14","Definition error","189","1","""positive"" is wrong and would empty the set: $o_k=0$ is essential (a path need not use every part size). The entries are non-negative integers.","we define the occurrence set of $n$ denoted $OS(n)$ the set of sequences of positive integers of length $n$ where:\\","we define the occurrence set of $n$ denoted $OS(n)$ the set of sequences of non-negative integers of length $n$ where:\\"
+"14b","Definition error","193","1","same as FIX 14: the entries are non-negative, not positive.","we also define the subset $OS(n,p) \subseteq OS(n)$ the set of sequences of positive integers of length $p$ where:","we also define the subset $OS(n,p) \subseteq OS(n)$ of those occurrences supported on $[1,p]$:"
+"14c","Definition error","195","1","malformed set-builder: as written it asserts ""OS(n,p) is a subset of OS(n), which equals {o_i=0, i>p}"", i.e. it redefines OS(n) rather than carving out the subset.","OS(n,p) \subseteq OS(n) =\{o_i=0 , i > p \}","OS(n,p) =\{o \in OS(n) : o_i=0 \ \ \forall i > p \}"
+"15","Definition error","202","1","""$\forall i \in o$"" quantifies over values of $o$; the index range is $[1,n]$.","Occ(k)&=o \in OS(n)&,\forall i \in o: o_i=\sum_{j \in k} \delta_{i,j} \\ ","Occ(k)&=o \in OS(n)&,\forall i \in [1,n]: o_i=\sum_{j \in k} \delta_{i,j} \\ "
+"16","Definition error","184","1","the concluding line of the proof carried the index $i$ from the summation two lines earlier, where $i$ is no longer bound. The statement being proved is over PATH(n).","   Man(n,\alpha)&=\sum_{k \in PATH(n-i)} \prod_{i \in k} \alpha_i\\","   Man(n,\alpha)&=\sum_{k \in PATH(n)} \prod_{i \in k} \alpha_i\\"
+"17","Definition error","177","1","off-by-one: the grouping runs over $h=1,\dots,n-1$, so $h \leq n-1$.","there is only 1 path of length 1 $(n)$, all other paths have a head and a tail, let's group the remaining paths by their head, for each head $h<n-1$ the set of tails will ","there is only 1 path of length 1 $(n)$, all other paths have a head and a tail, let's group the remaining paths by their head, for each head $h \leq n-1$ the set of tails will"
+"18","Definition error","120","1","the lead-in announced PATH(n,p) but the displayed equation defines PATH(n); PATH(n,p) is introduced further down. Also ""positive non zero"" is redundant.","We define  $PATH(n,p)$ a set of sequences of positive non zero integers of any length where:","We define  $PATH(n)$ a set of sequences of non zero positive integers of any length where:"
+"19","Notation error","333","1","stray exponent: $\alpha_i^{p}$ should just be $\alpha_i$.","&=\sum_{k=0}^{p-1}u_k\sum_{j=p-k}^{p}\alpha_j \sum_{i=1}^{c} \alpha_i ^{p}Man(p+c-i-j-k,\alpha) +\sum_{l=c+1}^{p} \alpha_l u_{p+c-l}\\","&=\sum_{k=0}^{p-1}u_k\sum_{j=p-k}^{p}\alpha_j \sum_{i=1}^{c} \alpha_i Man(p+c-i-j-k,\alpha) +\sum_{l=c+1}^{p} \alpha_l u_{p+c-l}\\"
+"19b","Notation error","347","1","stray exponent: $\alpha_i^{p}$ should just be $\alpha_i$.","u(p+c) &=\sum_{k=0}^{p-1}u_k\sum_{j=p-k}^{p}\alpha_j \sum_{i=1}^{p} \alpha_i ^{p}Man(p+c-i-j-k,\alpha) +\sum_{l=c+1}^{p} \alpha_l u_{p+c-l}\\","u(p+c) &=\sum_{k=0}^{p-1}u_k\sum_{j=p-k}^{p}\alpha_j \sum_{i=1}^{p} \alpha_i Man(p+c-i-j-k,\alpha) +\sum_{l=c+1}^{p} \alpha_l u_{p+c-l}\\"
+"19c","Notation error","351","1","stray exponent $\alpha_i^{p}$, and the condition was garbled: ""only if $p+c-j-k>0$ or $p+c-j-k<0$"" is the negation of $=0$, stated as if it were a disjunction of two separate cases."," the relation $ \sum_{i=1}^{p} \alpha_i ^{p}Man(p+c-i-j-k,\alpha) = Man(p+c-j-k,\alpha)$ only if $p+c-j-k>0$ or $p+c-j-k < 0$ since the sum of zeroes is zero. Let's check when this value is zero:"," the relation $ \sum_{i=1}^{p} \alpha_i Man(p+c-i-j-k,\alpha) = Man(p+c-j-k,\alpha)$ holds when $p+c-j-k \neq 0$ (if $p+c-j-k<0$ both sides vanish). Let's check when this value is zero:"
+"20","Notation error","318","1","index mismatch: the summation index is $i$, so the coefficient is $\alpha_i$, not $\alpha_l$.","u(p+c) &= \sum_{i=1}^{p} \alpha_l u(p+c-i) \\","u(p+c) &= \sum_{i=1}^{p} \alpha_i u(p+c-i) \\"
+"20","Notation error","448","1","index mismatch: the summation index is $i$, so the coefficient is $\alpha_i$, not $\alpha_l$.","u(p+c) &= \sum_{i=1}^{p} \alpha_l u(p+c-i) \\","u(p+c) &= \sum_{i=1}^{p} \alpha_i u(p+c-i) \\"
+"21","Notation error","427","1","$Man(n,p,\alpha)$ is a three-argument notation that is never defined anywhere in the paper. Since $(\alpha)$ is already the finite sequence of length $p$ here, definition~\ref{definition-manaian-recursive-p} applies and the two-argument $Man(\cdot,\alpha)$ is the right notation.","u(n)&=\sum_{k=0}^{p-1}\sum_{j=p-k}^{p}Man(n-j-k,p,\alpha) \alpha_{j}u_k +\sum_{m=0}^{n-p}Man(m,p,\alpha) g_{n-m}  \\","u(n)&=\sum_{k=0}^{p-1}\sum_{j=p-k}^{p}Man(n-j-k,\alpha) \alpha_{j}u_k +\sum_{m=0}^{n-p}Man(m,\alpha) g_{n-m}  \\"
+"21b","Notation error","439","1","same as FIX 21: undefined $Man(\cdot,p,\alpha)$ notation.","    \sum_{k=0}^{p-1}\sum_{j=p-k}^{p}Man(n-j-k,p,\alpha)\alpha_{j}u_k +\sum_{m=0}^{p-p}Man(m,p,\alpha) g_{p-0} &\\","    \sum_{k=0}^{p-1}\sum_{j=p-k}^{p}Man(n-j-k,\alpha)\alpha_{j}u_k +\sum_{m=0}^{p-p}Man(m,\alpha) g_{p-0} &\\"
+"21c","Notation error","440","1","same as FIX 21: undefined $Man(\cdot,p,\alpha)$ notation.","    =\sum_{k=0}^{p-1}\sum_{j=p-k}^{p-k}Man(0,\alpha) \cdot \alpha_{j} \cdot u_k+g_p Man(0,p,\alpha)&\\","    =\sum_{k=0}^{p-1}\sum_{j=p-k}^{p-k}Man(0,\alpha) \cdot \alpha_{j} \cdot u_k+g_p Man(0,\alpha)&\\"
+"22","Notation error","641","1","the text introduced $P$ and $Q$ but every formula below uses lowercase $p,q$. Unified to lowercase. NOTE: this $p$ collides with the order $p$ used throughout Section 1 -- consider renaming the Lucas parameters to $(P,Q)$ everywhere instead, including inside the displayed formulas.","Given two integer parameters $P$  and $Q$ , the Lucas sequences of the first kind $U_n ( P , Q )$  and of the second kind $V_n ( P , Q )$  are defined by the recurrence relations:","Given two integer parameters $p$  and $q$ , the Lucas sequences of the first kind $U_n ( p , q )$  and of the second kind $V_n ( p , q )$  are defined by the recurrence relations:"
+"23","Notation error","616","1","the multinomial needs a comma between its lower indices: $\binom{o_1+o_2}{o_1 o_2}$ reads as the single index $o_1 o_2$ (a product). Also dropped the empty superscript ""^{}"" on the summation sign.","Man(n,(\alpha_1,\alpha_2))&=\sum_{o \in OS(n,2)}^{} \binom{o_1+o_2}{o_1 o_2}\alpha_1^{n-2o_2}\alpha_2^{o_2} \\","Man(n,(\alpha_1,\alpha_2))&=\sum_{o \in OS(n,2)} \binom{o_1+o_2}{o_1, o_2}\alpha_1^{n-2o_2}\alpha_2^{o_2} \\"
+"24","Notation error","629","1","""Fib_(n-1)"" subscripts an empty group then prints ""(n-1)""; the function is $Fib(n-1)$.","Fib(n)&=Fib_(n-1)+Fib_(n-2)\\","Fib(n)&=Fib(n-1)+Fib(n-2)\\"
+"24b","Notation error","700","1","same as FIX 24: ""u_(n-2)"" should be $u(n-2)$.","                  (a+b) \cdot u(n-1) - a\cdot b \cdot u_(n-2) & {,n > 1.} \\","                  (a+b) \cdot u(n-1) - a\cdot b \cdot u(n-2) & {,n > 1.} \\"
+"25","Notation error","610","1","this subsection fixes the order at 2, so the case condition is $n \geq 2$; $p$ is not in scope here.","    Man(n-2,\alpha)\alpha_{2}u_0+Man(n-1,\alpha)u_1 & {,n \geq p.}","    Man(n-2,\alpha)\alpha_{2}u_0+Man(n-1,\alpha)u_1 & {,n \geq 2.}"
+"26","Typo","549","1","typo: ""to simplicity"" -> ""to simplify"".","to simplicity some expressions we may abbreviate the multinomial as follows\\","to simplify some expressions we may abbreviate the multinomial as follows\\"
+"26b","Typo","631","1","typo: ""Fibonaci"" -> ""Fibonacci"".","Fibonaci in function of the Manaian:","Fibonacci in function of the Manaian:"
+"26c","Typo","710","1","typo: ""Manian"" -> ""Manaian"".","Manian expression:","Manaian expression:"
+"26d","Typo","214","1","typo: ""occurence"" -> ""occurrence"".","$Occ(k \in PATH(n)) \in OS(n)$ is the occurence $o$ where each term $o_i$ counts the number of times the term $i$ occurs in the path $k$","$Occ(k \in PATH(n)) \in OS(n)$ is the occurrence $o$ where each term $o_i$ counts the number of times the term $i$ occurs in the path $k$"
+"26e","Typo","718","1","typo: ""non homogenous"" -> ""non-homogeneous"".","if non homogenous","if non-homogeneous"
+"26f","Typo","754","1","typo: ""non Homogenous"" -> ""non-homogeneous"".","if non Homogenous","if non-homogeneous"
+"26f","Typo","799","1","typo: ""non Homogenous"" -> ""non-homogeneous"".","if non Homogenous","if non-homogeneous"
+"27","LaTeX compile error","745","1","two problems: ""\implies"" was glued to the following word (undefined control sequence ""\impliesfor""), and ""\implies"" is a math-mode command being used in text mode, so it needs its own $...$.","\impliesfor any $u(n)$","$\implies$ for any $u(n)$"
+"27","LaTeX compile error","791","1","two problems: ""\implies"" was glued to the following word (undefined control sequence ""\impliesfor""), and ""\implies"" is a math-mode command being used in text mode, so it needs its own $...$.","\impliesfor any $u(n)$","$\implies$ for any $u(n)$"
+"27b","LaTeX compile error","343","1","""\implies"" appeared in text mode between two math groups, and was glued to ""Man"". Merged into a single math group.","since $p-k \leq j \leq p$ \implies$p+c-i-j-k<0 \impliesMan(p+c-i-j-k,\alpha)=0 $ thus we can extend the sum as follows","since $p-k \leq j \leq p$ $\implies p+c-i-j-k<0 \implies Man(p+c-i-j-k,\alpha)=0$ thus we can extend the sum as follows"
+"28","Mathematical error","896","1","the tail of a path of total sum $n+m$ beginning with $i$ sums to $n+m-i$, not $m-i$; this matches the contribution $\sum_{i=n+1}^{n+m-1}\alpha_i Man(n+m-i,\alpha)$ claimed two paragraphs below.","\textbf{Subset 3:} Sequences \( k \) that start with $i > n$ and ends with a sequence in \( PATH(m-i) \).","\textbf{Subset 3:} Sequences \( k \) that start with $i > n$ and end with a sequence in \( PATH(n+m-i) \)."
+"28b","Mathematical error","898","1","two slips: the threshold is $i>m$ (not $i>n$) and the head sums to $n+m-i$ (not $n-i$), matching the stated $\sum_{i=m+1}^{n+m-1}\alpha_i Man(n+m-i,\alpha)$.","\textbf{Subset 4:} Sequences \( k \) that end with $i > n$ and starts with a sequence in \( PATH(n-i) \).","\textbf{Subset 4:} Sequences \( k \) that end with $i > m$ and start with a sequence in \( PATH(n+m-i) \)."
+"28c","Mathematical error","917","1","stray $\alpha_i$: a Subset 5 path contributes the single coefficient $\alpha_{i+j}$ for its middle term, and the displayed sum a few lines below (correctly) has no $\alpha_i$ factor.","this yields $\sum_{i=1}^{n-1}\sum_{j=1}^{m-1}\alpha_i Man(n-i,\alpha) \cdot \alpha_{i+j} \cdot Man(m-j,\alpha)$","this yields $\sum_{i=1}^{n-1}\sum_{j=1}^{m-1} Man(n-i,\alpha) \cdot \alpha_{i+j} \cdot Man(m-j,\alpha)$"
+"29","Missing hypothesis","687-688","1","the $n/(n-k)$ form of $V_n$ requires $n \geq 1$; this was not stated.","&=n \sum_{k=0}^{n/2}  \frac{(-1)^{k}}{n-k} \cdot \binom{n-k}{k}p^{n-2k} \cdot q^{k}\\  
+\end{align*}","&=n \sum_{k=0}^{n/2}  \frac{(-1)^{k}}{n-k} \cdot \binom{n-k}{k}p^{n-2k} \cdot q^{k}\\  
+\end{align*}
+valid for $n \geq 1$. (At $n=0$ the right-hand side is $0$ while $V_0(p,q)=2$;
+the derivation divides by $n-k$ and splits off the $k=0$ term, both of which
+presuppose $n \geq 1$.)"
+"29b","Missing hypothesis","837-838","1","inherits the $n \geq 1$ restriction of the $n/(n-k)$ form of $V_n$.","    &=\sum_{k=0}^{n/2}  \frac{n}{n-k} \cdot \binom{n-k}{k}\\
+\end{align*}","    &=\sum_{k=0}^{n/2}  \frac{n}{n-k} \cdot \binom{n-k}{k}\\
+\end{align*}
+for $n \geq 1$ (see FIX 29)."
+"29c","Missing hypothesis","849-850","1","inherits the $n \geq 1$ restriction of the $n/(n-k)$ form of $V_n$.","    &=\sum_{k=0}^{n/2}  \frac{n}{n-k} \cdot \binom{n-k}{k}2^{n-2k}\\
+\end{align*}","    &=\sum_{k=0}^{n/2}  \frac{n}{n-k} \cdot \binom{n-k}{k}2^{n-2k}\\
+\end{align*}
+for $n \geq 1$ (see FIX 29)."
+"G1","Global mechanical","multiple","8","""\implies"" glued to the next token produced undefined control sequences such as ""\impliesc"", ""\impliesp"", ""\impliesn"", ""\impliesMan"" and ""\implies\alpha"".","\impliesc \geq i","\implies c \geq i"
+"G2","Global mechanical","multiple","17","Summation upper limit n/2 is not an integer for odd n; the index runs up to the floor.","\sum_{k=0}^{n/2}","\sum_{k=0}^{\lfloor n/2 \rfloor}"
+"G2","Global mechanical","multiple","4","Summation upper limit (n-1)/2 is not an integer for even n; the index runs up to the floor.","^{(n-1)/2}","^{\lfloor (n-1)/2 \rfloor}"
+"G2","Global mechanical","multiple","1","Summation upper limit (n-2)/2 is not an integer for odd n; the index runs up to the floor.","^{(n-2)/2}","^{\lfloor (n-2)/2 \rfloor}"
+"G3","Global mechanical","multiple","4","The superscript attaches to the fraction box, so the exponent does not clearly apply to the whole fraction.","\frac{(-1)}{(k+1)! }^{o_k}","\left(\frac{-1}{(k+1)!}\right)^{o_k}"
+"G4","Global mechanical","multiple","3","Undefined capital M: the lemma is stated in n and m.","Man(n,\alpha) \cdot Man(M,\alpha)","Man(n,\alpha) \cdot Man(m,\alpha)"
+"G5","Global mechanical","multiple","2","The multinomial abbreviation was missing a comma before its last index.","\binom{n}{x_1,\cdots x_p}","\binom{n}{x_1,\cdots, x_p}"

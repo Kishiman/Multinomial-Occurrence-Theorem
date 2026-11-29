@@ -8,3 +8,8 @@ name = "MOS"
 [[lean_exe]]
 name = "mos"
 root = "Main"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"

@@ -1,0 +1,954 @@
+/-
+# Multinomial occurrence theorem for linear recursive sequences
+
+Lean 4 / Mathlib formalization of the paper by Fares Manai.
+
+Conventions used throughout (they match the paper up to re-indexing):
+
+* A coefficient sequence is a function `α : ℕ → R` into a commutative ring; only `α 1, α 2, …`
+  are used (`α 0` is ignored), exactly like the paper's "sequence starting from 1".
+* `man α n` is the (infinite order) Manaian `Man(n, α)`.
+* A *finite* sequence `(α₁, …, α_p)` is modelled by `trunc p α`, which is `α i` for `i ≤ p`
+  and `0` beyond, so the order-`p` Manaian is `man (trunc p α)`.
+* `manZ α m` extends the Manaian to integer arguments with `Man(m) = 0` for `m < 0`.
+* Sums `∑_{i=1}^{p} α_i x_{n-i}` are written `∑ i ∈ range p, α (i + 1) * x (n - (i + 1))`.
+
+Status: every statement below is proved, except the two counting lemmas about occurrence
+sets / multinomials (`card_paths_with_parts`, which `man_eq_sum_partitions` relies on), which
+are marked `sorry`. None of the main theorems depend on them.
+
+This file has NOT yet been compiled; see the accompanying instructions.
+-/
+import Mathlib
+
+open Finset
+
+namespace Manaian
+
+variable {R : Type*} [CommRing R]
+
+/-! ## 1. The Manaian -/
+
+/-- The Manaian `Man(n, α)`: `Man(0) = 1` and `Man(n) = ∑_{i=1}^{n} α_i Man(n - i)`. -/
+def man (α : ℕ → R) : ℕ → R
+  | 0 => 1
+  | n + 1 => ∑ i : Fin (n + 1), α ((i : ℕ) + 1) * man α (n - (i : ℕ))
+decreasing_by all_goals first | omega | (simp_wf; omega)
+
+@[simp] theorem man_zero (α : ℕ → R) : man α 0 = 1 := by
+  first | rw [man] | simp [man]
+
+/-- Defining equation of the (infinite order) Manaian, paper eq. (1). -/
+theorem man_succ (α : ℕ → R) (n : ℕ) :
+    man α (n + 1) = ∑ i ∈ range (n + 1), α (i + 1) * man α (n - i) := by
+  first
+    | (rw [man]; exact Fin.sum_univ_eq_sum_range (fun i => α (i + 1) * man α (n - i)) (n + 1))
+    | (simp only [man]; exact Fin.sum_univ_eq_sum_range (fun i => α (i + 1) * man α (n - i)) (n + 1))
+
+/-- A finite coefficient sequence `(α₁, …, α_p)`: equal to `α i` for `i ≤ p`, zero after. -/
+def trunc (p : ℕ) (α : ℕ → R) (i : ℕ) : R := if i ≤ p then α i else 0
+
+theorem trunc_of_le (α : ℕ → R) {p i : ℕ} (h : i ≤ p) : trunc p α i = α i := if_pos h
+
+theorem trunc_of_lt (α : ℕ → R) {p i : ℕ} (h : p < i) : trunc p α i = 0 :=
+  if_neg (show ¬ i ≤ p by omega)
+
+/-- The Manaian on integer arguments: `Man(m) = 0` for `m < 0`. -/
+def manZ (α : ℕ → R) (m : ℤ) : R := if m < 0 then 0 else man α m.toNat
+
+theorem manZ_of_neg (α : ℕ → R) {m : ℤ} (h : m < 0) : manZ α m = 0 := if_pos h
+
+theorem manZ_natCast (α : ℕ → R) (n : ℕ) : manZ α (n : ℤ) = man α n := by
+  unfold manZ
+  rw [if_neg (show ¬ ((n : ℤ) < 0) by omega)]
+  simp
+
+theorem manZ_zero (α : ℕ → R) : manZ α 0 = 1 := by
+  simpa using manZ_natCast α 0
+
+/-- Paper eq. (2): for a finite sequence of length `p`, and every integer `m ≠ 0`,
+`Man(m) = ∑_{i=1}^{p} α_i Man(m - i)` (with `Man` of a negative number equal to `0`). -/
+theorem manZ_rec (p : ℕ) (α : ℕ → R) (m : ℤ) (hm : m ≠ 0) :
+    manZ (trunc p α) m = ∑ i ∈ range p, α (i + 1) * manZ (trunc p α) (m - (i + 1)) := by
+  rcases lt_or_gt_of_ne hm with hneg | hpos
+  · rw [manZ_of_neg _ hneg]
+    symm
+    apply Finset.sum_eq_zero
+    intro i _
+    rw [manZ_of_neg _ (show m - ((i : ℤ) + 1) < 0 by omega), mul_zero]
+  · obtain ⟨n, rfl⟩ : ∃ n : ℕ, m = (n : ℤ) + 1 := ⟨m.toNat - 1, by omega⟩
+    have h1 : manZ (trunc p α) ((n : ℤ) + 1) = man (trunc p α) (n + 1) := by
+      have := manZ_natCast (trunc p α) (n + 1)
+      push_cast at this
+      exact this
+    rw [h1, man_succ]
+    have e1 : ∑ i ∈ range (n + 1), trunc p α (i + 1) * man (trunc p α) (n - i)
+        = ∑ i ∈ range (n + 1 + p), trunc p α (i + 1) * manZ (trunc p α) ((n : ℤ) - i) := by
+      have e : ∑ i ∈ range (n + 1), trunc p α (i + 1) * man (trunc p α) (n - i)
+          = ∑ i ∈ range (n + 1), trunc p α (i + 1) * manZ (trunc p α) ((n : ℤ) - i) := by
+        apply Finset.sum_congr rfl
+        intro i hi
+        rw [mem_range] at hi
+        rw [show (n : ℤ) - i = ((n - i : ℕ) : ℤ) by omega, manZ_natCast]
+      rw [e]
+      apply Finset.sum_subset (Finset.range_mono (show n + 1 ≤ n + 1 + p by omega))
+      intro i _ hi
+      rw [mem_range] at hi
+      rw [manZ_of_neg _ (show (n : ℤ) - i < 0 by omega), mul_zero]
+    have e2 : ∑ i ∈ range p, α (i + 1) * manZ (trunc p α) ((n : ℤ) + 1 - (i + 1))
+        = ∑ i ∈ range (n + 1 + p), trunc p α (i + 1) * manZ (trunc p α) ((n : ℤ) - i) := by
+      have e : ∑ i ∈ range p, α (i + 1) * manZ (trunc p α) ((n : ℤ) + 1 - (i + 1))
+          = ∑ i ∈ range p, trunc p α (i + 1) * manZ (trunc p α) ((n : ℤ) - i) := by
+        apply Finset.sum_congr rfl
+        intro i hi
+        rw [mem_range] at hi
+        rw [trunc_of_le α (show i + 1 ≤ p by omega),
+          show (n : ℤ) + 1 - (i + 1) = n - i by ring]
+      rw [e]
+      apply Finset.sum_subset (Finset.range_mono (show p ≤ n + 1 + p by omega))
+      intro i _ hi
+      rw [mem_range] at hi
+      rw [trunc_of_lt α (show p < i + 1 by omega), zero_mul]
+    rw [e1, e2]
+
+/-- `Man(x) = [x = 0] + ∑_{i=1}^{p} α_i Man(x - i)` for every integer `x`. -/
+theorem manZ_eq (p : ℕ) (α : ℕ → R) (x : ℤ) :
+    manZ (trunc p α) x
+      = (if x = 0 then 1 else 0) + ∑ i ∈ range p, α (i + 1) * manZ (trunc p α) (x - (i + 1)) := by
+  by_cases hx : x = 0
+  · subst hx
+    rw [if_pos rfl, manZ_zero, Finset.sum_eq_zero, add_zero]
+    intro i _
+    rw [manZ_of_neg _ (show (0 : ℤ) - ((i : ℤ) + 1) < 0 by omega), mul_zero]
+  · rw [if_neg hx, zero_add, manZ_rec p α x hx]
+
+/-- Natural-number form of eq. (2), valid for `n ≥ p` and `n > 0`. -/
+theorem man_trunc_rec (p : ℕ) (α : ℕ → R) (n : ℕ) (hn : p ≤ n) (hn0 : 0 < n) :
+    man (trunc p α) n = ∑ i ∈ range p, α (i + 1) * man (trunc p α) (n - (i + 1)) := by
+  rw [← manZ_natCast, manZ_rec p α (n : ℤ) (by omega)]
+  apply Finset.sum_congr rfl
+  intro i hi
+  rw [mem_range] at hi
+  rw [show (n : ℤ) - ((i : ℤ) + 1) = ((n - (i + 1) : ℕ) : ℤ) by omega, manZ_natCast]
+
+theorem man_trunc_one (p : ℕ) (hp : 1 ≤ p) (α : ℕ → R) : man (trunc p α) 1 = α 1 := by
+  have h := man_succ (trunc p α) 0
+  simp only [zero_add, Finset.sum_range_one, Nat.sub_zero, Nat.sub_self, man_zero,
+    mul_one] at h
+  rw [h, trunc_of_le α hp]
+
+/-! ## 2. Paths (compositions) — Definition 2 and Lemma 1 -/
+
+/-- `PATH(n)`: all sequences of positive integers whose sum is `n`. -/
+def paths : ℕ → Finset (List ℕ)
+  | 0 => {[]}
+  | n + 1 => (range (n + 1)).biUnion fun i => (paths (n - i)).image (List.cons (i + 1))
+decreasing_by all_goals first | omega | (simp_wf; omega)
+
+/-- `paths n` is exactly the paper's `PATH(n)`. -/
+theorem mem_paths : ∀ (n : ℕ) (l : List ℕ), l ∈ paths n ↔ (∀ x ∈ l, 0 < x) ∧ l.sum = n := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    intro l
+    rcases n with _ | n
+    · rw [paths, Finset.mem_singleton]
+      constructor
+      · rintro rfl
+        simp
+      · rintro ⟨hpos, hsum⟩
+        cases l with
+        | nil => rfl
+        | cons x t =>
+          exfalso
+          have hx : 0 < x := hpos x (by simp)
+          simp only [List.sum_cons] at hsum
+          omega
+    · rw [paths]
+      simp only [Finset.mem_biUnion, Finset.mem_range, Finset.mem_image]
+      constructor
+      · rintro ⟨i, hi, t, ht, rfl⟩
+        rw [ih (n - i) (by omega)] at ht
+        refine ⟨?_, ?_⟩
+        · intro x hx
+          simp only [List.mem_cons] at hx
+          rcases hx with rfl | hx
+          · omega
+          · exact ht.1 x hx
+        · simp only [List.sum_cons]
+          omega
+      · rintro ⟨hpos, hsum⟩
+        cases l with
+        | nil => simp at hsum
+        | cons x t =>
+          have hx : 0 < x := hpos x (by simp)
+          simp only [List.sum_cons] at hsum
+          refine ⟨x - 1, by omega, t, ?_, ?_⟩
+          · rw [ih (n - (x - 1)) (by omega)]
+            exact ⟨fun y hy => hpos y (by simp [hy]), by omega⟩
+          · congr 1
+            omega
+
+theorem paths_disjoint (n : ℕ) :
+    ((range (n + 1) : Finset ℕ) : Set ℕ).PairwiseDisjoint
+      (fun i => (paths (n - i)).image (List.cons (i + 1))) := by
+  intro i _ j _ hij
+  try simp only [Function.onFun]
+  rw [Finset.disjoint_left]
+  intro l hl hl'
+  rw [Finset.mem_image] at hl hl'
+  obtain ⟨a, _, rfl⟩ := hl
+  obtain ⟨b, _, h⟩ := hl'
+  have := (List.cons_eq_cons.mp h).1
+  exact hij (by omega)
+
+/-- Lemma 1 (infinite order): `Man(n, α) = ∑_{k ∈ PATH(n)} ∏_{i ∈ k} α_i`. -/
+theorem man_eq_sum_paths (α : ℕ → R) : ∀ n, man α n = ∑ l ∈ paths n, (l.map α).prod := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    rcases n with _ | n
+    · rw [paths]
+      simp
+    · rw [man_succ, paths, Finset.sum_biUnion (paths_disjoint n)]
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [Finset.sum_image (fun a _ b _ h => List.cons_injective h), ih (n - i) (by omega),
+        Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro l _
+      simp [List.map_cons, List.prod_cons]
+
+/-- Lemma 1 (order `p`): only paths with all steps `≤ p` contribute (`PATH(n, p)`). -/
+theorem man_trunc_eq_sum_paths (p : ℕ) (α : ℕ → R) (n : ℕ) :
+    man (trunc p α) n = ∑ l ∈ (paths n).filter (fun l => ∀ x ∈ l, x ≤ p), (l.map α).prod := by
+  rw [man_eq_sum_paths, Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro l _
+  split_ifs with h
+  · congr 1
+    apply List.map_congr_left
+    intro x hx
+    exact trunc_of_le α (h x hx)
+  · push_neg at h
+    obtain ⟨x, hx, hxp⟩ := h
+    apply List.prod_eq_zero
+    exact List.mem_map.mpr ⟨x, hx, trunc_of_lt α hxp⟩
+
+/-! ## 3. Occurrence sets and multinomials — Definitions 3–5, Lemmas 2–4
+
+The occurrence set `OS(n)` is modelled by Mathlib's `Nat.Partition n` (a partition is
+determined by how many times each part occurs, i.e. by its occurrence vector `o`). -/
+
+/-- The multinomial `binom(Σ o, o)` of the occurrence vector of a partition. -/
+def occMultinomial {n : ℕ} (π : n.Partition) : ℕ :=
+  Nat.multinomial π.parts.toFinset (fun x => π.parts.count x)
+
+/-- Paper's Lemma 3: `|Occ⁻¹(o)| = binom(Σ o, o)`.  **Not yet formalized.** -/
+theorem card_paths_with_parts (n : ℕ) (π : n.Partition) :
+    ((paths n).filter (fun l : List ℕ => (l : Multiset ℕ) = π.parts)).card = occMultinomial π := by
+  sorry
+
+/-- Paper's Lemma 4: `Man(n, α) = ∑_{o ∈ OS(n)} binom(Σ o, o) ∏ α_k^{o_k}`
+(proved here from Lemma 1, assuming the counting lemma `card_paths_with_parts`). -/
+theorem man_eq_sum_partitions (α : ℕ → R) (n : ℕ) :
+    man α n = ∑ π : n.Partition, (occMultinomial π : R) * (π.parts.map α).prod := by
+  have hcover : paths n = (Finset.univ : Finset n.Partition).biUnion
+      (fun π => (paths n).filter (fun l : List ℕ => (l : Multiset ℕ) = π.parts)) := by
+    ext l
+    simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_filter]
+    constructor
+    · intro hl
+      have h := (mem_paths n l).1 hl
+      exact ⟨⟨(l : Multiset ℕ), fun {i} hi => h.1 i (Multiset.mem_coe.1 hi),
+        by rw [Multiset.sum_coe]; exact h.2⟩, hl, rfl⟩
+    · rintro ⟨π, hl, _⟩
+      exact hl
+  rw [man_eq_sum_paths, hcover, Finset.sum_biUnion]
+  · apply Finset.sum_congr rfl
+    intro π _
+    have hconst : ∀ l ∈ (paths n).filter (fun l : List ℕ => (l : Multiset ℕ) = π.parts),
+        (l.map α).prod = (π.parts.map α).prod := by
+      intro l hl
+      rw [Finset.mem_filter] at hl
+      rw [← hl.2, Multiset.map_coe, Multiset.prod_coe]
+    rw [Finset.sum_congr rfl hconst, Finset.sum_const, nsmul_eq_mul, card_paths_with_parts]
+  · intro π₁ _ π₂ _ hne
+    try simp only [Function.onFun]
+    rw [Finset.disjoint_left]
+    intro l h1 h2
+    rw [Finset.mem_filter] at h1 h2
+    exact hne (Nat.Partition.ext (h1.2.symm.trans h2.2))
+
+/-! ## 4. Theorems 1 and 3: sequences of finite order `p` -/
+
+section FiniteOrder
+
+variable (p : ℕ) (α u g : ℕ → R)
+
+/-- Homogeneous part of the formula, with an indicator `p ≤ j + k` in place of the range
+`j ∈ [p - k, p]` (see `hom_eq_paper`). -/
+def hom (n : ℕ) : R :=
+  ∑ k ∈ range p, ∑ j ∈ range (p + 1),
+    if p ≤ j + k then manZ (trunc p α) ((n : ℤ) - j - k) * α j * u k else 0
+
+/-- Non-homogeneous part `∑_{s=p}^{n} Man(n - s) g_s`. -/
+def inhom (n : ℕ) : R := ∑ s ∈ Icc p n, manZ (trunc p α) ((n : ℤ) - s) * g s
+
+theorem hom_of_lt {t : ℕ} (ht : t < p) : hom p α u t = 0 := by
+  unfold hom
+  apply Finset.sum_eq_zero
+  intro k hk
+  apply Finset.sum_eq_zero
+  intro j hj
+  rw [mem_range] at hk hj
+  split_ifs with hjk
+  · rw [manZ_of_neg _ (show (t : ℤ) - j - k < 0 by omega), zero_mul, zero_mul]
+  · rfl
+
+theorem inhom_of_lt {t : ℕ} (ht : t < p) : inhom p α g t = 0 := by
+  unfold inhom
+  rw [Finset.Icc_eq_empty (show ¬ p ≤ t by omega), Finset.sum_empty]
+
+theorem hom_step {n : ℕ} (hn : p ≤ n) :
+    hom p α u n = (∑ k ∈ range p, ∑ j ∈ range (p + 1),
+        if p ≤ j + k then (if (n : ℤ) - j - k = 0 then α j * u k else 0) else 0)
+      + ∑ i ∈ range p, α (i + 1) * hom p α u (n - (i + 1)) := by
+  unfold hom
+  have key : ∀ k ∈ range p, ∀ j ∈ range (p + 1),
+      (if p ≤ j + k then manZ (trunc p α) ((n : ℤ) - j - k) * α j * u k else 0)
+        = (if p ≤ j + k then (if (n : ℤ) - j - k = 0 then α j * u k else 0) else 0)
+          + ∑ i ∈ range p, α (i + 1) *
+              (if p ≤ j + k then
+                manZ (trunc p α) (((n - (i + 1) : ℕ) : ℤ) - j - k) * α j * u k else 0) := by
+    intro k _ j _
+    by_cases hjk : p ≤ j + k
+    · simp only [if_pos hjk]
+      rw [manZ_eq p α ((n : ℤ) - j - k), add_mul, add_mul, Finset.sum_mul, Finset.sum_mul]
+      congr 1
+      · split_ifs <;> ring
+      · apply Finset.sum_congr rfl
+        intro i hi
+        rw [mem_range] at hi
+        rw [show (((n - (i + 1) : ℕ) : ℤ) - j - k) = (n : ℤ) - j - k - ((i : ℤ) + 1) by omega]
+        ring
+    · simp only [if_neg hjk, mul_zero, Finset.sum_const_zero, add_zero]
+  rw [Finset.sum_congr rfl (fun k hk => Finset.sum_congr rfl (fun j hj => key k hk j hj))]
+  simp only [Finset.sum_add_distrib]
+  congr 1
+  simp only [Finset.mul_sum]
+  conv_rhs => rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro k _
+  exact Finset.sum_comm
+
+theorem inhom_step {n : ℕ} (hn : p ≤ n) :
+    inhom p α g n = g n + ∑ i ∈ range p, α (i + 1) * inhom p α g (n - (i + 1)) := by
+  unfold inhom
+  have key : ∀ s ∈ Icc p n, manZ (trunc p α) ((n : ℤ) - s) * g s
+      = (if (n : ℤ) - s = 0 then g s else 0)
+        + ∑ i ∈ range p, α (i + 1) * (manZ (trunc p α) (((n - (i + 1) : ℕ) : ℤ) - s) * g s) := by
+    intro s _
+    rw [manZ_eq p α ((n : ℤ) - s), add_mul, Finset.sum_mul]
+    congr 1
+    · split_ifs <;> ring
+    · apply Finset.sum_congr rfl
+      intro i hi
+      rw [mem_range] at hi
+      rw [show (((n - (i + 1) : ℕ) : ℤ) - s) = (n : ℤ) - s - ((i : ℤ) + 1) by omega]
+      ring
+  rw [Finset.sum_congr rfl key, Finset.sum_add_distrib]
+  congr 1
+  · rw [Finset.sum_eq_single n]
+    · rw [if_pos (sub_self _)]
+    · intro s _ hs
+      rw [if_neg (show (n : ℤ) - s ≠ 0 by omega)]
+    · intro h
+      exfalso
+      exact h (mem_Icc.2 ⟨hn, le_rfl⟩)
+  · simp only [Finset.mul_sum]
+    conv_lhs => rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro i hi
+    rw [mem_range] at hi
+    symm
+    apply Finset.sum_subset (Finset.Icc_subset_Icc le_rfl (show n - (i + 1) ≤ n by omega))
+    intro s hs hs'
+    rw [mem_Icc] at hs hs'
+    rw [manZ_of_neg _ (show ((n - (i + 1) : ℕ) : ℤ) - s < 0 by omega), zero_mul, mul_zero]
+
+theorem forcing_eq {n : ℕ} (hn : p ≤ n) :
+    (∑ k ∈ range p, ∑ j ∈ range (p + 1),
+        if p ≤ j + k then (if (n : ℤ) - j - k = 0 then α j * u k else 0) else 0)
+      = ∑ k ∈ range p, if n ≤ p + k then α (n - k) * u k else 0 := by
+  apply Finset.sum_congr rfl
+  intro k hk
+  rw [mem_range] at hk
+  by_cases h : n ≤ p + k
+  · rw [if_pos h, Finset.sum_eq_single (n - k)]
+    · split_ifs <;> first | rfl | (exfalso; omega)
+    · intro j _ hj
+      split_ifs <;> first | rfl | (exfalso; omega)
+    · intro hnot
+      rw [mem_range] at hnot
+      exfalso
+      omega
+  · rw [if_neg h]
+    apply Finset.sum_eq_zero
+    intro j hj
+    rw [mem_range] at hj
+    split_ifs <;> first | rfl | (exfalso; omega)
+
+theorem forcing_reflect {n : ℕ} (hn : p ≤ n) :
+    (∑ k ∈ range p, if n ≤ p + k then α (n - k) * u k else 0)
+      = ∑ i ∈ range p, if n - (i + 1) < p then α (i + 1) * u (n - (i + 1)) else 0 := by
+  have hL : (∑ k ∈ range p, if n ≤ p + k then α (n - k) * u k else 0)
+      = ∑ k ∈ range n, if n ≤ p + k ∧ k < p then α (n - k) * u k else 0 := by
+    rw [← Finset.sum_subset (Finset.range_mono hn)]
+    · apply Finset.sum_congr rfl
+      intro k hk
+      rw [mem_range] at hk
+      split_ifs <;> first | rfl | (exfalso; omega)
+    · intro k _ hk
+      rw [mem_range] at hk
+      rw [if_neg (show ¬(n ≤ p + k ∧ k < p) by omega)]
+  have hR : (∑ i ∈ range p, if n - (i + 1) < p then α (i + 1) * u (n - (i + 1)) else 0)
+      = ∑ i ∈ range n, if i < p ∧ n - (i + 1) < p then α (i + 1) * u (n - (i + 1)) else 0 := by
+    rw [← Finset.sum_subset (Finset.range_mono hn)]
+    · apply Finset.sum_congr rfl
+      intro i hi
+      rw [mem_range] at hi
+      split_ifs <;> first | rfl | (exfalso; omega)
+    · intro i _ hi
+      rw [mem_range] at hi
+      rw [if_neg (show ¬(i < p ∧ n - (i + 1) < p) by omega)]
+  rw [hL, hR]
+  conv_lhs => rw [← Finset.sum_range_reflect]
+  apply Finset.sum_congr rfl
+  intro j hj
+  rw [mem_range] at hj
+  rw [show n - (n - 1 - j) = j + 1 by omega, show n - 1 - j = n - (j + 1) by omega]
+  split_ifs <;> first | rfl | (exfalso; omega)
+
+/-- Core of Theorems 1 and 3 (all `n ≥ p` at once, by strong induction). -/
+theorem main_formula (hu : ∀ n, p ≤ n → u n = g n + ∑ i ∈ range p, α (i + 1) * u (n - (i + 1))) :
+    ∀ n, p ≤ n → u n = hom p α u n + inhom p α g n := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    intro hn
+    have h1 : ∀ i ∈ range p, α (i + 1) * u (n - (i + 1))
+        = (α (i + 1) * hom p α u (n - (i + 1)) + α (i + 1) * inhom p α g (n - (i + 1)))
+          + (if n - (i + 1) < p then α (i + 1) * u (n - (i + 1)) else 0) := by
+      intro i hi
+      rw [mem_range] at hi
+      by_cases h : n - (i + 1) < p
+      · rw [if_pos h, hom_of_lt p α u h, inhom_of_lt p α g h]
+        ring
+      · rw [if_neg h, ih (n - (i + 1)) (by omega) (by omega)]
+        ring
+    rw [hu n hn, Finset.sum_congr rfl h1, Finset.sum_add_distrib, Finset.sum_add_distrib,
+      hom_step p α u hn, inhom_step p α g hn, forcing_eq p α u hn, forcing_reflect p α u hn]
+    ring
+
+theorem hom_eq_paper (n : ℕ) :
+    hom p α u n
+      = ∑ k ∈ range p, ∑ j ∈ Icc (p - k) p, manZ (trunc p α) ((n : ℤ) - j - k) * α j * u k := by
+  unfold hom
+  apply Finset.sum_congr rfl
+  intro k hk
+  rw [mem_range] at hk
+  rw [← Finset.sum_filter]
+  refine Finset.sum_congr ?_ (fun _ _ => rfl)
+  ext j
+  simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Icc]
+  constructor <;> intro h <;> omega
+
+theorem inhom_eq_paper (n : ℕ) :
+    inhom p α g n = ∑ s ∈ Icc p n, man (trunc p α) (n - s) * g s := by
+  unfold inhom
+  apply Finset.sum_congr rfl
+  intro s hs
+  rw [mem_Icc] at hs
+  rw [show (n : ℤ) - s = ((n - s : ℕ) : ℤ) by omega, manZ_natCast]
+
+end FiniteOrder
+
+/-- **Theorem 3** (non-homogeneous, order `p`). If `u n = g n + ∑_{i=1}^{p} α_i u(n - i)` for
+`n ≥ p`, then for all `n ≥ p`
+`u n = ∑_{k=0}^{p-1} ∑_{j=p-k}^{p} Man(n-j-k) α_j u_k + ∑_{s=p}^{n} Man(n - s) g_s`.
+(The last sum is the paper's `∑_{m=0}^{n-p} Man(m) g_{n-m}` with `s = n - m`.) -/
+theorem thm_nonhomogeneous_order_p (p : ℕ) (α u g : ℕ → R)
+    (hu : ∀ n, p ≤ n → u n = g n + ∑ i ∈ range p, α (i + 1) * u (n - (i + 1)))
+    (n : ℕ) (hn : p ≤ n) :
+    u n = (∑ k ∈ range p, ∑ j ∈ Icc (p - k) p, manZ (trunc p α) ((n : ℤ) - j - k) * α j * u k)
+      + ∑ s ∈ Icc p n, man (trunc p α) (n - s) * g s := by
+  rw [← hom_eq_paper p α u n, ← inhom_eq_paper p α g n]
+  exact main_formula p α u g hu n hn
+
+/-- **Theorem 1** (homogeneous, order `p`). -/
+theorem thm_homogeneous_order_p (p : ℕ) (α u : ℕ → R)
+    (hu : ∀ n, p ≤ n → u n = ∑ i ∈ range p, α (i + 1) * u (n - (i + 1)))
+    (n : ℕ) (hn : p ≤ n) :
+    u n = ∑ k ∈ range p, ∑ j ∈ Icc (p - k) p, manZ (trunc p α) ((n : ℤ) - j - k) * α j * u k := by
+  have h := thm_nonhomogeneous_order_p p α u 0
+    (fun m hm => by rw [hu m hm, Pi.zero_apply, zero_add]) n hn
+  simpa using h
+
+/-! ## 5. Theorems 2 and 4: infinite order -/
+
+/-- **Theorem 2**: if `u (n+1) = ∑_{i=1}^{n+1} α_i u(n+1-i)` then `u n = u 0 · Man(n, α)`. -/
+theorem thm_homogeneous_infinite (α u : ℕ → R)
+    (hu : ∀ n, u (n + 1) = ∑ i ∈ range (n + 1), α (i + 1) * u (n - i)) (n : ℕ) :
+    u n = u 0 * man α n := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    rcases n with _ | n
+    · simp
+    · rw [hu, man_succ, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro i hi
+      rw [mem_range] at hi
+      rw [ih (n - i) (by omega)]
+      ring
+
+/-- Triangle re-indexing of a double sum. -/
+theorem tri (F : ℕ → ℕ → R) (n : ℕ) :
+    ∑ s ∈ range (n + 1), ∑ i ∈ range (n - s + 1), F s i
+      = ∑ i ∈ range (n + 1), ∑ s ∈ range (n - i + 1), F s i := by
+  have h1 : ∀ s ∈ range (n + 1), ∑ i ∈ range (n - s + 1), F s i
+      = ∑ i ∈ range (n + 1), if s + i ≤ n then F s i else 0 := by
+    intro s hs
+    rw [mem_range] at hs
+    rw [← Finset.sum_filter]
+    refine Finset.sum_congr ?_ (fun _ _ => rfl)
+    ext i
+    simp only [Finset.mem_filter, Finset.mem_range]
+    constructor <;> intro h <;> omega
+  have h2 : ∀ i ∈ range (n + 1), ∑ s ∈ range (n - i + 1), F s i
+      = ∑ s ∈ range (n + 1), if s + i ≤ n then F s i else 0 := by
+    intro i hi
+    rw [mem_range] at hi
+    rw [← Finset.sum_filter]
+    refine Finset.sum_congr ?_ (fun _ _ => rfl)
+    ext s
+    simp only [Finset.mem_filter, Finset.mem_range]
+    constructor <;> intro h <;> omega
+  rw [Finset.sum_congr rfl h1, Finset.sum_congr rfl h2, Finset.sum_comm]
+
+/-- Convolution form: if `v 0 = h 0` and `v (n+1) = h (n+1) + ∑ α_i v(n+1-i)`,
+then `v n = ∑_{s=0}^{n} Man(n - s) h s`. -/
+theorem man_conv (α v h : ℕ → R) (h0 : v 0 = h 0)
+    (hv : ∀ n, v (n + 1) = h (n + 1) + ∑ i ∈ range (n + 1), α (i + 1) * v (n - i)) (n : ℕ) :
+    v n = ∑ s ∈ range (n + 1), man α (n - s) * h s := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    rcases n with _ | n
+    · simp [h0]
+    · rw [hv]
+      conv_rhs => rw [Finset.sum_range_succ]
+      rw [Nat.sub_self, man_zero, one_mul, add_comm (h (n + 1))]
+      congr 1
+      have e1 : ∀ i ∈ range (n + 1), α (i + 1) * v (n - i)
+          = ∑ s ∈ range (n - i + 1), α (i + 1) * (man α (n - i - s) * h s) := by
+        intro i hi
+        rw [mem_range] at hi
+        rw [ih (n - i) (by omega), Finset.mul_sum]
+      have e2 : ∀ s ∈ range (n + 1), man α (n + 1 - s) * h s
+          = ∑ i ∈ range (n - s + 1), α (i + 1) * (man α (n - i - s) * h s) := by
+        intro s hs
+        rw [mem_range] at hs
+        rw [show n + 1 - s = (n - s) + 1 by omega, man_succ, Finset.sum_mul]
+        apply Finset.sum_congr rfl
+        intro i _
+        rw [show n - s - i = n - i - s by omega]
+        ring
+      rw [Finset.sum_congr rfl e1, Finset.sum_congr rfl e2]
+      exact (tri (fun s i => α (i + 1) * (man α (n - i - s) * h s)) n).symm
+
+/-- Forcing term `h₀ = c`, `h_s = g_s` for `s ≥ 1`. -/
+def initForce (c : R) (g : ℕ → R) (s : ℕ) : R := if s = 0 then c else g s
+
+/-- **Theorem 4**: if `u (n+1) = g (n+1) + ∑_{i=1}^{n+1} α_i u(n+1-i)` then
+`u n = u 0 · Man(n) + ∑_{s=1}^{n} Man(n - s) g_s`
+(the paper's `∑_{m=0}^{n-1} g_{n-m} Man(m)`). -/
+theorem thm_nonhomogeneous_infinite (α u g : ℕ → R)
+    (hu : ∀ n, u (n + 1) = g (n + 1) + ∑ i ∈ range (n + 1), α (i + 1) * u (n - i)) (n : ℕ) :
+    u n = u 0 * man α n + ∑ i ∈ range n, man α (n - (i + 1)) * g (i + 1) := by
+  have key := man_conv α u (initForce (u 0) g) (by rw [initForce, if_pos rfl])
+    (fun k => by rw [initForce, if_neg (Nat.add_one_ne_zero k)]; exact hu k) n
+  have e : ∀ i ∈ range n, man α (n - (i + 1)) * initForce (u 0) g (i + 1)
+      = man α (n - (i + 1)) * g (i + 1) := by
+    intro i _
+    rw [initForce, if_neg (Nat.add_one_ne_zero i)]
+  rw [key, Finset.sum_range_succ', Finset.sum_congr rfl e, Nat.sub_zero, initForce, if_pos rfl]
+  ring
+
+/-! ## 6. Theorem 5: variable coefficients -/
+
+/-- `F^{PATH}(k) = ∏_i F(n - k_1 - … - k_{i-1}, k_i)`. -/
+def fpath (F : ℕ → ℕ → R) : ℕ → List ℕ → R
+  | _, [] => 1
+  | n, k :: t => F n k * fpath F (n - k) t
+
+/-- **Theorem 5** (path form): if `u n = ∑_{k=1}^{n} F(n,k) u(n-k)` for `n ≥ 1`, then
+`u n = u 0 · ∑_{k ∈ PATH(n)} F^{PATH}(k)`. -/
+theorem thm_variable_coefficients (F : ℕ → ℕ → R) (u : ℕ → R)
+    (hu : ∀ n, u (n + 1) = ∑ k ∈ range (n + 1), F (n + 1) (k + 1) * u (n - k)) :
+    ∀ n, u n = u 0 * ∑ l ∈ paths n, fpath F n l := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    rcases n with _ | n
+    · rw [paths]
+      simp [fpath]
+    · rw [hu, paths, Finset.sum_biUnion (paths_disjoint n), Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro i hi
+      rw [mem_range] at hi
+      rw [Finset.sum_image (fun a _ b _ h => List.cons_injective h), ih (n - i) (by omega)]
+      simp only [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro l _
+      rw [fpath, show n + 1 - (i + 1) = n - i by omega]
+      ring
+
+/-! ## 7. Second order sequences -/
+
+/-- The finite sequence `(x, y)`. -/
+def c2 (x y : R) : ℕ → R
+  | 1 => x
+  | 2 => y
+  | _ => 0
+
+@[simp] theorem c2_one (x y : R) : c2 x y 1 = x := rfl
+@[simp] theorem c2_two (x y : R) : c2 x y 2 = y := rfl
+
+theorem man_two_rec (α : ℕ → R) (n : ℕ) :
+    man (trunc 2 α) (n + 2) = α 1 * man (trunc 2 α) (n + 1) + α 2 * man (trunc 2 α) n := by
+  rw [man_trunc_rec 2 α (n + 2) (by omega) (by omega), Finset.sum_range_succ,
+    Finset.sum_range_one]
+  have e1 : n + 2 - (0 + 1) = n + 1 := by omega
+  have e2 : n + 2 - (1 + 1) = n := by omega
+  rw [e1, e2]
+  try norm_num
+
+/-- Second order case of Theorem 1: `u (n+2) = Man(n) α₂ u₀ + Man(n+1) u₁`. -/
+theorem second_order (α u : ℕ → R) (hu : ∀ n, u (n + 2) = α 1 * u (n + 1) + α 2 * u n) :
+    ∀ n, u (n + 2) = man (trunc 2 α) n * α 2 * u 0 + man (trunc 2 α) (n + 1) * u 1
+  | 0 => by
+    have h0 : u 2 = α 1 * u 1 + α 2 * u 0 := hu 0
+    show u 2 = man (trunc 2 α) 0 * α 2 * u 0 + man (trunc 2 α) 1 * u 1
+    rw [h0, man_zero, man_trunc_one 2 (by norm_num) α]
+    ring
+  | 1 => by
+    have h0 : u 2 = α 1 * u 1 + α 2 * u 0 := hu 0
+    have h1 : u 3 = α 1 * u 2 + α 2 * u 1 := hu 1
+    have m2 : man (trunc 2 α) 2 = α 1 * man (trunc 2 α) 1 + α 2 * man (trunc 2 α) 0 :=
+      man_two_rec α 0
+    show u 3 = man (trunc 2 α) 1 * α 2 * u 0 + man (trunc 2 α) 2 * u 1
+    rw [h1, h0, m2, man_zero, man_trunc_one 2 (by norm_num) α]
+    ring
+  | n + 2 => by
+    have h : u (n + 4) = α 1 * u (n + 3) + α 2 * u (n + 2) := hu (n + 2)
+    have i1 : u (n + 3) = man (trunc 2 α) (n + 1) * α 2 * u 0 + man (trunc 2 α) (n + 2) * u 1 :=
+      second_order α u hu (n + 1)
+    have i0 : u (n + 2) = man (trunc 2 α) n * α 2 * u 0 + man (trunc 2 α) (n + 1) * u 1 :=
+      second_order α u hu n
+    have m2 : man (trunc 2 α) (n + 3) = α 1 * man (trunc 2 α) (n + 2) + α 2 * man (trunc 2 α) (n + 1) :=
+      man_two_rec α (n + 1)
+    have m1 : man (trunc 2 α) (n + 2) = α 1 * man (trunc 2 α) (n + 1) + α 2 * man (trunc 2 α) n :=
+      man_two_rec α n
+    show u (n + 4) = man (trunc 2 α) (n + 2) * α 2 * u 0 + man (trunc 2 α) (n + 3) * u 1
+    rw [h, i1, i0, m2, m1]
+    ring
+
+/-- One term `binom(n-k, k) a^{n-2k} b^k`. -/
+def bterm (a b : R) (n k : ℕ) : R := ((n - k).choose k : R) * a ^ (n - 2 * k) * b ^ k
+
+/-- `∑_{k=0}^{⌊n/2⌋} binom(n-k, k) a^{n-2k} b^k` (terms with `2k > n` vanish). -/
+def bin2 (a b : R) (n : ℕ) : R := ∑ k ∈ range (n + 1), bterm a b n k
+
+theorem bterm_step (a b : R) (n k : ℕ) (hk : k ≤ n) :
+    bterm a b (n + 2) (k + 1) = a * bterm a b (n + 1) (k + 1) + b * bterm a b n k := by
+  unfold bterm
+  rcases Nat.lt_or_ge (2 * k) n with h | h
+  · rw [show n + 2 - (k + 1) = (n - k) + 1 by omega, Nat.choose_succ_succ,
+      show n + 1 - (k + 1) = n - k by omega,
+      show n + 2 - 2 * (k + 1) = n - 2 * k by omega,
+      show n - 2 * k = (n + 1 - 2 * (k + 1)) + 1 by omega]
+    push_cast
+    ring
+  · rcases Nat.lt_or_ge n (2 * k) with h' | h'
+    · rw [Nat.choose_eq_zero_of_lt (show n + 2 - (k + 1) < k + 1 by omega),
+        Nat.choose_eq_zero_of_lt (show n + 1 - (k + 1) < k + 1 by omega),
+        Nat.choose_eq_zero_of_lt (show n - k < k by omega)]
+      simp
+    · have hn : n = 2 * k := by omega
+      subst hn
+      rw [show 2 * k + 2 - (k + 1) = k + 1 by omega, show 2 * k + 1 - (k + 1) = k by omega,
+        show 2 * k - k = k by omega, show 2 * k + 2 - 2 * (k + 1) = 0 by omega,
+        show 2 * k - 2 * k = 0 by omega, Nat.choose_self, Nat.choose_self,
+        Nat.choose_eq_zero_of_lt (show k < k + 1 by omega)]
+      push_cast
+      ring
+
+theorem bin2_rec (a b : R) (n : ℕ) : bin2 a b (n + 2) = a * bin2 a b (n + 1) + b * bin2 a b n := by
+  have s1 : ∑ k ∈ range (n + 2 + 1), bterm a b (n + 2) k
+      = (∑ k ∈ range (n + 1), bterm a b (n + 2) (k + 1) + bterm a b (n + 2) (n + 1 + 1))
+        + bterm a b (n + 2) 0 := by
+    rw [Finset.sum_range_succ' (bterm a b (n + 2)) (n + 2)]
+    congr 1
+    exact Finset.sum_range_succ (fun k => bterm a b (n + 2) (k + 1)) (n + 1)
+  have s2 : ∑ k ∈ range (n + 1 + 1), bterm a b (n + 1) k
+      = ∑ k ∈ range (n + 1), bterm a b (n + 1) (k + 1) + bterm a b (n + 1) 0 :=
+    Finset.sum_range_succ' (bterm a b (n + 1)) (n + 1)
+  have hstep : ∑ k ∈ range (n + 1), bterm a b (n + 2) (k + 1)
+      = a * ∑ k ∈ range (n + 1), bterm a b (n + 1) (k + 1)
+        + b * ∑ k ∈ range (n + 1), bterm a b n k := by
+    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro k hk
+    exact bterm_step a b n k (Nat.lt_succ_iff.mp (mem_range.mp hk))
+  have h0 : bterm a b (n + 2) (n + 1 + 1) = 0 := by
+    unfold bterm
+    rw [Nat.choose_eq_zero_of_lt (show n + 2 - (n + 1 + 1) < n + 1 + 1 by omega)]
+    simp
+  have h1 : bterm a b (n + 2) 0 = a * bterm a b (n + 1) 0 := by
+    unfold bterm
+    simp only [Nat.sub_zero, mul_zero, Nat.choose_zero_right, Nat.cast_one, pow_zero, one_mul,
+      mul_one]
+    ring
+  unfold bin2
+  rw [s1, s2, hstep, h0, h1]
+  ring
+
+/-- Closed form of the Manaian of order 2:
+`Man(n, (α₁, α₂)) = ∑_{k=0}^{⌊n/2⌋} binom(n-k, k) α₁^{n-2k} α₂^k`. -/
+theorem man_two_closed (α : ℕ → R) : ∀ n, man (trunc 2 α) n = bin2 (α 1) (α 2) n
+  | 0 => by simp [bin2, bterm]
+  | 1 => by
+    rw [man_trunc_one 2 (by norm_num)]
+    simp [bin2, bterm, Finset.sum_range_succ]
+  | n + 2 => by
+    rw [man_two_rec, bin2_rec, man_two_closed α n, man_two_closed α (n + 1)]
+
+/-! ### Fibonacci -/
+
+theorem fib_eq_man : ∀ n : ℕ, (Nat.fib (n + 1) : R) = man (trunc 2 (fun _ => (1 : R))) n
+  | 0 => by simp
+  | 1 => by
+    show (Nat.fib 2 : R) = man (trunc 2 (fun _ => (1 : R))) 1
+    rw [man_trunc_one 2 (by norm_num)]
+    simp [Nat.fib_two]
+  | n + 2 => by
+    have h : Nat.fib (n + 3) = Nat.fib (n + 1) + Nat.fib (n + 2) := Nat.fib_add_two
+    have i0 : (Nat.fib (n + 1) : R) = man (trunc 2 (fun _ => (1 : R))) n := fib_eq_man n
+    have i1 : (Nat.fib (n + 2) : R) = man (trunc 2 (fun _ => (1 : R))) (n + 1) :=
+      fib_eq_man (n + 1)
+    have m : man (trunc 2 (fun _ => (1 : R))) (n + 2)
+        = 1 * man (trunc 2 (fun _ => (1 : R))) (n + 1) + 1 * man (trunc 2 (fun _ => (1 : R))) n :=
+      man_two_rec _ n
+    show (Nat.fib (n + 3) : R) = man (trunc 2 (fun _ => (1 : R))) (n + 2)
+    rw [h, Nat.cast_add, i0, i1, m]
+    ring
+
+/-- Lucas' formula `F_{n+1} = ∑_k binom(n-k, k)`. -/
+theorem fib_eq_sum_choose (n : ℕ) :
+    (Nat.fib (n + 1) : R) = ∑ k ∈ range (n + 1), ((n - k).choose k : R) := by
+  rw [fib_eq_man, man_two_closed]
+  simp [bin2, bterm]
+
+/-! ### Lucas sequences -/
+
+def lucasU (P Q : R) : ℕ → R
+  | 0 => 0
+  | 1 => 1
+  | n + 2 => P * lucasU P Q (n + 1) - Q * lucasU P Q n
+
+def lucasV (P Q : R) : ℕ → R
+  | 0 => 2
+  | 1 => P
+  | n + 2 => P * lucasV P Q (n + 1) - Q * lucasV P Q n
+
+theorem lucasU_rec (P Q : R) (n : ℕ) :
+    lucasU P Q (n + 2) = c2 P (-Q) 1 * lucasU P Q (n + 1) + c2 P (-Q) 2 * lucasU P Q n := by
+  rw [c2_one, c2_two, lucasU]
+  ring
+
+theorem lucasV_rec (P Q : R) (n : ℕ) :
+    lucasV P Q (n + 2) = c2 P (-Q) 1 * lucasV P Q (n + 1) + c2 P (-Q) 2 * lucasV P Q n := by
+  rw [c2_one, c2_two, lucasV]
+  ring
+
+/-- `U_{n+1}(P, Q) = Man(n, (P, -Q))`. -/
+theorem lucasU_eq_man (P Q : R) (n : ℕ) :
+    lucasU P Q (n + 1) = man (trunc 2 (c2 P (-Q))) n := by
+  rcases n with _ | n
+  · show lucasU P Q 1 = man (trunc 2 (c2 P (-Q))) 0
+    rw [man_zero, lucasU]
+  · show lucasU P Q (n + 2) = man (trunc 2 (c2 P (-Q))) (n + 1)
+    rw [second_order (c2 P (-Q)) (lucasU P Q) (lucasU_rec P Q) n]
+    simp [lucasU]
+
+/-- `U_{n+1}(P, Q) = ∑_k binom(n-k, k) P^{n-2k} (-Q)^k`. -/
+theorem lucasU_closed (P Q : R) (n : ℕ) :
+    lucasU P Q (n + 1) = ∑ k ∈ range (n + 1), ((n - k).choose k : R) * P ^ (n - 2 * k) * (-Q) ^ k := by
+  rw [lucasU_eq_man, man_two_closed, c2_one, c2_two]
+  rfl
+
+/-- `V_{n+2}(P, Q) = Man(n+2, (P, -Q)) - Q · Man(n, (P, -Q))`. -/
+theorem lucasV_eq_man (P Q : R) (n : ℕ) :
+    lucasV P Q (n + 2) = man (trunc 2 (c2 P (-Q))) (n + 2) - Q * man (trunc 2 (c2 P (-Q))) n := by
+  rw [second_order (c2 P (-Q)) (lucasV P Q) (lucasV_rec P Q) n, man_two_rec, c2_one, c2_two]
+  simp only [lucasV]
+  ring
+
+/-! ### Characteristic polynomial of order 2 -/
+
+/-- Roots `a, b`: `(a - b) · Man(n, (a+b, -ab)) = a^{n+1} - b^{n+1}`. -/
+theorem man_roots (a b : R) :
+    ∀ n, (a - b) * man (trunc 2 (c2 (a + b) (-(a * b)))) n = a ^ (n + 1) - b ^ (n + 1)
+  | 0 => by simp
+  | 1 => by
+    rw [man_trunc_one 2 (by norm_num), c2_one]
+    ring
+  | n + 2 => by
+    have h1 := man_roots a b (n + 1)
+    have h0 := man_roots a b n
+    rw [man_two_rec, c2_one, c2_two]
+    linear_combination (a + b) * h1 + (-(a * b)) * h0
+
+theorem man_roots_div {K : Type*} [Field K] (a b : K) (hab : a ≠ b) (n : ℕ) :
+    man (trunc 2 (c2 (a + b) (-(a * b)))) n = (a ^ (n + 1) - b ^ (n + 1)) / (a - b) := by
+  rw [eq_div_iff (sub_ne_zero.mpr hab)]
+  linear_combination man_roots a b n
+
+/-- Double root `a`: `Man(n, (2a, -a²)) = (n + 1) a^n`
+(the paper writes `(n+1) a^{n+1}` in one place; `a^n` is the correct exponent). -/
+theorem man_double_root (a : R) :
+    ∀ n, man (trunc 2 (c2 (2 * a) (-(a ^ 2)))) n = ((n : R) + 1) * a ^ n
+  | 0 => by simp
+  | 1 => by
+    rw [man_trunc_one 2 (by norm_num), c2_one]
+    push_cast
+    ring
+  | n + 2 => by
+    have h1 := man_double_root a (n + 1)
+    have h0 := man_double_root a n
+    rw [man_two_rec, c2_one, c2_two, h1, h0]
+    push_cast
+    ring
+
+/-- `∑_k (-1)^k binom(n-k, k) 2^{n-2k} = n + 1`. -/
+theorem sum_choose_two_pow (n : ℕ) :
+    ∑ k ∈ range (n + 1), ((n - k).choose k : ℤ) * 2 ^ (n - 2 * k) * (-1) ^ k = n + 1 := by
+  have h := man_double_root (1 : ℤ) n
+  rw [man_two_closed, c2_one, c2_two] at h
+  simpa [bin2, bterm] using h
+
+/-! ## 8. Bernoulli numbers -/
+
+/-- The coefficients `α_i = -1/(i+1)!`. -/
+def bernCoeff (i : ℕ) : ℚ := -1 / ((i + 1).factorial : ℚ)
+
+def bernDiv (m : ℕ) : ℚ := bernoulli m / (m.factorial : ℚ)
+
+theorem bern_rec (n : ℕ) :
+    bernoulli (n + 1) / ((n + 1).factorial : ℚ)
+      = ∑ k ∈ range (n + 1), (-1 / ((n - k + 2).factorial : ℚ)) * (bernoulli k / (k.factorial : ℚ)) := by
+  have h := sum_bernoulli (n + 2)
+  rw [if_neg (show n + 2 ≠ 1 by omega), Finset.sum_range_succ] at h
+  have hc : ((n + 2).choose (n + 1) : ℚ) = (n : ℚ) + 2 := by
+    rw [show (n + 2).choose (n + 1) = n + 2 from Nat.choose_succ_self_right (n + 1)]
+    norm_num
+  rw [hc] at h
+  have hn2 : (n : ℚ) + 2 ≠ 0 := by positivity
+  have hB : bernoulli (n + 1)
+      = -(∑ k ∈ range (n + 1), ((n + 2).choose k : ℚ) * bernoulli k) / ((n : ℚ) + 2) := by
+    rw [eq_div_iff hn2]
+    linear_combination h
+  have hterm : ∀ k ∈ range (n + 1),
+      (-1 / ((n - k + 2).factorial : ℚ)) * (bernoulli k / (k.factorial : ℚ))
+        = -(((n + 2).choose k : ℚ) * bernoulli k) / (((n : ℚ) + 2) * ((n + 1).factorial : ℚ)) := by
+    intro k hk
+    rw [mem_range] at hk
+    rw [Nat.cast_choose ℚ (show k ≤ n + 2 by omega), show n + 2 - k = n - k + 2 by omega]
+    have hfac : ((n + 2).factorial : ℚ) = ((n : ℚ) + 2) * ((n + 1).factorial : ℚ) := by
+      rw [show (n + 2).factorial = (n + 2) * (n + 1).factorial from Nat.factorial_succ (n + 1)]
+      push_cast
+      try ring
+    rw [hfac]
+    have h1 : ((n - k + 2).factorial : ℚ) ≠ 0 := by positivity
+    have h2 : (k.factorial : ℚ) ≠ 0 := by positivity
+    have h3 : ((n + 1).factorial : ℚ) ≠ 0 := by positivity
+    field_simp
+    try ring
+  rw [Finset.sum_congr rfl hterm, ← Finset.sum_div, Finset.sum_neg_distrib, hB, div_div]
+
+theorem bern_man_rec (m : ℕ) :
+    bernDiv (m + 1) = ∑ i ∈ range (m + 1), bernCoeff (i + 1) * bernDiv (m - i) := by
+  unfold bernDiv bernCoeff
+  rw [bern_rec m]
+  conv_lhs => rw [← Finset.sum_range_reflect]
+  apply Finset.sum_congr rfl
+  intro i hi
+  rw [mem_range] at hi
+  rw [show m + 1 - 1 - i = m - i by omega, show m - (m - i) + 2 = i + 1 + 1 by omega]
+
+/-- **Bernoulli numbers** (Mathlib convention `B₁ = -1/2`):
+`B_n = n! · Man(n, (-1/(i+1)!)_{i ≥ 1})`. -/
+theorem bernoulli_eq_man (n : ℕ) : bernoulli n = n.factorial * man bernCoeff n := by
+  have key := thm_homogeneous_infinite bernCoeff bernDiv bern_man_rec n
+  unfold bernDiv at key
+  rw [bernoulli_zero, Nat.factorial_zero, Nat.cast_one, div_one, one_mul] at key
+  have hf : (n.factorial : ℚ) ≠ 0 := by positivity
+  rw [← key]
+  field_simp
+
+/-! ## 9. Complexity section: `Man(n + m)` -/
+
+def shiftMan (α : ℕ → R) (m t : ℕ) : R := man α (t + m)
+
+def addAux (α : ℕ → R) (m s : ℕ) : R :=
+  if s = 0 then man α m else ∑ j ∈ range m, α (s + (j + 1)) * man α (m - (j + 1))
+
+theorem man_add_rec (α : ℕ → R) (m k : ℕ) :
+    shiftMan α m (k + 1)
+      = addAux α m (k + 1) + ∑ i ∈ range (k + 1), α (i + 1) * shiftMan α m (k - i) := by
+  simp only [shiftMan]
+  rw [addAux, if_neg (Nat.add_one_ne_zero k)]
+  rw [show k + 1 + m = (k + m) + 1 by omega, man_succ, show k + m + 1 = (k + 1) + m by omega]
+  conv_lhs => rw [Finset.sum_range_add]
+  rw [add_comm (∑ j ∈ range m, α (k + 1 + (j + 1)) * man α (m - (j + 1)))]
+  congr 1
+  · apply Finset.sum_congr rfl
+    intro i hi
+    rw [mem_range] at hi
+    rw [show k + m - i = k - i + m by omega]
+  · apply Finset.sum_congr rfl
+    intro j hj
+    rw [mem_range] at hj
+    rw [show k + m - (k + 1 + j) = m - (j + 1) by omega,
+      show k + 1 + j + 1 = k + 1 + (j + 1) by omega]
+
+/-- Paper, Section 3:
+`Man(n+m) = Man(n) Man(m) + ∑_{i=1}^{n} ∑_{j=1}^{m} α_{i+j} Man(n-i) Man(m-j)`. -/
+theorem man_add (α : ℕ → R) (n m : ℕ) :
+    man α (n + m) = man α n * man α m
+      + ∑ i ∈ range n, ∑ j ∈ range m,
+          α (i + 1 + (j + 1)) * man α (n - (i + 1)) * man α (m - (j + 1)) := by
+  have key := man_conv α (shiftMan α m) (addAux α m)
+    (by simp [shiftMan, addAux]) (man_add_rec α m) n
+  simp only [shiftMan] at key
+  have e : ∀ i ∈ range n, man α (n - (i + 1)) * addAux α m (i + 1)
+      = ∑ j ∈ range m, α (i + 1 + (j + 1)) * man α (n - (i + 1)) * man α (m - (j + 1)) := by
+    intro i _
+    rw [addAux, if_neg (Nat.add_one_ne_zero i), Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  rw [key, Finset.sum_range_succ', Finset.sum_congr rfl e, Nat.sub_zero, addAux, if_pos rfl]
+  ring
+
+end Manaian

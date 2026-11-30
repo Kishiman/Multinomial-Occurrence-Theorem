@@ -29,6 +29,7 @@ open Manaian
 -- The grouping of a path sum by occurrence vector, and Lemma 4 derived from it
 #print axioms Manaian.sum_paths_eq_sum_partitions
 #print axioms Manaian.man_eq_sum_partitions
+#print axioms Manaian.man_trunc_eq_sum_partitions
 
 -- Lemma 1
 #print axioms Manaian.man_eq_sum_paths
@@ -62,3 +63,4 @@ open Manaian
 #print axioms Manaian.sum_choose_two_pow
 #print axioms Manaian.bernoulli_eq_man
 #print axioms Manaian.man_add
+#print axioms Manaian.man_add_trunc

@@ -77,15 +77,25 @@ specializations; the characteristic-polynomial identities including the double r
 the Bernoulli identity `B_n = n! · Man(n, α)` with `α_i = −1/(i+1)!`; and the addition
 formula for `Man(n + m, α)`.
 
-Not formalized, and so resting only on the proofs in the paper: the finite-order
-(`length p`) variants of the occurrence-set form of the Manaian and of the addition
-formula. Only the infinite-order form of each is proved, though the paper states both.
+**Every statement of the paper is formalized**, including both finite-order (`length p`)
+variants: `man_trunc_eq_sum_partitions` for the occurrence-set form over `OS(n, p)`, and
+`man_add_trunc` for the addition formula.
 
-Worth noting what the formalization revealed: Lemma 4 and Theorem 5's occurrence-set
-form are the *same* theorem about different summands. Both are
-`sum_paths_eq_sum_partitions`, which groups a sum over `PATH(n)` by occurrence vector
-whenever the summand depends only on a path's multiset — the paper's permutation
-invariance. The paper proves them in two places by what read as two arguments.
+Two things the formalization brought out that the paper's exposition hides.
+
+Lemma 4 and Theorem 5's occurrence-set form are the *same* theorem about different
+summands. Both are `sum_paths_eq_sum_partitions`, which groups a sum over `PATH(n)` by
+occurrence vector whenever the summand depends only on a path's multiset — the paper's
+permutation invariance. The paper proves them in two places by what read as two
+arguments.
+
+The finite-order addition formula has to be stated with `manZ`. Its index set
+(`i + j ≤ p`) is not contained in the infinite-order one (`i ≤ n`, `j ≤ m`), nor the
+reverse — they agree only where the summand is nonzero — and the extra terms vanish
+*because* `Man` is `0` at negative arguments. Under `ℕ` subtraction `man _ (n - i)` would
+be `man _ 0 = 1` for `i > n` and the formula would be false, so the paper's convention
+`Man(x) = 0` for `x < 0` is load-bearing here in a way it never is for the
+infinite-order form.
 
 The closed form of `V_n` comes in two shapes, because the paper's coefficient
 `n/(n−k) · binom(n−k,k)` divides. `lucasV_closed` uses the equivalent division-free

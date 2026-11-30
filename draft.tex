@@ -1354,11 +1354,18 @@ $F^{OS}$, which the statement of Theorem~\ref{theorem-5} asserts, needs no
 proof there: given permutation invariance, $F^{OS}$ is obtained by evaluating
 $F^{PATH}$ at any one path with the given occurrence vector.
 
-What remains outside the formalization are the finite-order variants: the
-development proves the occurrence-set form of the Manaian over $OS(n)$ and the
-addition formula for $Man(n+m,\alpha)$ for a sequence of infinite order, while
-this paper states each for a finite sequence of length $p$ as well. Those two
-restrictions rest only on the proofs given here.
+The finite-order variants are formalized as well: the occurrence-set form of
+the Manaian over $OS(n,p)$, and the addition formula for $Man(n+m,\alpha)$ for
+a sequence of length $p$. Nothing stated in this paper is left to the prose.
+
+The second of those is where the convention $Man(x)=0$ for $x<0$ earns its
+place. The two addition formulas are not one range restriction apart: the
+infinite-order sum runs over $i \leq n$ and $j \leq m$ and discards terms
+because $\alpha_{i+j}$ vanishes beyond $p$, while the finite-order sum runs
+over $i+j \leq p$ and discards terms because $Man$ vanishes at negative
+arguments. Neither index set contains the other, and they agree only where the
+summand is non-zero. Were $Man(n-i)$ read as $Man(0)=1$ for $i>n$ rather than
+as $0$, the finite-order formula would be false.
 Equation~\eqref{bernoulli-manaian} is machine-checked, but by induction on the
 recurrence rather than along the occurrence-set derivation given above; the two
 routes agree on the result, and only the first is verified.

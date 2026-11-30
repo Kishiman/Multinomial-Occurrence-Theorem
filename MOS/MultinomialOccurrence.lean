@@ -28,18 +28,24 @@ and the `man_eq_sum_partitions` derived from it included.
 Builds with `lake build` on toolchain `leanprover/lean4:v4.36.0` against the Mathlib
 revision pinned in `lake-manifest.json`: 0 errors.
 
-Claims of the paper that are *not* formalized here, and so rest only on the arguments
-given there:
+Every statement of the paper is formalized here, the finite-order (length `p`) variants
+included: `man_trunc_eq_sum_partitions` for the occurrence-set form over `OS(n, p)` and
+`man_add_trunc` for the `Man(n + m)` addition formula.
 
-* the finite-order (length `p`) variants of the occurrence-set form of the Manaian
-  (`OS(n, p)`) and of the `Man(n + m)` addition formula. Only the infinite-order form of
-  each is proved; the paper states both.
+Two things the formalization brought out that the paper's exposition hides.
 
-Theorem 5's occurrence-set form is proved, as `thm_variable_coefficients_os`. Note that
-it and Lemma 4 are the *same* theorem about different summands: both are
-`sum_paths_eq_sum_partitions`, which groups a sum over `PATH(n)` by occurrence vector
-whenever the summand depends only on a path's multiset. The paper proves them in two
-places by what read as two arguments.
+Lemma 4 and Theorem 5's occurrence-set form are the *same* theorem about different
+summands: both are `sum_paths_eq_sum_partitions`, which groups a sum over `PATH(n)` by
+occurrence vector whenever the summand depends only on a path's multiset. The paper
+proves them in two places by what read as two arguments.
+
+`man_add_trunc` must be stated with `manZ`, not `man`. Its index set (`1 ≤ i`, `1 ≤ j`,
+`i + j ≤ p`) is not contained in `man_add`'s (`i ≤ n`, `j ≤ m`) nor the reverse; the two
+agree only where the summand is nonzero, and the terms the paper's range admits beyond
+`n` and `m` vanish *because* `Man` is `0` at negative arguments. Under `ℕ` subtraction
+`man _ (n - i)` would be `man _ 0 = 1` for `i > n`, and the formula would be false. The
+paper's convention `Man(x) = 0` for `x < 0` is therefore load-bearing for this statement
+in a way it never is for the infinite-order one.
 
 The closed form of `V_n(p, q)` is proved, in two shapes. `lucasV_closed` uses the
 division-free coefficient `2 binom(n-k,k) - binom(n-1-k,k)` and holds in any `CommRing`;
@@ -485,6 +491,21 @@ theorem man_eq_sum_partitions (α : ℕ → R) (n : ℕ) :
   refine Finset.sum_congr rfl fun π _ => ?_
   congr 1
   rw [← Multiset.prod_coe, ← Multiset.map_coe, Multiset.coe_toList]
+
+/-- Lemma 4 for a finite sequence of length `p`: only occurrence vectors supported on
+`[1, p]` contribute, which is the paper's `OS(n, p)`. -/
+theorem man_trunc_eq_sum_partitions (p : ℕ) (α : ℕ → R) (n : ℕ) :
+    man (trunc p α) n
+      = ∑ π ∈ (Finset.univ : Finset n.Partition).filter (fun π => ∀ i ∈ π.parts, i ≤ p),
+          (occMultinomial π : R) * (π.parts.map α).prod := by
+  rw [man_eq_sum_partitions, Finset.sum_filter]
+  refine Finset.sum_congr rfl fun π _ => ?_
+  split_ifs with h
+  · congr 1
+    exact congrArg Multiset.prod (Multiset.map_congr rfl fun x hx => trunc_of_le α (h x hx))
+  · push_neg at h
+    obtain ⟨x, hx, hxp⟩ := h
+    rw [Multiset.prod_eq_zero (Multiset.mem_map.mpr ⟨x, hx, trunc_of_lt α hxp⟩), mul_zero]
 
 /-! ## 4. Theorems 1 and 3: sequences of finite order `p` -/
 
@@ -1373,5 +1394,97 @@ theorem man_add (α : ℕ → R) (n m : ℕ) :
     ring
   rw [key, Finset.sum_range_succ', Finset.sum_congr rfl e, Nat.sub_zero, addAux, if_pos rfl]
   ring
+
+/-- The addition formula for a finite sequence of length `p`:
+`Man(n+m) = Man(n) Man(m) + ∑_{i=1}^{p} ∑_{j=1}^{p-i} α_{i+j} Man(n-i) Man(m-j)`.
+
+The index set here is the paper's, not `man_add`'s. The two agree wherever the summand can
+be nonzero: `man_add` ranges over `i ≤ n`, `j ≤ m` and relies on `α_{i+j} = 0` past `p`,
+while the paper ranges over `i + j ≤ p` and relies on `Man` vanishing at negative
+arguments -- which is why this statement needs `manZ`, as the paper's `Man(n-i)` does. -/
+theorem man_add_trunc (p : ℕ) (α : ℕ → R) (n m : ℕ) :
+    man (trunc p α) (n + m) = man (trunc p α) n * man (trunc p α) m
+      + ∑ i ∈ Icc 1 p, ∑ j ∈ Icc 1 (p - i),
+          α (i + j) * manZ (trunc p α) ((n : ℤ) - i) * manZ (trunc p α) ((m : ℤ) - j) := by
+  have hsub : ∀ a : ℕ, a ≤ n + m + p → Icc 1 a ⊆ Icc 1 (n + m + p) := by
+    intro a ha x hx
+    simp only [Finset.mem_Icc] at hx ⊢
+    omega
+  have hZn : ∀ i : ℕ, n < i → manZ (trunc p α) ((n : ℤ) - i) = 0 := fun i hi =>
+    manZ_of_neg _ (by omega)
+  have hZm : ∀ j : ℕ, m < j → manZ (trunc p α) ((m : ℤ) - j) = 0 := fun j hj =>
+    manZ_of_neg _ (by omega)
+  have hZn' : ∀ i : ℕ, i ≤ n → manZ (trunc p α) ((n : ℤ) - i) = man (trunc p α) (n - i) := by
+    intro i hi
+    rw [show (n : ℤ) - i = ((n - i : ℕ) : ℤ) by omega, manZ_natCast]
+  have hZm' : ∀ j : ℕ, j ≤ m → manZ (trunc p α) ((m : ℤ) - j) = man (trunc p α) (m - j) := by
+    intro j hj
+    rw [show (m : ℤ) - j = ((m - j : ℕ) : ℤ) by omega, manZ_natCast]
+  -- (1) The paper's sum, with `α` replaced by `trunc p α`, over a square big enough for
+  -- both index sets. Terms with `i + j > p` die because `trunc p α` vanishes there.
+  have step1 : ∑ i ∈ Icc 1 p, ∑ j ∈ Icc 1 (p - i),
+        α (i + j) * manZ (trunc p α) ((n : ℤ) - i) * manZ (trunc p α) ((m : ℤ) - j)
+      = ∑ i ∈ Icc 1 (n + m + p), ∑ j ∈ Icc 1 (n + m + p),
+        trunc p α (i + j) * manZ (trunc p α) ((n : ℤ) - i)
+          * manZ (trunc p α) ((m : ℤ) - j) := by
+    have inner : ∀ i ∈ Icc 1 p,
+        ∑ j ∈ Icc 1 (p - i), α (i + j) * manZ (trunc p α) ((n : ℤ) - i)
+            * manZ (trunc p α) ((m : ℤ) - j)
+          = ∑ j ∈ Icc 1 (n + m + p), trunc p α (i + j) * manZ (trunc p α) ((n : ℤ) - i)
+            * manZ (trunc p α) ((m : ℤ) - j) := by
+      intro i hi
+      simp only [Finset.mem_Icc] at hi
+      rw [Finset.sum_congr rfl fun j hj => by
+        simp only [Finset.mem_Icc] at hj
+        rw [← trunc_of_le α (show i + j ≤ p by omega)]]
+      exact Finset.sum_subset (hsub (p - i) (by omega)) fun j hj hjs => by
+        simp only [Finset.mem_Icc] at hj
+        simp only [Finset.mem_Icc, not_and, not_le] at hjs
+        rw [trunc_of_lt α (show p < i + j by omega), zero_mul, zero_mul]
+    rw [Finset.sum_congr rfl inner]
+    exact Finset.sum_subset (hsub p (by omega)) fun i hi his => by
+      simp only [Finset.mem_Icc] at hi
+      simp only [Finset.mem_Icc, not_and, not_le] at his
+      refine Finset.sum_eq_zero fun j hj => ?_
+      simp only [Finset.mem_Icc] at hj
+      rw [trunc_of_lt α (show p < i + j by omega), zero_mul, zero_mul]
+  -- (2) Shrink the square to `Icc 1 n × Icc 1 m`, where `manZ` becomes `man`. The
+  -- discarded terms die because `Man` vanishes at negative arguments.
+  have step2 : ∑ i ∈ Icc 1 (n + m + p), ∑ j ∈ Icc 1 (n + m + p),
+        trunc p α (i + j) * manZ (trunc p α) ((n : ℤ) - i) * manZ (trunc p α) ((m : ℤ) - j)
+      = ∑ i ∈ Icc 1 n, ∑ j ∈ Icc 1 m,
+        trunc p α (i + j) * man (trunc p α) (n - i) * man (trunc p α) (m - j) := by
+    rw [← Finset.sum_subset (hsub n (by omega)) fun i hi his => by
+      simp only [Finset.mem_Icc] at hi
+      simp only [Finset.mem_Icc, not_and, not_le] at his
+      refine Finset.sum_eq_zero fun j _ => ?_
+      rw [hZn i (by omega), mul_zero, zero_mul]]
+    refine Finset.sum_congr rfl fun i hi => ?_
+    simp only [Finset.mem_Icc] at hi
+    rw [← Finset.sum_subset (hsub m (by omega)) fun j hj hjs => by
+      simp only [Finset.mem_Icc] at hj
+      simp only [Finset.mem_Icc, not_and, not_le] at hjs
+      rw [hZm j (by omega), mul_zero]]
+    refine Finset.sum_congr rfl fun j hj => ?_
+    simp only [Finset.mem_Icc] at hj
+    rw [hZn' i hi.2, hZm' j hj.2]
+  -- (3) Reindex `Icc 1 n` to `range n`, which is the shape `man_add` produces.
+  have step3 : ∑ i ∈ Icc 1 n, ∑ j ∈ Icc 1 m,
+        trunc p α (i + j) * man (trunc p α) (n - i) * man (trunc p α) (m - j)
+      = ∑ i ∈ range n, ∑ j ∈ range m,
+        trunc p α (i + 1 + (j + 1)) * man (trunc p α) (n - (i + 1))
+          * man (trunc p α) (m - (j + 1)) := by
+    have hIcc : ∀ K : ℕ, Icc 1 K = Ico 1 (K + 1) := by
+      intro K
+      ext x
+      simp only [Finset.mem_Icc, Finset.mem_Ico]
+      omega
+    rw [hIcc n, Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [hIcc m, Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [show 1 + i + (1 + j) = i + 1 + (j + 1) by omega, show n - (1 + i) = n - (i + 1) by omega,
+      show m - (1 + j) = m - (j + 1) by omega]
+  rw [man_add (trunc p α) n m, step1, step2, step3]
 
 end Manaian

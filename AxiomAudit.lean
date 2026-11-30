@@ -23,9 +23,11 @@ import MOS.MultinomialOccurrence
 
 open Manaian
 
--- The unproved counting lemma itself (expected: sorryAx)
+-- Lemma 3, the counting lemma
+#print axioms Manaian.card_arrangements
 #print axioms Manaian.card_paths_with_parts
--- Lemma 4, which is derived from it (expected: sorryAx)
+-- The grouping of a path sum by occurrence vector, and Lemma 4 derived from it
+#print axioms Manaian.sum_paths_eq_sum_partitions
 #print axioms Manaian.man_eq_sum_partitions
 
 -- Lemma 1
@@ -38,6 +40,8 @@ open Manaian
 #print axioms Manaian.thm_homogeneous_infinite
 #print axioms Manaian.thm_nonhomogeneous_infinite
 #print axioms Manaian.thm_variable_coefficients
+#print axioms Manaian.fpath_eq_fos
+#print axioms Manaian.thm_variable_coefficients_os
 
 -- Applications
 #print axioms Manaian.second_order

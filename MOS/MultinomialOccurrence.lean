@@ -21,7 +21,7 @@ Conventions used throughout (they match the paper up to re-indexing):
 
 Status: every statement below is proved. There is no `sorry` in this file and no added
 axiom: `#print axioms` reports exactly `[propext, Classical.choice, Quot.sound]` --
-Lean's standard three -- for every one of the 27 results audited by `AxiomAudit.lean`,
+Lean's standard three -- for every one of the 31 results audited by `AxiomAudit.lean`,
 the counting lemma `card_paths_with_parts` (the paper's `|Occ⁻¹(o)| = binom(Σ o, o)`)
 and the `man_eq_sum_partitions` derived from it included.
 
@@ -31,10 +31,15 @@ revision pinned in `lake-manifest.json`: 0 errors.
 Claims of the paper that are *not* formalized here, and so rest only on the arguments
 given there:
 
-* the permutation-invariance argument of Theorem 5 and the occurrence-set equation
-  obtained from it (only Theorem 5's path form is proved);
-* the finite-order (length `p`) variants of the occurrence-set lemma and of the
-  `Man(n + m)` addition formula.
+* the finite-order (length `p`) variants of the occurrence-set form of the Manaian
+  (`OS(n, p)`) and of the `Man(n + m)` addition formula. Only the infinite-order form of
+  each is proved; the paper states both.
+
+Theorem 5's occurrence-set form is proved, as `thm_variable_coefficients_os`. Note that
+it and Lemma 4 are the *same* theorem about different summands: both are
+`sum_paths_eq_sum_partitions`, which groups a sum over `PATH(n)` by occurrence vector
+whenever the summand depends only on a path's multiset. The paper proves them in two
+places by what read as two arguments.
 
 The closed form of `V_n(p, q)` is proved, in two shapes. `lucasV_closed` uses the
 division-free coefficient `2 binom(n-k,k) - binom(n-1-k,k)` and holds in any `CommRing`;
@@ -434,10 +439,16 @@ theorem card_paths_with_parts (n : ℕ) (π : n.Partition) :
       exact π.parts_sum
   rw [hset, card_arrangements, occMultinomial_eq]
 
-/-- Paper's Lemma 4: `Man(n, α) = ∑_{o ∈ OS(n)} binom(Σ o, o) ∏ α_k^{o_k}`
-(proved here from Lemma 1, assuming the counting lemma `card_paths_with_parts`). -/
-theorem man_eq_sum_partitions (α : ℕ → R) (n : ℕ) :
-    man α n = ∑ π : n.Partition, (occMultinomial π : R) * (π.parts.map α).prod := by
+/-- **Grouping a sum over `PATH(n)` by occurrence vector.** A summand that depends only
+on the multiset of a path -- the paper's permutation invariance -- is constant on each
+fibre of `Occ`, so the sum collapses to a multinomial-weighted sum over `OS(n)`, each
+occurrence vector represented by `π.parts.toList`.
+
+This is the one place the counting lemma is used; both Lemma 4 and the occurrence-set
+form of Theorem 5 are instances of it. -/
+theorem sum_paths_eq_sum_partitions (n : ℕ) (f : List ℕ → R)
+    (hinv : ∀ l l' : List ℕ, (l : Multiset ℕ) = (l' : Multiset ℕ) → f l = f l') :
+    ∑ l ∈ paths n, f l = ∑ π : n.Partition, (occMultinomial π : R) * f π.parts.toList := by
   have hcover : paths n = (Finset.univ : Finset n.Partition).biUnion
       (fun π => (paths n).filter (fun l : List ℕ => (l : Multiset ℕ) = π.parts)) := by
     ext l
@@ -449,14 +460,14 @@ theorem man_eq_sum_partitions (α : ℕ → R) (n : ℕ) :
         by rw [Multiset.sum_coe]; exact h.2⟩, hl, rfl⟩
     · rintro ⟨π, hl, _⟩
       exact hl
-  rw [man_eq_sum_paths, hcover, Finset.sum_biUnion]
+  rw [hcover, Finset.sum_biUnion]
   · apply Finset.sum_congr rfl
     intro π _
     have hconst : ∀ l ∈ (paths n).filter (fun l : List ℕ => (l : Multiset ℕ) = π.parts),
-        (l.map α).prod = (π.parts.map α).prod := by
+        f l = f π.parts.toList := by
       intro l hl
       rw [Finset.mem_filter] at hl
-      rw [← hl.2, Multiset.map_coe, Multiset.prod_coe]
+      exact hinv l _ (by rw [hl.2, Multiset.coe_toList])
     rw [Finset.sum_congr rfl hconst, Finset.sum_const, nsmul_eq_mul, card_paths_with_parts]
   · intro π₁ _ π₂ _ hne
     try simp only [Function.onFun]
@@ -464,6 +475,16 @@ theorem man_eq_sum_partitions (α : ℕ → R) (n : ℕ) :
     intro l h1 h2
     rw [Finset.mem_filter] at h1 h2
     exact hne (Nat.Partition.ext (h1.2.symm.trans h2.2))
+
+/-- Paper's Lemma 4: `Man(n, α) = ∑_{o ∈ OS(n)} binom(Σ o, o) ∏ α_k^{o_k}`. -/
+theorem man_eq_sum_partitions (α : ℕ → R) (n : ℕ) :
+    man α n = ∑ π : n.Partition, (occMultinomial π : R) * (π.parts.map α).prod := by
+  rw [man_eq_sum_paths,
+    sum_paths_eq_sum_partitions n (fun l => (l.map α).prod) fun l l' h => by
+      rw [← Multiset.prod_coe, ← Multiset.map_coe, h, Multiset.map_coe, Multiset.prod_coe]]
+  refine Finset.sum_congr rfl fun π _ => ?_
+  congr 1
+  rw [← Multiset.prod_coe, ← Multiset.map_coe, Multiset.coe_toList]
 
 /-! ## 4. Theorems 1 and 3: sequences of finite order `p` -/
 
@@ -797,6 +818,41 @@ theorem thm_variable_coefficients (F : ℕ → ℕ → R) (u : ℕ → R)
       intro l _
       rw [fpath, show n + 1 - (i + 1) = n - i by omega]
       ring
+
+/-! ### Theorem 5, occurrence-set form
+
+The paper states this as: *if* `F^{PATH}` is permutation invariant, *then there exists* a
+function `F^{OS}` on `OS(n)` with `F^{OS}(Occ(k)) = F^{PATH}(k)`, and the sum over
+`PATH(n)` may be replaced by a multinomial-weighted sum over `OS(n)`.
+
+The existential has no content once invariance is assumed -- it is witnessed by evaluating
+`F^{PATH}` at any representative of the occurrence vector -- so `fos` below *is* that
+witness and `fpath_eq_fos` is the paper's defining property. The mathematical content is
+the summation formula, which is `sum_paths_eq_sum_partitions` applied to `fpath`: the same
+grouping that gives Lemma 4, so the counting lemma is what does the work here too. -/
+
+/-- The paper's `F^{OS}`, realised by evaluating `F^{PATH}` at a representative path. -/
+noncomputable def fos (F : ℕ → ℕ → R) {n : ℕ} (π : n.Partition) : R :=
+  fpath F n π.parts.toList
+
+/-- The paper's defining property of `F^{OS}`: `F^{OS}(Occ(k)) = F^{PATH}(k)` for every
+`k ∈ PATH(n)`, given permutation invariance of `F^{PATH}`. -/
+theorem fpath_eq_fos (F : ℕ → ℕ → R) (n : ℕ)
+    (hinv : ∀ l l' : List ℕ, l.Perm l' → fpath F n l = fpath F n l')
+    (π : n.Partition) (l : List ℕ) (hl : (l : Multiset ℕ) = π.parts) :
+    fpath F n l = fos F π :=
+  hinv l _ (Multiset.coe_eq_coe.mp (by rw [hl, Multiset.coe_toList]))
+
+/-- **Theorem 5, occurrence-set form.** If `F^{PATH}` is permutation invariant then
+`u n = u 0 ∑_{o ∈ OS(n)} binom(Σ o, o) F^{OS}(o)`. -/
+theorem thm_variable_coefficients_os (F : ℕ → ℕ → R) (u : ℕ → R)
+    (hu : ∀ n, u (n + 1) = ∑ k ∈ range (n + 1), F (n + 1) (k + 1) * u (n - k)) (n : ℕ)
+    (hinv : ∀ l l' : List ℕ, l.Perm l' → fpath F n l = fpath F n l') :
+    u n = u 0 * ∑ π : n.Partition, (occMultinomial π : R) * fos F π := by
+  rw [thm_variable_coefficients F u hu n,
+    sum_paths_eq_sum_partitions n (fpath F n) fun l l' h =>
+      hinv l l' (Multiset.coe_eq_coe.mp h)]
+  rfl
 
 /-! ## 7. Second order sequences -/
 

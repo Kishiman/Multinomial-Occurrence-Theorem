@@ -1314,8 +1314,9 @@ axioms of Lean's logic (\texttt{propext}, \texttt{Classical.choice},
 \item the counting lemma $\lvert Occ^{-1}(o) \rvert=\binom{\sum o}{o}$ and the
       occurrence-set form of the Manaian derived from it;
 \item Theorems 1, 2, 3 and 4;
-\item Theorem~\ref{theorem-5} in its path
-      form~\eqref{equation-homegenous-variable-path};
+\item Theorem~\ref{theorem-5}, in its path
+      form~\eqref{equation-homegenous-variable-path} and in its occurrence-set
+      form~\eqref{equation-homegenous-variable-os};
 \item the applications: the closed form of the Manaian of order $2$,
       Fibonacci, the expression of the Lucas sequences $U_n$ and $V_n$ as
       Manaians, the closed forms of $U_n$ and of $V_n$ together with the Lucas,
@@ -1342,10 +1343,22 @@ the recursion $\lvert k \rvert \cdot \binom{\sum o'}{o'}=o_a \cdot
 \binom{\sum o}{o}$, where $o'$ is the occurrence vector with one copy of $a$
 removed; stating it in that cleared form keeps it inside the natural numbers.
 
-One group of statements is \emph{not} covered by the formalization and rests
-only on the proof given here: the permutation-invariance argument of
-Theorem~\ref{theorem-5} and the occurrence-set
-equation~\eqref{equation-homegenous-variable-os} obtained from it.
+Formalizing equation~\eqref{equation-homegenous-variable-os} brought out a point
+the exposition above hides. Its passage from $PATH(n)$ to $OS(n)$ and the
+passage used for the occurrence-set form of the Manaian are not two arguments
+but one: whenever the quantity being summed depends only on the occurrence
+vector of a path, and not on the order of its terms, the sum over $PATH(n)$
+collapses to the multinomial-weighted sum over $OS(n)$. In the formal
+development both are instances of a single lemma, and the existence of
+$F^{OS}$, which the statement of Theorem~\ref{theorem-5} asserts, needs no
+proof there: given permutation invariance, $F^{OS}$ is obtained by evaluating
+$F^{PATH}$ at any one path with the given occurrence vector.
+
+What remains outside the formalization are the finite-order variants: the
+development proves the occurrence-set form of the Manaian over $OS(n)$ and the
+addition formula for $Man(n+m,\alpha)$ for a sequence of infinite order, while
+this paper states each for a finite sequence of length $p$ as well. Those two
+restrictions rest only on the proofs given here.
 Equation~\eqref{bernoulli-manaian} is machine-checked, but by induction on the
 recurrence rather than along the occurrence-set derivation given above; the two
 routes agree on the result, and only the first is verified.

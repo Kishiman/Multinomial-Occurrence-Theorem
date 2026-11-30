@@ -11,4 +11,28 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+
       - uses: leanprover/lean-action@v1
+        with:
+          # Fail the build if any declaration depends on an axiom outside Lean's
+          # standard three. `sorryAx` is not in the allowed list, so a `sorry`
+          # anywhere in the library fails CI rather than passing silently.
+          axiom-audit: true
+          axiom-audit-allow: propext,Classical.choice,Quot.sound
+
+      # The audit above covers the library as a whole. This one re-runs the repo's
+      # own audit of the specific results the paper cites, and fails if any of them
+      # becomes conditional on a `sorry`. It also guards against the audit silently
+      # producing nothing, which would make a green run meaningless.
+      - name: Axiom audit of the paper's results
+        run: |
+          lake env lean AxiomAudit.lean | tee axiom-audit.out
+          if grep -q sorryAx axiom-audit.out; then
+            echo "::error::a result of the paper depends on sorryAx"
+            exit 1
+          fi
+          if ! grep -q "depends on axioms" axiom-audit.out; then
+            echo "::error::the axiom audit produced no output"
+            exit 1
+          fi
+          echo "audited $(grep -c 'depends on axioms' axiom-audit.out) results, none with sorryAx"

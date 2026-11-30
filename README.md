@@ -62,22 +62,30 @@ Reproduce that audit with:
 lake env lean AxiomAudit.lean
 ```
 
-It prints the axiom dependencies of all 27 results. None carries `sorryAx`.
-`axioms.log` is the committed output of that run.
+It prints the axiom dependencies of all 31 results. None carries `sorryAx`.
+`axioms.log` is the committed output of that run. CI runs this same audit on every push
+and fails the build if any result depends on `sorryAx` or on any axiom outside the three
+above, so a green badge now means something.
 
 Proved: the Manaian and its order-`p` and integer-argument forms; Lemma 1 in both the
 `PATH(n)` and `PATH(n, p)` forms; Lemma 3 (the counting lemma) and Lemma 4 (the
-occurrence-set form of the Manaian); Theorems 1–4; Theorem 5 in its path form; the
+occurrence-set form of the Manaian); Theorems 1–4; Theorem 5 in both its path form and
+its occurrence-set form; the
 closed form of the order-2 Manaian; Fibonacci; the Lucas sequences `U_n` and `V_n` as
 Manaians; the closed forms of `U_n` and `V_n`, with the Lucas, Pell and Pell–Lucas
 specializations; the characteristic-polynomial identities including the double root;
 the Bernoulli identity `B_n = n! · Man(n, α)` with `α_i = −1/(i+1)!`; and the addition
 formula for `Man(n + m, α)`.
 
-Not formalized, and so resting only on the proofs in the paper: the
-permutation-invariance argument of Theorem 5 and the occurrence-set equation obtained
-from it; the finite-order variants of the occurrence-set lemma and of the addition
-formula.
+Not formalized, and so resting only on the proofs in the paper: the finite-order
+(`length p`) variants of the occurrence-set form of the Manaian and of the addition
+formula. Only the infinite-order form of each is proved, though the paper states both.
+
+Worth noting what the formalization revealed: Lemma 4 and Theorem 5's occurrence-set
+form are the *same* theorem about different summands. Both are
+`sum_paths_eq_sum_partitions`, which groups a sum over `PATH(n)` by occurrence vector
+whenever the summand depends only on a path's multiset — the paper's permutation
+invariance. The paper proves them in two places by what read as two arguments.
 
 The closed form of `V_n` comes in two shapes, because the paper's coefficient
 `n/(n−k) · binom(n−k,k)` divides. `lucasV_closed` uses the equivalent division-free

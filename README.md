@@ -67,15 +67,23 @@ clean. `axioms.log` is the committed output of that run.
 Proved: the Manaian and its order-`p` and integer-argument forms; Lemma 1 in both the
 `PATH(n)` and `PATH(n, p)` forms; Theorems 1–4; Theorem 5 in its path form; the
 closed form of the order-2 Manaian; Fibonacci; the Lucas sequences `U_n` and `V_n` as
-Manaians and the closed form of `U_n`; the characteristic-polynomial identities
-including the double root; the Bernoulli identity `B_n = n! · Man(n, α)` with
-`α_i = −1/(i+1)!`; and the addition formula for `Man(n + m, α)`.
+Manaians; the closed forms of `U_n` and `V_n`, with the Lucas, Pell and Pell–Lucas
+specializations; the characteristic-polynomial identities including the double root;
+the Bernoulli identity `B_n = n! · Man(n, α)` with `α_i = −1/(i+1)!`; and the addition
+formula for `Man(n + m, α)`.
 
 Not formalized, and so resting only on the proofs in the paper: the
 permutation-invariance argument of Theorem 5 and the occurrence-set equation obtained
-from it; the closed form of `V_n(p, q)` and the Lucas, Pell and Pell–Lucas
-specializations; the finite-order variants of the occurrence-set lemma and of the
-addition formula.
+from it; the finite-order variants of the occurrence-set lemma and of the addition
+formula.
+
+The closed form of `V_n` comes in two shapes, because the paper's coefficient
+`n/(n−k) · binom(n−k,k)` divides. `lucasV_closed` uses the equivalent division-free
+`2·binom(n−k,k) − binom(n−1−k,k)` and holds in any `CommRing`; `lucasV_closed_div` is
+the paper's shape and needs a field of characteristic zero, since clearing the
+denominator requires `(n − k)` to be nonzero *in the ring*. The division-free shape is
+also what a formal statement needs: the paper's `binom(n−1−k,k−1)` is meant to vanish at
+`k = 0`, but `ℕ` truncates `0 − 1` to `0`, making it `1` instead.
 
 One route differs from the paper's: `bernoulli_eq_man` proves the Bernoulli identity
 by induction on the recurrence rather than through the occurrence-set derivation of

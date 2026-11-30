@@ -47,6 +47,11 @@ open Manaian
 #print axioms Manaian.lucasU_eq_man
 #print axioms Manaian.lucasU_closed
 #print axioms Manaian.lucasV_eq_man
+#print axioms Manaian.lucasV_closed
+#print axioms Manaian.lucasV_closed_div
+#print axioms Manaian.lucasV_one_closed
+#print axioms Manaian.lucasU_two_closed
+#print axioms Manaian.lucasV_two_closed
 #print axioms Manaian.man_roots
 #print axioms Manaian.man_roots_div
 #print axioms Manaian.man_double_root

@@ -35,10 +35,16 @@ given there:
 
 * the permutation-invariance argument of Theorem 5 and the occurrence-set equation
   obtained from it (only Theorem 5's path form is proved);
-* the closed form of `V_n(p, q)` and the Lucas, Pell and Pell-Lucas specializations
-  derived from it (`lucasV_eq_man` stops at the Manaian form);
 * the finite-order (length `p`) variants of the occurrence-set lemma and of the
   `Man(n + m)` addition formula.
+
+The closed form of `V_n(p, q)` is proved, in two shapes. `lucasV_closed` uses the
+division-free coefficient `2 binom(n-k,k) - binom(n-1-k,k)` and holds in any `CommRing`;
+`lucasV_closed_div` is the paper's `n/(n-k)` shape and needs `Field` + `CharZero`, since
+clearing the denominator requires `(n - k : K) ≠ 0`. The division-free shape is also what
+`ℕ` forces: `k - 1` truncates to `0` at `k = 0`, where the paper means the term to vanish.
+The Lucas, Pell and Pell-Lucas specializations follow as `lucasV_one_closed`,
+`lucasU_two_closed` and `lucasV_two_closed`.
 
 Note also that `bernoulli_eq_man` proves the paper's Bernoulli identity by induction on
 the recurrence, not along the paper's occurrence-set derivation; the statement is the
@@ -828,6 +834,188 @@ theorem lucasV_eq_man (P Q : R) (n : ℕ) :
   rw [second_order (c2 P (-Q)) (lucasV P Q) (lucasV_rec P Q) n, man_two_rec, c2_one, c2_two]
   simp only [lucasV]
   ring
+
+/-! ### Closed form of the Lucas sequence of the second kind
+
+The paper states the closed form of `V_n` as
+`V_n = n ∑_{k=0}^{⌊n/2⌋} ((-1)^k / (n-k)) binom(n-k,k) P^{n-2k} Q^k`, which divides and so
+cannot live in a `CommRing`. The division-free coefficient is the one the paper derives one
+line earlier, `binom(n-k,k) + binom(n-1-k,k-1)`; we use Pascal's rule to write it as
+`2 binom(n-k,k) - binom(n-1-k,k)`, which avoids `k - 1` -- in `ℕ` that truncates at `k = 0`
+to `0 - 1 = 0`, giving `binom(n-1,0) = 1` where the paper means `0`.
+
+`lucasV_closed` is the `CommRing` statement; `lucasV_closed_div` is the paper's form, over a
+field of characteristic zero. Both need `n ≥ 1`, as the paper says: at `n = 0` the right-hand
+side is `1` while `V_0 = 2`. -/
+
+/-- One term of the closed form of `V_n`: `(2 binom(n-k,k) - binom(n-1-k,k)) a^{n-2k} b^k`. -/
+def vterm (a b : R) (n k : ℕ) : R :=
+  (2 * ((n - k).choose k : R) - ((n - 1 - k).choose k : R)) * a ^ (n - 2 * k) * b ^ k
+
+/-- `∑_{k=0}^{⌊n/2⌋} (2 binom(n-k,k) - binom(n-1-k,k)) a^{n-2k} b^k`
+(terms with `2k > n` vanish, since both binomials do). -/
+def vin2 (a b : R) (n : ℕ) : R := ∑ k ∈ range (n + 1), vterm a b n k
+
+theorem vterm_zero (a b : R) (n : ℕ) : vterm a b n 0 = bterm a b n 0 := by
+  unfold vterm bterm
+  simp
+  ring
+
+/-- The term-by-term content of `vin2_eq`: Pascal's rule. -/
+theorem vterm_succ (a b : R) (n k : ℕ) (hk : k ≤ n) :
+    vterm a b (n + 2) (k + 1) = bterm a b (n + 2) (k + 1) + b * bterm a b n k := by
+  unfold vterm bterm
+  rw [show n + 2 - (k + 1) = (n - k) + 1 by omega,
+    show n + 2 - 1 - (k + 1) = n - k by omega,
+    show n + 2 - 2 * (k + 1) = n - 2 * k by omega,
+    Nat.choose_succ_succ' (n - k) k]
+  push_cast
+  ring
+
+/-- `V` is `Man(n) - Q·Man(n-2)` and this is the sum side of that: the two `bin2` sums merge
+into a single `vin2` sum. -/
+theorem vin2_eq (a b : R) (n : ℕ) : vin2 a b (n + 2) = bin2 a b (n + 2) + b * bin2 a b n := by
+  have hvtop : vterm a b (n + 2) (n + 1 + 1) = 0 := by
+    unfold vterm
+    rw [Nat.choose_eq_zero_of_lt (show n + 2 - (n + 1 + 1) < n + 1 + 1 by omega),
+      Nat.choose_eq_zero_of_lt (show n + 2 - 1 - (n + 1 + 1) < n + 1 + 1 by omega)]
+    simp
+  have hbtop : bterm a b (n + 2) (n + 1 + 1) = 0 := by
+    unfold bterm
+    rw [Nat.choose_eq_zero_of_lt (show n + 2 - (n + 1 + 1) < n + 1 + 1 by omega)]
+    simp
+  have hstep : ∑ k ∈ range (n + 1), vterm a b (n + 2) (k + 1)
+      = (∑ k ∈ range (n + 1), bterm a b (n + 2) (k + 1))
+        + b * ∑ k ∈ range (n + 1), bterm a b n k := by
+    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun k hk => ?_
+    exact vterm_succ a b n k (Nat.lt_succ_iff.mp (mem_range.mp hk))
+  have hv : vin2 a b (n + 2)
+      = (∑ k ∈ range (n + 1), vterm a b (n + 2) (k + 1)) + vterm a b (n + 2) 0 := by
+    unfold vin2
+    rw [Finset.sum_range_succ' (vterm a b (n + 2)) (n + 2),
+      Finset.sum_range_succ (fun k => vterm a b (n + 2) (k + 1)) (n + 1), hvtop]
+    ring
+  have hb : bin2 a b (n + 2)
+      = (∑ k ∈ range (n + 1), bterm a b (n + 2) (k + 1)) + bterm a b (n + 2) 0 := by
+    unfold bin2
+    rw [Finset.sum_range_succ' (bterm a b (n + 2)) (n + 2),
+      Finset.sum_range_succ (fun k => bterm a b (n + 2) (k + 1)) (n + 1), hbtop]
+    ring
+  rw [hv, hstep, hb, vterm_zero]
+  unfold bin2
+  ring
+
+/-- **Closed form of the Lucas sequence of the second kind** (`n ≥ 1`):
+`V_n(P,Q) = ∑_{k=0}^{⌊n/2⌋} (2 binom(n-k,k) - binom(n-1-k,k)) P^{n-2k} (-Q)^k`. -/
+theorem lucasV_closed (P Q : R) (n : ℕ) : lucasV P Q (n + 1) = vin2 P (-Q) (n + 1) := by
+  rcases n with _ | n
+  · show lucasV P Q 1 = vin2 P (-Q) 1
+    simp [vin2, vterm, Finset.sum_range_succ, lucasV]
+    ring
+  · show lucasV P Q (n + 2) = vin2 P (-Q) (n + 2)
+    rw [lucasV_eq_man]
+    simp only [man_two_closed, c2_one, c2_two]
+    rw [vin2_eq]
+    ring
+
+/-- The arithmetic behind the paper's `n/(n-k)` form: absorption plus Pascal.
+Stated without subtraction on the right so it holds in `ℕ`. -/
+theorem choose_mul_sub_aux (m k : ℕ) (hk : 2 * k ≤ m) :
+    m * ((m - k).choose k) + (m - k) * ((m - 1 - k).choose k)
+      = 2 * (m - k) * ((m - k).choose k) := by
+  obtain ⟨j, hm, hkj⟩ : ∃ j, m = j + k ∧ k ≤ j := ⟨m - k, by omega, by omega⟩
+  subst hm
+  rw [show j + k - k = j by omega, show j + k - 1 - k = j - 1 by omega]
+  rcases Nat.eq_zero_or_pos k with rfl | hk0
+  · simp
+    omega
+  · obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+    have hj1 : j - 1 + 1 = j := by omega
+    have pascal : j.choose (k' + 1) = (j - 1).choose k' + (j - 1).choose (k' + 1) := by
+      rw [← hj1]; exact Nat.choose_succ_succ' (j - 1) k'
+    have absorb : j * ((j - 1).choose k') = j.choose (k' + 1) * (k' + 1) := by
+      rw [← hj1]; exact Nat.add_one_mul_choose_eq (j - 1) k'
+    calc (j + (k' + 1)) * j.choose (k' + 1) + j * ((j - 1).choose (k' + 1))
+        = j * j.choose (k' + 1) + j.choose (k' + 1) * (k' + 1)
+            + j * ((j - 1).choose (k' + 1)) := by ring
+      _ = j * j.choose (k' + 1) + j * ((j - 1).choose k')
+            + j * ((j - 1).choose (k' + 1)) := by rw [absorb]
+      _ = j * j.choose (k' + 1)
+            + j * ((j - 1).choose k' + (j - 1).choose (k' + 1)) := by ring
+      _ = j * j.choose (k' + 1) + j * j.choose (k' + 1) := by rw [← pascal]
+      _ = 2 * j * j.choose (k' + 1) := by ring
+
+/-- **The paper's form of the closed formula for `V_n`** (`n ≥ 1`):
+`V_n(P,Q) = n ∑_{k=0}^{⌊n/2⌋} ((-1)^k / (n-k)) binom(n-k,k) P^{n-2k} Q^k`.
+
+Division by `n - k` forces a field of characteristic zero. The sum runs over all of
+`range (n+2)`: once `2k > n` the binomial vanishes, which kills the term even where
+`n - k = 0` makes the division junk. -/
+theorem lucasV_closed_div {K : Type*} [Field K] [CharZero K] (P Q : K) (n : ℕ) :
+    lucasV P Q (n + 1)
+      = ((n : K) + 1) * ∑ k ∈ range (n + 2),
+          (-1) ^ k / ((n + 1 - k : ℕ) : K) * ((n + 1 - k).choose k : K)
+            * P ^ (n + 1 - 2 * k) * Q ^ k := by
+  rw [lucasV_closed]
+  unfold vin2
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  unfold vterm
+  rw [show n + 1 - 1 - k = n - k by omega, neg_pow]
+  rcases Nat.lt_or_ge (n + 1) (2 * k) with hlt | hge
+  · rw [Nat.choose_eq_zero_of_lt (show n + 1 - k < k by omega),
+      Nat.choose_eq_zero_of_lt (show n - k < k by omega)]
+    simp
+  · have hne : ((n + 1 - k : ℕ) : K) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    have keyK : ((n : K) + 1) * ((n + 1 - k).choose k : K)
+        + ((n + 1 - k : ℕ) : K) * ((n - k).choose k : K)
+        = 2 * ((n + 1 - k : ℕ) : K) * ((n + 1 - k).choose k : K) := by
+      have h := choose_mul_sub_aux (n + 1) k hge
+      rw [show n + 1 - 1 - k = n - k by omega] at h
+      exact_mod_cast congrArg (fun t : ℕ => (t : K)) h
+    have hcoef : 2 * ((n + 1 - k).choose k : K) - ((n - k).choose k : K)
+        = ((n : K) + 1) / ((n + 1 - k : ℕ) : K) * ((n + 1 - k).choose k : K) := by
+      rw [div_mul_eq_mul_div, eq_div_iff hne]
+      linear_combination -keyK
+    rw [hcoef]
+    ring
+
+/-! ### Lucas, Pell and Pell-Lucas numbers -/
+
+/-- **Lucas numbers** `L_n = V_n(1,-1)` (`n ≥ 1`):
+`L_n = ∑_{k=0}^{⌊n/2⌋} (2 binom(n-k,k) - binom(n-1-k,k))`. -/
+theorem lucasV_one_closed (n : ℕ) :
+    lucasV (1 : R) (-1) (n + 1)
+      = ∑ k ∈ range (n + 2),
+          (2 * ((n + 1 - k).choose k : R) - ((n - k).choose k : R)) := by
+  rw [lucasV_closed]
+  unfold vin2 vterm
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [show n + 1 - 1 - k = n - k by omega]
+  simp
+
+/-- **Pell numbers** `Pell_n = U_n(2,-1)` (`n ≥ 1`):
+`Pell_n = ∑_{k=0}^{⌊n/2⌋} binom(n-k,k) 2^{n-2k}`. -/
+theorem lucasU_two_closed (n : ℕ) :
+    lucasU (2 : R) (-1) (n + 1)
+      = ∑ k ∈ range (n + 1), ((n - k).choose k : R) * 2 ^ (n - 2 * k) := by
+  rw [lucasU_closed]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  simp
+
+/-- **Pell-Lucas numbers** `Q_n = V_n(2,-1)` (`n ≥ 1`):
+`Q_n = ∑_{k=0}^{⌊n/2⌋} (2 binom(n-k,k) - binom(n-1-k,k)) 2^{n-2k}`. -/
+theorem lucasV_two_closed (n : ℕ) :
+    lucasV (2 : R) (-1) (n + 1)
+      = ∑ k ∈ range (n + 2),
+          (2 * ((n + 1 - k).choose k : R) - ((n - k).choose k : R))
+            * 2 ^ (n + 1 - 2 * k) := by
+  rw [lucasV_closed]
+  unfold vin2 vterm
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [show n + 1 - 1 - k = n - k by omega]
+  simp
 
 /-! ### Characteristic polynomial of order 2 -/
 

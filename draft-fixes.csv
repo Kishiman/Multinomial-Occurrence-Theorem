@@ -225,12 +225,22 @@ Lean's logic (\texttt{propext}, \texttt{Classical.choice},
       form~\eqref{equation-homegenous-variable-path};
 \item the applications: the closed form of the Manaian of order $2$,
       Fibonacci, the expression of the Lucas sequences $U_n$ and $V_n$ as
-      Manaians and the closed form of $U_n$, the characteristic-polynomial
+      Manaians, the closed forms of $U_n$ and of $V_n$ together with the Lucas,
+      Pell and Pell--Lucas specializations, the characteristic-polynomial
       identities including the double-root case,
       equation~\eqref{bernoulli-manaian} for the Bernoulli numbers, and the
       addition formula for $Man(n+m,\alpha)$ of section~\ref{complexity}.
 \end{itemize}
-Three groups of statements are \emph{not} covered by the formalization and
+The closed form of $V_n$ is verified in two shapes. The coefficient
+$\frac{n}{n-k}\binom{n-k}{k}$ divides, so that shape is proved over a field of
+characteristic zero; the equivalent form $2\binom{n-k}{k}-\binom{n-1-k}{k}$,
+obtained from $\binom{n-k}{k}+\binom{n-1-k}{k-1}$ by Pascal's rule, carries no
+division and is proved for an arbitrary commutative ring. The second shape is
+also what a formal statement requires: in $\mathbb{N}$ the index $k-1$
+truncates to $0$ at $k=0$, where the paper intends the term $\binom{n-1-k}{k-1}$
+to vanish.
+
+Two groups of statements are \emph{not} covered by the formalization and
 rest only on the proofs given here:
 \begin{itemize}
 \item the counting lemma $\lvert Occ^{-1}(o) \rvert=\binom{\sum o}{o}$, which
@@ -238,9 +248,7 @@ rest only on the proofs given here:
       of the Manaian derived from it is also conditional there;
 \item the permutation-invariance argument of Theorem~\ref{theorem-5} and the
       occurrence-set equation~\eqref{equation-homegenous-variable-os} obtained
-      from it;
-\item the closed form of $V_n(p,q)$ and the Lucas, Pell and Pell--Lucas
-      specializations derived from it.
+      from it.
 \end{itemize}
 Equation~\eqref{bernoulli-manaian} is machine-checked, but by induction on the
 recurrence rather than along the occurrence-set derivation given above; the two

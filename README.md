@@ -42,17 +42,19 @@ CI builds the project on every push (`.github/workflows/lean_action_ci.yml`).
 
 ## What is machine-checked
 
-Everything in `MOS/MultinomialOccurrence.lean` is proved, with one exception, stated
-here rather than buried in the file:
+Everything in `MOS/MultinomialOccurrence.lean` is proved. There is no `sorry` in the
+file and no added axiom: `#print axioms` reports exactly `[propext, Classical.choice,
+Quot.sound]` — Lean's standard three — for every result, including the counting lemma
+`card_paths_with_parts` (`|Occ⁻¹(o)| = binom(Σ o, o)`) and the `man_eq_sum_partitions`
+derived from it.
 
-* **`card_paths_with_parts`** — the paper's counting lemma `|Occ⁻¹(o)| = binom(Σ o, o)`
-  — is marked `sorry`.
-* **`man_eq_sum_partitions`** — the occurrence-set form of the Manaian — is derived
-  from it, so it is conditional on it.
-
-Nothing else depends on either. Theorems 1–5 and all of the applications are
-unconditional; `#print axioms` reports exactly `[propext, Classical.choice,
-Quot.sound]` for each of them, which is Lean's standard axiom set.
+Note that Mathlib has no theorem counting the orderings of a multiset. It defines
+`Multiset.countPerms`, documented as "the number of permutations of a given multiset",
+but that is *defined* as the multinomial formula and is nowhere connected to an actual
+count. So the combinatorial content of the counting lemma is proved here from scratch,
+by induction splitting an ordering on its head (`arrangements_eq_biUnion`) against the
+division-free multinomial recursion `card m * multinomial(m.erase a) = count a m *
+multinomial m`.
 
 Reproduce that audit with:
 
@@ -60,12 +62,12 @@ Reproduce that audit with:
 lake env lean AxiomAudit.lean
 ```
 
-It prints the axiom dependencies of all 22 results. Exactly two of them —
-`card_paths_with_parts` and `man_eq_sum_partitions` — carry `sorryAx`; the other 20 are
-clean. `axioms.log` is the committed output of that run.
+It prints the axiom dependencies of all 27 results. None carries `sorryAx`.
+`axioms.log` is the committed output of that run.
 
 Proved: the Manaian and its order-`p` and integer-argument forms; Lemma 1 in both the
-`PATH(n)` and `PATH(n, p)` forms; Theorems 1–4; Theorem 5 in its path form; the
+`PATH(n)` and `PATH(n, p)` forms; Lemma 3 (the counting lemma) and Lemma 4 (the
+occurrence-set form of the Manaian); Theorems 1–4; Theorem 5 in its path form; the
 closed form of the order-2 Manaian; Fibonacci; the Lucas sequences `U_n` and `V_n` as
 Manaians; the closed forms of `U_n` and `V_n`, with the Lucas, Pell and Pell–Lucas
 specializations; the characteristic-polynomial identities including the double root;

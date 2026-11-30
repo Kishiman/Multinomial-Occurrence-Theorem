@@ -1301,9 +1301,9 @@ Man(n+m,\alpha) &=\sum_{i=n}^{n}\sum_{j=m}^{m}\alpha_{i+j} \cdot Man(n-i,\alpha)
 \section{Formal verification}\label{formal-verification}
 The statements of this paper have been formalized in the Lean~4 proof
 assistant \cite{lean4} against the Mathlib library \cite{mathlib}. The
-development is available at \cite{mos-lean}. The following are
-machine-checked, and depend on no assumption beyond the three axioms of
-Lean's logic (\texttt{propext}, \texttt{Classical.choice},
+development is available at \cite{mos-lean}. It contains no unproved lemma:
+the following are machine-checked, and depend on no assumption beyond the three
+axioms of Lean's logic (\texttt{propext}, \texttt{Classical.choice},
 \texttt{Quot.sound}):
 \begin{itemize}
 \item the Manaian of equation~\eqref{definition-manaian-recursive} and its
@@ -1311,6 +1311,8 @@ Lean's logic (\texttt{propext}, \texttt{Classical.choice},
       convention $Man(m,\alpha)=0$ for $m<0$;
 \item lemma~\ref{defintion-lemma-path}, in both the $PATH(n)$ and the
       $PATH(n,p)$ form;
+\item the counting lemma $\lvert Occ^{-1}(o) \rvert=\binom{\sum o}{o}$ and the
+      occurrence-set form of the Manaian derived from it;
 \item Theorems 1, 2, 3 and 4;
 \item Theorem~\ref{theorem-5} in its path
       form~\eqref{equation-homegenous-variable-path};
@@ -1331,16 +1333,19 @@ also what a formal statement requires: in $\mathbb{N}$ the index $k-1$
 truncates to $0$ at $k=0$, where the paper intends the term $\binom{n-1-k}{k-1}$
 to vanish.
 
-Two groups of statements are \emph{not} covered by the formalization and
-rest only on the proofs given here:
-\begin{itemize}
-\item the counting lemma $\lvert Occ^{-1}(o) \rvert=\binom{\sum o}{o}$, which
-      the development states but assumes; consequently the occurrence-set form
-      of the Manaian derived from it is also conditional there;
-\item the permutation-invariance argument of Theorem~\ref{theorem-5} and the
-      occurrence-set equation~\eqref{equation-homegenous-variable-os} obtained
-      from it.
-\end{itemize}
+The counting lemma is proved from scratch. Mathlib supplies the arithmetic of
+multinomial coefficients but no theorem counting the orderings of a multiset:
+it defines a quantity documented as that number, but defines it \emph{as} the
+multinomial formula, with nothing tying it to a count. The formal proof is an
+induction that splits a non-empty ordering on its first term, matched against
+the recursion $\lvert k \rvert \cdot \binom{\sum o'}{o'}=o_a \cdot
+\binom{\sum o}{o}$, where $o'$ is the occurrence vector with one copy of $a$
+removed; stating it in that cleared form keeps it inside the natural numbers.
+
+One group of statements is \emph{not} covered by the formalization and rests
+only on the proof given here: the permutation-invariance argument of
+Theorem~\ref{theorem-5} and the occurrence-set
+equation~\eqref{equation-homegenous-variable-os} obtained from it.
 Equation~\eqref{bernoulli-manaian} is machine-checked, but by induction on the
 recurrence rather than along the occurrence-set derivation given above; the two
 routes agree on the result, and only the first is verified.

@@ -19,16 +19,14 @@ Conventions used throughout (they match the paper up to re-indexing):
 * `manZ α m` extends the Manaian to integer arguments with `Man(m) = 0` for `m < 0`.
 * Sums `∑_{i=1}^{p} α_i x_{n-i}` are written `∑ i ∈ range p, α (i + 1) * x (n - (i + 1))`.
 
-Status: every statement below is proved, with a single exception. The counting lemma
-`card_paths_with_parts` (the paper's `|Occ⁻¹(o)| = binom(Σ o, o)`) is stated and marked
-`sorry`, and `man_eq_sum_partitions` (the occurrence-set form of the Manaian) is derived
-*from* it, so it is conditional on it too. Nothing else depends on either one: Theorems
-1-5 and every application below are unconditional, and `#print axioms` reports exactly
-`[propext, Classical.choice, Quot.sound]` for each of them.
+Status: every statement below is proved. There is no `sorry` in this file and no added
+axiom: `#print axioms` reports exactly `[propext, Classical.choice, Quot.sound]` --
+Lean's standard three -- for every one of the 27 results audited by `AxiomAudit.lean`,
+the counting lemma `card_paths_with_parts` (the paper's `|Occ⁻¹(o)| = binom(Σ o, o)`)
+and the `man_eq_sum_partitions` derived from it included.
 
 Builds with `lake build` on toolchain `leanprover/lean4:v4.36.0` against the Mathlib
-revision pinned in `lake-manifest.json`: 0 errors, and the `sorry` named above is the
-only one in the file.
+revision pinned in `lake-manifest.json`: 0 errors.
 
 Claims of the paper that are *not* formalized here, and so rest only on the arguments
 given there:
@@ -275,10 +273,166 @@ determined by how many times each part occurs, i.e. by its occurrence vector `o`
 def occMultinomial {n : ℕ} (π : n.Partition) : ℕ :=
   Nat.multinomial π.parts.toFinset (fun x => π.parts.count x)
 
-/-- Paper's Lemma 3: `|Occ⁻¹(o)| = binom(Σ o, o)`.  **Not yet formalized.** -/
+/-! ### Lemma 3: the counting lemma
+
+`|Occ⁻¹(o)| = binom(Σ o, o)`: the number of orderings of a multiset is the multinomial
+coefficient of its multiplicities. Mathlib has the arithmetic (`Nat.multinomial_spec`) and
+even a definition named `Multiset.countPerms`, but that is *defined* as the formula and is
+nowhere connected to an actual count, so the combinatorial content is proved here.
+
+The argument is induction on the multiset, splitting a nonempty ordering on its head: an
+ordering of `m` is `a :: t` for some `a ∈ m` and some ordering `t` of `m.erase a`. The
+matching arithmetic is `∑_{a ∈ m.toFinset} multinomial(m.erase a) = multinomial(m)`, which
+we prove in the division-free form `card m * multinomial(m.erase a) = count a m *
+multinomial m` and then sum, using `∑_a count a = card m`. -/
+
+/-- `binom(Σ o, o)` for the multiplicity vector of a multiset; `occMultinomial π` is this
+applied to `π.parts`. -/
+def multiMultinomial (m : Multiset ℕ) : ℕ := Nat.multinomial m.toFinset (fun x => m.count x)
+
+theorem occMultinomial_eq {n : ℕ} (π : n.Partition) :
+    occMultinomial π = multiMultinomial π.parts := rfl
+
+/-- The orderings of `m`: all lists whose underlying multiset is `m`. -/
+noncomputable def arrangements (m : Multiset ℕ) : Finset (List ℕ) :=
+  m.toList.permutations.toFinset
+
+@[simp] theorem mem_arrangements {m : Multiset ℕ} {l : List ℕ} :
+    l ∈ arrangements m ↔ (l : Multiset ℕ) = m := by
+  rw [arrangements, List.mem_toFinset, List.mem_permutations, ← Multiset.coe_eq_coe,
+    Multiset.coe_toList]
+
+/-- Splitting a nonempty ordering on its head. -/
+theorem arrangements_eq_biUnion {m : Multiset ℕ} (hm : m ≠ 0) :
+    arrangements m
+      = m.toFinset.biUnion fun a => (arrangements (m.erase a)).image (List.cons a) := by
+  ext l
+  simp only [Finset.mem_biUnion, Finset.mem_image, Multiset.mem_toFinset, mem_arrangements]
+  constructor
+  · intro hl
+    rcases l with _ | ⟨a, t⟩
+    · exact absurd hl.symm hm
+    · refine ⟨a, ?_, t, ?_, rfl⟩
+      · rw [← hl, ← Multiset.cons_coe]
+        exact Multiset.mem_cons_self a _
+      · rw [← hl, ← Multiset.cons_coe, Multiset.erase_cons_head]
+  · rintro ⟨a, ha, t, ht, rfl⟩
+    rw [← Multiset.cons_coe, ht, Multiset.cons_erase ha]
+
+theorem card_arrangements_eq_sum {m : Multiset ℕ} (hm : m ≠ 0) :
+    (arrangements m).card = ∑ a ∈ m.toFinset, (arrangements (m.erase a)).card := by
+  rw [arrangements_eq_biUnion hm, Finset.card_biUnion]
+  · exact Finset.sum_congr rfl fun a _ =>
+      Finset.card_image_of_injective _ fun _ _ h => List.cons_injective h
+  · intro a _ b _ hab
+    simp only [Finset.disjoint_left, Finset.mem_image]
+    rintro l ⟨t, _, rfl⟩ ⟨t', _, h⟩
+    exact hab (List.head_eq_of_cons_eq h).symm
+
+/-- One factorial peeled off the product of factorials of the multiplicities. -/
+theorem prod_factorial_count_erase {m : Multiset ℕ} {a : ℕ} (ha : a ∈ m) :
+    (∏ x ∈ m.toFinset, ((m.erase a).count x).factorial) * m.count a
+      = ∏ x ∈ m.toFinset, (m.count x).factorial := by
+  have hamem : a ∈ m.toFinset := Multiset.mem_toFinset.mpr ha
+  obtain ⟨c, hc⟩ : ∃ c, m.count a = c + 1 :=
+    ⟨m.count a - 1, by have := Multiset.count_pos.mpr ha; omega⟩
+  have hcount : ∀ x ∈ m.toFinset.erase a,
+      ((m.erase a).count x).factorial = (m.count x).factorial := fun x hx => by
+    rw [Multiset.count_erase_of_ne (Finset.ne_of_mem_erase hx)]
+  have h1 : ∏ x ∈ m.toFinset, ((m.erase a).count x).factorial
+      = c.factorial * ∏ x ∈ m.toFinset.erase a, (m.count x).factorial := by
+    rw [← Finset.mul_prod_erase m.toFinset
+      (fun x => ((m.erase a).count x).factorial) hamem,
+      Finset.prod_congr rfl hcount, Multiset.count_erase_self, hc, Nat.add_sub_cancel]
+  have h2 : ∏ x ∈ m.toFinset, (m.count x).factorial
+      = (c + 1).factorial * ∏ x ∈ m.toFinset.erase a, (m.count x).factorial := by
+    rw [← Finset.mul_prod_erase m.toFinset (fun x => (m.count x).factorial) hamem, hc]
+  rw [h1, h2, hc, Nat.factorial_succ]
+  ring
+
+theorem multiMultinomial_erase_eq (m : Multiset ℕ) (a : ℕ) :
+    multiMultinomial (m.erase a)
+      = Nat.multinomial m.toFinset (fun x => (m.erase a).count x) := by
+  unfold multiMultinomial
+  refine Nat.multinomial_congr_of_sdiff ?_ ?_ fun _ _ => rfl
+  · exact Multiset.toFinset_subset.mpr (Multiset.erase_subset a m)
+  · intro x hx
+    rw [Finset.mem_sdiff, Multiset.mem_toFinset, Multiset.mem_toFinset] at hx
+    exact Multiset.count_eq_zero.mpr hx.2
+
+/-- The division-free form of the multinomial recursion. -/
+theorem card_mul_multiMultinomial_erase {m : Multiset ℕ} {a : ℕ} (ha : a ∈ m) :
+    Multiset.card m * multiMultinomial (m.erase a) = m.count a * multiMultinomial m := by
+  obtain ⟨N, hN⟩ : ∃ N, Multiset.card m = N + 1 :=
+    ⟨Multiset.card m - 1, by
+      have : m ≠ 0 := fun h => by simp [h] at ha
+      have := Multiset.card_pos.mpr this
+      omega⟩
+  have hPQ := prod_factorial_count_erase ha
+  have specM : (∏ x ∈ m.toFinset, (m.count x).factorial) * multiMultinomial m
+      = (N + 1).factorial := by
+    unfold multiMultinomial
+    rw [Nat.multinomial_spec, Multiset.toFinset_sum_count_eq, hN]
+  have specE : (∏ x ∈ m.toFinset, ((m.erase a).count x).factorial)
+      * multiMultinomial (m.erase a) = N.factorial := by
+    rw [multiMultinomial_erase_eq, Nat.multinomial_spec]
+    congr 1
+    rw [Multiset.sum_count_eq_card fun b hb =>
+      Multiset.mem_toFinset.mpr (Multiset.mem_of_mem_erase hb),
+      Multiset.card_erase_of_mem ha, hN]
+    rfl
+  refine Nat.eq_of_mul_eq_mul_left
+    (show 0 < ∏ x ∈ m.toFinset, ((m.erase a).count x).factorial from
+      Finset.prod_pos fun x _ => Nat.factorial_pos _) ?_
+  calc (∏ x ∈ m.toFinset, ((m.erase a).count x).factorial)
+          * (Multiset.card m * multiMultinomial (m.erase a))
+      = Multiset.card m
+          * ((∏ x ∈ m.toFinset, ((m.erase a).count x).factorial)
+              * multiMultinomial (m.erase a)) := by
+        ring
+    _ = (N + 1) * N.factorial := by rw [specE, hN]
+    _ = (N + 1).factorial := (Nat.factorial_succ N).symm
+    _ = (∏ x ∈ m.toFinset, (m.count x).factorial) * multiMultinomial m := specM.symm
+    _ = ((∏ x ∈ m.toFinset, ((m.erase a).count x).factorial) * m.count a)
+          * multiMultinomial m := by rw [hPQ]
+    _ = (∏ x ∈ m.toFinset, ((m.erase a).count x).factorial)
+          * (m.count a * multiMultinomial m) := by ring
+
+theorem sum_multiMultinomial_erase {m : Multiset ℕ} (hm : m ≠ 0) :
+    ∑ a ∈ m.toFinset, multiMultinomial (m.erase a) = multiMultinomial m := by
+  refine Nat.eq_of_mul_eq_mul_left (Multiset.card_pos.mpr hm) ?_
+  calc Multiset.card m * ∑ a ∈ m.toFinset, multiMultinomial (m.erase a)
+      = ∑ a ∈ m.toFinset, Multiset.card m * multiMultinomial (m.erase a) := Finset.mul_sum ..
+    _ = ∑ a ∈ m.toFinset, m.count a * multiMultinomial m :=
+        Finset.sum_congr rfl fun a ha =>
+          card_mul_multiMultinomial_erase (Multiset.mem_toFinset.mp ha)
+    _ = (∑ a ∈ m.toFinset, m.count a) * multiMultinomial m := (Finset.sum_mul ..).symm
+    _ = Multiset.card m * multiMultinomial m := by rw [Multiset.toFinset_sum_count_eq]
+
+/-- **The counting lemma**: a multiset has exactly `binom(Σ o, o)` orderings. -/
+theorem card_arrangements (m : Multiset ℕ) : (arrangements m).card = multiMultinomial m := by
+  induction m using Multiset.strongInductionOn with
+  | _ m ih =>
+    rcases eq_or_ne m 0 with rfl | hm
+    · simp [arrangements, multiMultinomial]
+    · rw [card_arrangements_eq_sum hm,
+        Finset.sum_congr rfl fun a ha =>
+          ih (m.erase a) (Multiset.erase_lt.mpr (Multiset.mem_toFinset.mp ha))]
+      exact sum_multiMultinomial_erase hm
+
+/-- Paper's Lemma 3: `|Occ⁻¹(o)| = binom(Σ o, o)`. -/
 theorem card_paths_with_parts (n : ℕ) (π : n.Partition) :
     ((paths n).filter (fun l : List ℕ => (l : Multiset ℕ) = π.parts)).card = occMultinomial π := by
-  sorry
+  have hset : (paths n).filter (fun l : List ℕ => (l : Multiset ℕ) = π.parts)
+      = arrangements π.parts := by
+    ext l
+    simp only [Finset.mem_filter, mem_arrangements]
+    refine ⟨fun h => h.2, fun h => ⟨(mem_paths n l).2 ⟨?_, ?_⟩, h⟩⟩
+    · intro x hx
+      exact π.parts_pos (by rw [← h]; exact Multiset.mem_coe.mpr hx)
+    · rw [← Multiset.sum_coe, h]
+      exact π.parts_sum
+  rw [hset, card_arrangements, occMultinomial_eq]
 
 /-- Paper's Lemma 4: `Man(n, α) = ∑_{o ∈ OS(n)} binom(Σ o, o) ∏ α_k^{o_k}`
 (proved here from Lemma 1, assuming the counting lemma `card_paths_with_parts`). -/

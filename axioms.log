@@ -1,5 +1,5 @@
-﻿'Manaian.card_paths_with_parts' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
-'Manaian.man_eq_sum_partitions' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+﻿'Manaian.card_paths_with_parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Manaian.man_eq_sum_partitions' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Manaian.man_eq_sum_paths' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Manaian.man_trunc_eq_sum_paths' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Manaian.thm_homogeneous_order_p' depends on axioms: [propext, Classical.choice, Quot.sound]

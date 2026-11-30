@@ -1,5 +1,8 @@
 # Multinomial Occurrence Theorem
 
+[![DOI](https://zenodo.org/badge/github/811590867.svg)](https://doi.org/10.5281/zenodo.24694109)
+[![CI](https://github.com/Kishiman/Multinomial-Occurrence-Theorem/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/Kishiman/Multinomial-Occurrence-Theorem/actions/workflows/lean_action_ci.yml)
+
 Paper and Lean 4 formalization for *Multinomial occurrence theorem for linear recursive
 sequences*, by Fares Manai.
 
@@ -18,6 +21,7 @@ Bernoulli numbers and for the Lucas sequences of the first and second kind follo
 | `MOS/MultinomialOccurrence.lean` | the Lean 4 / Mathlib formalization |
 | `AxiomAudit.lean` | `#print axioms` check for every result; run it to reproduce the claims below |
 | `axioms.log` | output of that check, as committed |
+| `.zenodo.json`, `CITATION.cff` | deposit and citation metadata |
 | `MOS.lean` | library root |
 | `code/occurence_set.py` | occurrence-set helper script |
 | `legacy/` | earlier LaTeX drafts, kept for history |
@@ -62,7 +66,7 @@ Reproduce that audit with:
 lake env lean AxiomAudit.lean
 ```
 
-It prints the axiom dependencies of all 31 results. None carries `sorryAx`.
+It prints the axiom dependencies of all 33 results. None carries `sorryAx`.
 `axioms.log` is the committed output of that run. CI runs this same audit on every push
 and fails the build if any result depends on `sorryAx` or on any axiom outside the three
 above, so a green badge now means something.
@@ -129,6 +133,17 @@ formalization and its dependency are under the same terms.
 
 ## Citing
 
-Please cite the paper. If you refer to the formalization specifically, cite this
-repository and give the commit, since the `sorry` above and the pinned Mathlib
-revision are both properties of a particular commit.
+Cite the paper for the mathematics. For the formalization, cite the archived
+snapshot rather than the repository: the sorry-free status and the pinned Mathlib
+revision are both properties of a particular commit, and `main` moves.
+
+Version 1.1 is the snapshot the paper's claims were checked against:
+
+> Manai, F. *Multinomial occurrence theorem for linear recursive sequences: paper
+> and Lean 4 formalization*, version 1.1, Zenodo, 2026.
+> [doi:10.5281/zenodo.24694110](https://doi.org/10.5281/zenodo.24694110)
+
+To cite whichever release is newest instead, use the concept DOI
+[10.5281/zenodo.24694109](https://doi.org/10.5281/zenodo.24694109) — it always
+resolves to the latest version. `CITATION.cff` carries the same details in
+machine-readable form, which is what GitHub's "Cite this repository" button reads.

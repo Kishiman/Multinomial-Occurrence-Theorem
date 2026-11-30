@@ -210,7 +210,8 @@ Bernoulli(n)"
 "33","Reproducibility","952","1","the paper announced no formal verification, although a Lean 4 development accompanies it. Published without this section, a reader has no way to know which claims are machine-checked -- and the development contains one deliberately assumed lemma, so an unqualified ""formalized in Lean"" claim would be false. This section states exactly what is checked, what is assumed, and how to reproduce the check. Remove the last sentence if the tooling disclosure is not wanted.","\section*{About the author:}","\section{Formal verification}\label{formal-verification}
 The statements of this paper have been formalized in the Lean~4 proof
 assistant \cite{lean4} against the Mathlib library \cite{mathlib}. The
-development is available at \cite{mos-lean}. It contains no unproved lemma:
+development is archived as version~1.1 at \cite{mos-lean}, the snapshot the
+claims below were checked against. It contains no unproved lemma:
 the following are machine-checked, and depend on no assumption beyond the three
 axioms of Lean's logic (\texttt{propext}, \texttt{Classical.choice},
 \texttt{Quot.sound}):
@@ -302,7 +303,11 @@ statement it formalizes here was verified by hand.
      Certified Programs and Proofs (CPP 2020), pp. 367--381, 2020.
 \bibitem{mos-lean}
      {\sc Manai, F.},
-     {\em Multinomial occurrence theorem: Lean 4 formalization,}
+     {\em Multinomial occurrence theorem for linear recursive sequences:
+     paper and Lean~4 formalization,}
+     version 1.1, Zenodo, 2026,
+     \texttt{doi:10.5281/zenodo.24694110}.
+     Source repository:
      \texttt{https://github.com/Kishiman/Multinomial-Occurrence-Theorem}
 \end{thebibliography}"
 "G1","Global mechanical","multiple","8","""\implies"" glued to the next token produced undefined control sequences such as ""\impliesc"", ""\impliesp"", ""\impliesn"", ""\impliesMan"" and ""\implies\alpha"".","\impliesc \geq i","\implies c \geq i"

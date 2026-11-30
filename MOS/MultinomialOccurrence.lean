@@ -21,7 +21,7 @@ Conventions used throughout (they match the paper up to re-indexing):
 
 Status: every statement below is proved. There is no `sorry` in this file and no added
 axiom: `#print axioms` reports exactly `[propext, Classical.choice, Quot.sound]` --
-Lean's standard three -- for every one of the 31 results audited by `AxiomAudit.lean`,
+Lean's standard three -- for every one of the 33 results audited by `AxiomAudit.lean`,
 the counting lemma `card_paths_with_parts` (the paper's `|Occ⁻¹(o)| = binom(Σ o, o)`)
 and the `man_eq_sum_partitions` derived from it included.
 

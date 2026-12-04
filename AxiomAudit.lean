@@ -64,3 +64,15 @@ open Manaian
 #print axioms Manaian.bernoulli_eq_man
 #print axioms Manaian.man_add
 #print axioms Manaian.man_add_trunc
+
+-- Partition numbers
+#print axioms Manaian.partSeries_mul_pentagonalSeries
+#print axioms Manaian.partCount_rec
+#print axioms Manaian.partCount_eq_man
+#print axioms Manaian.partCount_eq_sum_partitions
+#print axioms Manaian.prod_map_pentCoeff
+#print axioms Manaian.prod_map_pentCoeff_eq_zero
+#print axioms Manaian.occ_term_pentCoeff
+#print axioms Manaian.pentIdx_pentCoeff_of_two_mul
+#print axioms Manaian.pentIdx_pentCoeff_table
+#print axioms Manaian.card_partition_five

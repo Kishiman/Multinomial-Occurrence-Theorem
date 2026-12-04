@@ -1,0 +1,233 @@
+# Candidate applications of the Multinomial Occurrence Theorem
+
+Working notes: directions in which the theorems of §1 can be pushed to produce
+identities beyond the Bernoulli / Lucas applications already in §2 of the draft.
+
+Every formula below has been checked numerically (exact rational arithmetic,
+`fractions.Fraction`) over the ranges stated. "Classical" / "needs a literature
+check" labels are my assessment, not a settled result — the novelty claims are
+the ones to verify before publishing.
+
+---
+
+## 0. The lever not yet pulled: the Reciprocal Corollary
+
+`Man(n,α)` is the coefficient extractor of a reciprocal power series:
+
+$$\sum_{n\ge0} Man(n,\alpha)\,x^n=\frac{1}{1-A(x)},\qquad A(x)=\sum_{i\ge1}\alpha_i x^i.$$
+
+So **any** sequence whose generating function is a reciprocal is in range, and the
+`OS(n)` form of the Manaian converts each one into a partition-indexed multinomial
+identity. Worth stating once as a corollary, in both an OGF and an EGF version:
+
+- **OGF form.** If $C(x)=\sum c_n x^n$ with $c_0=1$ and $1/C(x)=1-A(x)$, then
+  $c_n=Man(n,\alpha)$.
+- **EGF form.** If $A(x)=\sum_{n\ge0}a_n x^n/n!$ with $a_0=1$ and
+  $1/A(x)=\sum_{n\ge0}b_n x^n/n!$, then $b_n=n!\cdot Man(n,\alpha)$ with
+  $\alpha_i=-a_i/i!$.
+
+The Bernoulli application of §2 is exactly the EGF form with $a_i=1/(i+1)$.
+Everything in §§1–3 below is an instance; §§5–7 are different in kind.
+
+Two structural consequences worth a paragraph each:
+
+- **Free dual identities.** The correspondence $\alpha\leftrightarrow c$ is
+  invertible ($A=1-1/C$), so every application yields a second identity by
+  reading it backwards. The Bernoulli dual is $\sum_k\binom{n+1}{k}B_k=0$; the
+  partition dual is the pentagonal number theorem itself.
+- **Change of monoid (sequel material).** Nothing in the proof of Theorem 1 uses
+  that compositions live in $(\mathbb{N},+)$. Over $(\mathbb{N},\times)$ with
+  ordered factorisations, `Man` becomes the reciprocal of a Dirichlet series and
+  $1/\zeta$ gives the Möbius function. The whole framework lifts to any graded
+  monoid.
+
+---
+
+## 1. Partition numbers (now in the draft, and formalized in Lean)
+
+Euler's pentagonal recurrence *is* a linear homogeneous recurrence of infinite
+order. With
+
+$$\alpha_i=\begin{cases}(-1)^{j-1}& i=\tfrac{j(3j-1)}{2}\ \text{or}\ \tfrac{j(3j+1)}{2},\ j\ge1\\ 0&\text{otherwise}\end{cases}$$
+
+the infinite-order homogeneous theorem gives $p(n)=Man(n,\alpha)$, and the
+occurrence-set lemma gives
+
+$$p(n)=\sum_{o\in OS(n)}\binom{\sum o}{o}\prod_k\alpha_k^{o_k}$$
+
+— $p(n)$ as a signed multinomial sum over partitions of $n$ into generalised
+pentagonal parts, the sign being $(-1)^{\#\{\text{parts of even pentagonal index}\}}$.
+
+Worked check, $n=5$: parts from $\{1,2,5\}$ give
+$1\cdot1+4\cdot1+3\cdot1+1\cdot(-1)=7=p(5)$.
+
+Verified to $n=14$, and now proved in Lean: `partCount_eq_man` (`p(n) = Man(n, α)`),
+`partCount_eq_sum_partitions` (the occurrence-set form) and `prod_map_pentCoeff` (the
+sign), with `card_partition_five` re-deriving the $n=5$ check above. The missing Mathlib
+link, that $\sum p(n)x^n$ is the reciprocal of $\prod(1-x^m)$, is `partSeries_mul_pentagonalSeries`.
+
+**Status:** the pentagonal recurrence is classical; the
+multinomial-occurrence closed form in this shape needs a literature check, but
+either way it is the application that puts an unrestricted partition function
+inside the framework, which no finite-order treatment reaches.
+
+---
+
+## 2. Overpartitions — same trick, squares instead of pentagons
+
+From $\prod_{n\ge1}\frac{1-q^n}{1+q^n}=1+2\sum_{k\ge1}(-1)^kq^{k^2}$:
+
+$$\alpha_{k^2}=2(-1)^{k+1},\qquad \alpha_i=0\ \text{otherwise}\ \Longrightarrow\ \overline p(n)=Man(n,\alpha)$$
+
+so $\overline p(n)$ is a signed sum over partitions of $n$ **into squares**, with
+weights $2^{\#\text{parts}}$ alongside the multinomial.
+
+Verified: $1,2,4,8,14,24,40,64,100,154,232,344,504,728,1040$.
+
+Generalises: every theta-reciprocal / eta-quotient whose reciprocal is *sparse*
+yields one of these. That is a subsection, not a single example.
+
+---
+
+## 3. The Bernoulli siblings (EGF reciprocals)
+
+The Bernoulli derivation is "$\alpha_i=-1/(i+1)!$". Changing $\alpha$ costs
+nothing and each row below is a different named sequence (all verified to
+$n=14$):
+
+| sequence | $\alpha_i$ | values produced |
+|---|---|---|
+| secant / Euler zigzag, $\sec x$ | $(-1)^{i/2+1}/i!$, $i$ even | $1,1,5,61,1385,50521,2702765,\dots$ |
+| $\operatorname{sech}x$, Euler numbers | $-1/i!$, $i$ even | $1,-1,5,-61,1385,-50521,\dots$ |
+| Fubini / ordered Bell | $1/i!$ | $1,1,3,13,75,541,4683,47293,\dots$ |
+| Gregory / Cauchy numbers, $x/\ln(1+x)$ | $(-1)^{i+1}/(i+1)$ | $1,\tfrac12,-\tfrac1{12},\tfrac1{24},-\tfrac{19}{720},\tfrac3{160},\dots$ |
+| tangent numbers, $\tan x$ | $\sec$ row **plus Theorem 4** with $g_n=\frac{(-1)^{(n-1)/2}}{n!}$ ($n$ odd) | $1,2,16,272,7936,353792,\dots$ |
+
+Two notes:
+
+- **The tangent numbers are the best advertisement for Theorem 4**, which is
+  currently proved in §1 and then never used. Half a page fixes that: $\tan$ is
+  $\sin$ against the reciprocal of $\cos$, i.e. precisely the non-homogeneous
+  shape $u(n)=g_n+\sum\alpha_iu(n-i)$, and the closed form
+  $u(n)=u_0Man(n,\alpha)+\sum_{m=0}^{n-1}g_{n-m}Man(m,\alpha)$ was verified to
+  reproduce the tangent numbers exactly.
+- **Gregory/Cauchy is the prettiest sibling**: the same shape as Bernoulli with
+  $\frac{1}{(i+1)!}$ replaced by $\frac{1}{i+1}$, so the two can be displayed
+  side by side.
+
+Fubini is **classical** and belongs in the paper as a validation example (its
+composition formula is textbook). The others are known sequences but their
+occurrence-set forms are worth a literature check.
+
+---
+
+## 4. $k$-bonacci: the literal generalisation of the Lucas observation
+
+`OS(n,p)` is defined in §1 but only ever used at $p=2$. One line:
+
+$$Man(n,(1,\dots,1)_p)=\sum_{o\in OS(n,p)}\binom{\sum o}{o}$$
+
+is the closed form of the $p$-step Fibonacci numbers; Lucas's
+$\sum_k\binom{n-1-k}{k}$ is the case $p=2$. Tribonacci, tetranacci, Padovan
+$(0,1,1)$, Narayana $(1,0,1)$ and Perrin follow by substitution.
+
+This is the subsection a reader expects immediately after the Fibonacci line and
+it is not there. **Classical** individually, but it is the cheapest way to show
+the machinery is not secretly about second-order recurrences.
+
+---
+
+## 5. Symmetric functions: where the Lucas observation actually generalises
+
+The highest-value item, because it reorganises most of §2 into corollaries.
+Since $1-\sum_{k=1}^p\alpha_kx^k=\prod_{i=1}^p(1-a_ix)$ when
+$\alpha_k=(-1)^{k-1}e_k(a_1,\dots,a_p)$:
+
+$$h_n(a_1,\dots,a_p)=\sum_{o\in OS(n,p)}\binom{\sum o}{o}\prod_{k=1}^p\big((-1)^{k-1}e_k\big)^{o_k}$$
+
+i.e. **the Manaian is the complete homogeneous symmetric polynomial written in
+the elementary ones**. Verified for $p=4$ with rational $a_i$, $n\le10$. The
+draft's $\frac{a^{n+1}-b^{n+1}}{a-b}$ identity is its $p=2$ shadow.
+
+The $V_n$ companion generalises in the same breath to **Girard–Waring / Newton**:
+
+$$p_n=\sum_{i}a_i^n=n\sum_{o\in OS(n,p)}\frac{1}{\sum o}\binom{\sum o}{o}\prod_k\big((-1)^{k-1}e_k\big)^{o_k}$$
+
+verified for $p=4$, $1\le n\le10$ — and the draft's
+$V_n=n\sum_k\frac{(-1)^k}{n-k}\binom{n-k}{k}p^{n-2k}q^k$ is exactly its $p=2$
+case. Stating both means the Lucas results stop being isolated curiosities.
+
+Specialisations to print as named identities (all verified):
+
+- $a=e^{i\theta},b=e^{-i\theta}$:
+  $\sum_k(-1)^k\binom{n-k}{k}(2\cos\theta)^{n-2k}=\frac{\sin(n+1)\theta}{\sin\theta}$,
+  and the $V$ version $=2\cos n\theta$ — **Chebyshev $U_n$ and $T_n$**; hence
+  Fibonacci, Lucas and Pell polynomials by $p=x$.
+- $a=q,\ b=1$: $\sum_k(-1)^k\binom{n-k}{k}(q+1)^{n-2k}q^k=[n+1]_q$ — a
+  **$q$-integer** as a binomial sum (checked for $q=2,3,5,-2$, $n\le11$).
+- $(p,q)=(1,-2)$: $\sum_k\binom{n-k}{k}2^k=\frac{2^{n+1}+(-1)^n}{3}$
+  (Jacobsthal), the same way the double-root case gave
+  $\sum_k(-1)^k\binom{n-k}{k}2^{n-2k}=n+1$.
+
+**Classical** (the $h$–$e$ expansion and Girard–Waring both are), so these go in
+as validation — which is their value: they show the framework reproduces known
+hard results, which is what licenses the novel ones.
+
+---
+
+## 6. Mine the addition formula — proved in §3, used only for complexity
+
+The §3 lemma
+$Man(n+m)=Man(n)Man(m)+\sum_{i,j}\alpha_{i+j}Man(n-i)Man(m-j)$
+is an identity generator, not only a doubling algorithm. Specialising $\alpha$:
+
+- $\alpha=(1,1)$: $F_{n+m+1}=F_{n+1}F_{m+1}+F_nF_m$ (Honsberger) — a one-line
+  sanity check.
+- $\alpha_i=-\frac{1}{(i+1)!}$: a **bilinear Bernoulli identity**, verified for
+  all $n,m\le8$:
+
+$$\frac{B_{n+m}}{(n+m)!}=\frac{B_n}{n!}\cdot\frac{B_m}{m!}-\sum_{i=1}^{n}\sum_{j=1}^{m}\frac{1}{(i+j+1)!}\cdot\frac{B_{n-i}}{(n-i)!}\cdot\frac{B_{m-j}}{(m-j)!}$$
+
+- pentagonal $\alpha$: a **two-index addition formula for $p(n)$**, verified for
+  all $n,m\le11$, which also computes $p(n)$ by index doubling — a concrete
+  payoff for the complexity section.
+
+**These three are the most likely to be new as stated**, since the addition
+formula is original to the paper and nobody has specialised it to Bernoulli or
+to $p(n)$. Euler-type Bernoulli convolution identities do exist, so the second
+one needs positioning against them before any novelty claim.
+
+---
+
+## 7. Theorem 5 beyond Bernoulli, including an honest failure
+
+Theorem 5 currently has exactly one application. Two more:
+
+- **Orthogonal polynomials.** Hermite $H_n=2xH_{n-1}-2(n-1)H_{n-2}$ and Legendre
+  $nP_n=(2n-1)xP_{n-1}-(n-1)P_{n-2}$ both fit $u(n)=\sum_kF(n,k)u_{n-k}$ with
+  genuinely $n$-dependent $F$. Their $F^{PATH}$ is **not** permutation
+  invariant, so they land on the path form only, and recovering the known
+  Hermite closed form from it means summing over interleavings. That suggests a
+  refinement worth proving: a **partial invariance** criterion, where
+  $F^{PATH}(k)$ factors into a multiset-dependent part and a partial-sum-dependent
+  part whose sum is computable in closed form. Theorem-level contribution, not
+  just an application.
+- **Bell numbers** $B_n=\sum_{j\ge1}\binom{n-1}{j-1}B_{n-j}$: here
+  $F(n,j)=\binom{n-1}{j-1}$, the factorials are off by one and do **not**
+  telescope, so permutation invariance genuinely fails and the path form is the
+  final answer. Worth a short remark: the invariance hypothesis of Theorem 5
+  currently has no example showing it has teeth.
+
+---
+
+## Priority
+
+If only three go into §2 as it stands:
+
+1. **Partition numbers** (§1) — the genuinely striking one. *Done: added to the draft.*
+2. **$\tan$ via Theorem 4** (§3) — because Theorem 4 is otherwise unused.
+3. **$h_n/e_k$ and Girard–Waring** (§5) — because it makes the existing Lucas
+   results instances of a theorem rather than a list.
+
+The **Bernoulli addition formula** (§6) is the highest-novelty item but needs the
+literature check first.

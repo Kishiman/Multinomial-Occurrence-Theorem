@@ -38,6 +38,21 @@
 % % Here are some common ones. . .
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \usepackage{amsmath}
+% [FIX 34] PROBLEM: the paper carried no figure or table, although two of its
+% [FIX 34] arguments are easier to see than to read: the fibres of Occ (which
+% [FIX 34] tie the counting lemma to lemma-man-os) and the five-subset split
+% [FIX 34] of PATH(n+m) in the addition formula. These packages support the
+% [FIX 34] two floats added below. amsthm is deliberately NOT loaded: it would
+% [FIX 34] clash with the hand-rolled proof environment a few lines down.
+\usepackage{booktabs}   % \toprule \midrule \bottomrule
+\usepackage{array}      % \arraystretch, extended column specifications
+\usepackage{float}      % the [H] placement specifier
+\usepackage{tikz}       % diagrams drawn inline, no external image files
+% [FIX 34] The split figure needs no tikz library; these three are the ones a
+% [FIX 34] further diagram would most likely want, and cost only load time.
+\usetikzlibrary{positioning,calc,arrows.meta}
+\usepackage{pgfplots}   % the plot in the Complexity section, built on tikz
+\pgfplotsset{compat=1.18}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
 \newtheorem{proposition}{Proposition}
@@ -354,7 +369,7 @@ we notice that term  $(|k| -\sum_{j=1}^{i}o_j)!$ is abbreviated in the next term
 \end{proof}
 
 thus we conclude the following
-\begin{lemma}
+\begin{lemma}\label{lemma-man-os}
 for any sequence $(\alpha)$ starting from $1$
 \begin{align*}
 Man(n,\alpha) &=\sum_{o \in OS(n)} \binom{\sum o}{o} \prod_{k=1}^{n} \alpha_k^{o_k}\\
@@ -368,6 +383,43 @@ if $(\alpha)$ is a finite sequence of length $p>0$ then:\\
 % [FIX 3b] PROBLEM: "equation" wrapper is redundant around an align* and is removed.
 % [FIX 3b] OLD: \end{equation}
 \end{lemma}
+
+% [FIX 34a] A worked instance of the two preceding lemmas. The counting lemma
+% [FIX 34a] and lemma-man-os together ask the reader to hold a path, its
+% [FIX 34a] occurrence vector and the multinomial counting the fibre in mind at
+% [FIX 34a] once; the table exhibits all three for n=4. Its last column sums to
+% [FIX 34a] the expansion of Man(4,alpha) obtained from the recursion
+% [FIX 34a] (definition-manaian-recursive), so the table also checks itself.
+\begin{table}[H]
+\centering
+\caption{The fibres of $Occ$ for $n=4$. Each occurrence $o \in OS(4)$ corresponds
+to a partition of $4$; the multinomial $\binom{\sum o}{o}$ counts the paths above
+it, and the fibre sizes sum to $\lvert PATH(4) \rvert=2^{3}=8$.}
+\label{table-os-4}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{llccll}
+\toprule
+partition & $o$ & $\sum o$ & $\binom{\sum o}{o}$ & $Occ^{-1}(o)$ & term of $Man(4,\alpha)$\\
+\midrule
+$4$       & $(0,0,0,1)$ & $1$ & $1$ & $(4)$                     & $\alpha_4$\\
+$3+1$     & $(1,0,1,0)$ & $2$ & $2$ & $(1,3),(3,1)$             & $2\alpha_1\alpha_3$\\
+$2+2$     & $(0,2,0,0)$ & $2$ & $1$ & $(2,2)$                   & $\alpha_2^{2}$\\
+$2+1+1$   & $(2,1,0,0)$ & $3$ & $3$ & $(1,1,2),(1,2,1),(2,1,1)$ & $3\alpha_1^{2}\alpha_2$\\
+$1+1+1+1$ & $(4,0,0,0)$ & $4$ & $1$ & $(1,1,1,1)$              & $\alpha_1^{4}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+table~\ref{table-os-4} exhibits the construction for $n=4$. Summing its last
+column gives
+\begin{align*}
+Man(4,\alpha)&=\alpha_1^{4}+3\alpha_1^{2}\alpha_2+2\alpha_1\alpha_3+\alpha_2^{2}+\alpha_4\\
+\end{align*}
+which is what equation~\eqref{definition-manaian-recursive} yields after four
+unfoldings. The fibre sizes $1,2,1,3,1$ are the multinomials of the fourth
+column, and they sum to the $2^{3}=8$ compositions of $4$: collecting paths
+into occurrences is exactly the regrouping that turns
+lemma~\ref{defintion-lemma-path} into lemma~\ref{lemma-man-os}.
 
 \newpage
 \begin{theorem}    
@@ -522,7 +574,7 @@ which is the claimed formula, and the induction is complete.
 \end{proof}
 
 
-\begin{theorem}    
+\begin{theorem}\label{theorem-infinite-homogeneous}
 for any $u(n)$ Linear homogeneous recursive series with constant coefficients of infinite order defined as:\\
 \begin{align*}
 u(n)= \left\{ \begin{array}{l l}
@@ -841,6 +893,80 @@ Finally we can express Bernoulli in function of a Manaian
 \begin{equation}\label{bernoulli-manaian}
 Bernoulli(n) = n! \cdot Man(n,(\frac{-1}{(i+1)!})_{i=1}^{\infty})
 \end{equation}
+
+\subsection{Partition numbers}
+let $p(n)$ denote the number of partitions of $n$, with $p(0)=1$ and $p(n)=0$ for
+$n<0$. Euler's pentagonal number theorem \cite{Andrews-partitions} states that
+\begin{align*}
+\prod_{m=1}^{\infty}(1-x^{m})&=1+\sum_{j=1}^{\infty}(-1)^{j}\left(x^{\frac{j(3j-1)}{2}}+x^{\frac{j(3j+1)}{2}}\right)\\
+\end{align*}
+and the generating series of $p$ is the reciprocal of that product, so $p$ satisfies
+\begin{align*}
+p(n)&=\sum_{j=1}^{\infty}(-1)^{j-1}\left(p\left(n-\frac{j(3j-1)}{2}\right)+p\left(n-\frac{j(3j+1)}{2}\right)\right)&n \geq 1\\
+\end{align*}
+the sum is finite for each $n$ because the generalized pentagonal numbers
+$\frac{j(3j-1)}{2},\frac{j(3j+1)}{2}=1,2,5,7,12,15,\cdots$ grow quadratically, and they
+are pairwise distinct, so the recurrence is a linear homogeneous recurrence with
+constant coefficients of infinite order in the sense of
+theorem~\ref{theorem-infinite-homogeneous}, with
+\begin{align*}
+u_0&=p(0)=1\\
+\end{align*}
+\begin{align*}
+\alpha_i&=
+\left\{
+\begin{array}{l l}
+    (-1)^{j-1} & ,i=\frac{j(3j-1)}{2} \text{ or } i=\frac{j(3j+1)}{2} \text{ for some } j \geq 1\\
+    0 & ,\text{otherwise}\\
+\end{array}
+\right.\\
+\end{align*}
+theorem~\ref{theorem-infinite-homogeneous} then gives the partition function as a
+Manaian
+\begin{equation}\label{partition-manaian}
+p(n) = Man(n,\alpha)
+\end{equation}
+and lemma~\ref{lemma-man-os} expands that Manaian over the occurrence sets
+\begin{align*}
+p(n)&=\sum_{o \in OS(n)} \binom{\sum o}{o} \prod_{k=1}^{n} \alpha_k^{o_k}\\
+\end{align*}
+since $\alpha_k=0$ unless $k$ is a generalized pentagonal number, the only occurrences
+that contribute are those supported on the generalized pentagonal numbers, that is the
+partitions of $n$ into generalized pentagonal parts. For such a part $k$ write $j_k$ for
+its index, that is the unique $j \geq 1$ with $k=\frac{j(3j-1)}{2}$ or
+$k=\frac{j(3j+1)}{2}$; the index is well defined because the generalized pentagonal
+numbers are pairwise distinct. Here $j_k$ denotes that index as a function of the part
+$k$, not a product; its first values are
+\begin{align*}
+\begin{array}{c|cccccccc}
+k & 1 & 2 & 5 & 7 & 12 & 15 & 22 & 26\\
+\hline
+j_k & 1 & 1 & 2 & 2 & 3 & 3 & 4 & 4\\
+\alpha_k & +1 & +1 & -1 & -1 & +1 & +1 & -1 & -1\\
+\end{array}
+\end{align*}
+with this notation the product of the coefficients is a sign
+\begin{align*}
+\prod_{k=1}^{n} \alpha_k^{o_k}&=(-1)^{\sum_{k \,:\, o_k>0} (j_k-1) o_k}\\
+\end{align*}
+the sum being over the parts that actually occur, each of which is generalized pentagonal
+by the preceding remark. The sign is $+1$ or $-1$ according to the parity of the number of
+parts of even index, counted with multiplicity. Hence $p(n)$ is a signed multinomial sum
+over the partitions of $n$ into generalized pentagonal parts, each weighted by the multinomial
+$\binom{\sum o}{o}$ that counts the orderings of its parts, i.e. by the number of
+compositions with that occurrence.\\
+\\
+As an illustration take $n=5$. The generalized pentagonal numbers not exceeding $5$ are
+$1,2$ (both of index $j_k=1$, so $\alpha_k=+1$) and $5$ (of index $j_5=2$, so
+$\alpha_5=-1$), and the partitions of $5$ into such parts are
+\begin{align*}
+1+1+1+1+1 &: \binom{5}{5}\alpha_1^{5}=1 \cdot (+1)=1\\
+1+1+1+2 &: \binom{4}{3,1}\alpha_1^{3}\alpha_2=4 \cdot (+1)=4\\
+1+2+2 &: \binom{3}{1,2}\alpha_1\alpha_2^{2}=3 \cdot (+1)=3\\
+5 &: \binom{1}{1}\alpha_5=1 \cdot (-1)=-1\\
+\end{align*}
+whose sum is $1+4+3-1=7=p(5)$. The three positive terms count the $8$ compositions of
+$5$ into parts $1$ and $2$, and the single part $5$ removes one of them.
 
 \subsection{Recursive Series of $2^{nd}$ order}
 Let there be a homogeneous linear recursive sequence of the $2^{nd}$ order, $u(n)$, defined by the recurrence relation:
@@ -1193,6 +1319,60 @@ for $n \geq 1$
 % [FIX 33b] OLD: \section{Complexity}
 \section{Complexity}\label{complexity}
 
+% [FIX 34c] PROBLEM: the Complexity section opened directly on the addition
+% [FIX 34c] formula, with nothing stating what quantity the section is about.
+% [FIX 34c] The two expansions of Man(n,alpha) proved above have very different
+% [FIX 34c] numbers of terms, and that gap is the reason the occurrence-set form
+% [FIX 34c] is worth having. Both plotted series are exact, not fitted: the
+% [FIX 34c] compositions of n against the partitions of n.
+The two expansions of $Man(n,\alpha)$ established above cost very different
+amounts to evaluate term by term. Lemma~\ref{defintion-lemma-path} sums over
+$PATH(n)$, whose elements are the compositions of $n$, so that
+\begin{align*}
+\lvert PATH(n) \rvert&=2^{\,n-1}&n \geq 1\\
+\end{align*}
+whereas lemma~\ref{lemma-man-os} sums over $OS(n)$, whose elements correspond to
+the partitions of $n$, so that
+\begin{align*}
+\lvert OS(n) \rvert&=p(n)\\
+\end{align*}
+with $p$ the partition function of the subsection above.
+Figure~\ref{figure-path-vs-os} plots the two counts. Collecting paths into
+occurrences replaces an exponential number of summands by a subexponential one,
+at the cost of one multinomial coefficient per term: at $n=12$ it is $77$ terms
+in place of $2048$. The addition formula below is the other half of the same
+story, as it computes $Man(n+m,\alpha)$ from Manaians of smaller argument rather
+than from any expansion.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[
+  width=10cm, height=6.5cm,
+  xlabel={$n$}, ylabel={number of summands},
+  xmin=1, xmax=12, ymin=1,
+  legend pos=north west, legend cell align=left,
+  grid=both,
+  major grid style={black!20}, minor grid style={black!10}]
+\addplot[mark=*,thick] coordinates
+  {(1,1) (2,2) (3,4) (4,8) (5,16) (6,32) (7,64) (8,128) (9,256) (10,512)
+   (11,1024) (12,2048)};
+\addlegendentry{$\lvert PATH(n) \rvert=2^{\,n-1}$}
+\addplot[mark=square*,thick,dashed] coordinates
+  {(1,1) (2,2) (3,3) (4,5) (5,7) (6,11) (7,15) (8,22) (9,30) (10,42)
+   (11,56) (12,77)};
+\addlegendentry{$\lvert OS(n) \rvert=p(n)$}
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{Summands in the two expansions of $Man(n,\alpha)$, on a logarithmic
+vertical axis. The sum over $PATH(n)$ of lemma~\ref{defintion-lemma-path} has
+one term per composition of $n$; the sum over $OS(n)$ of
+lemma~\ref{lemma-man-os} has one term per partition of $n$, each carrying the
+multinomial that counts the paths it collects. The $n=4$ row of
+table~\ref{table-os-4} is the point $(4,8)$ against $(4,5)$.}
+\label{figure-path-vs-os}
+\end{figure}
+
 \begin{lemma}\\
 for any sequence $(\alpha)$ starting from $1$
 % [FIX 3b] PROBLEM: "align*" cannot be nested inside "equation" (amsmath error); the
@@ -1217,7 +1397,14 @@ Man(n+m,\alpha)&=Man(n,\alpha) \cdot Man(m,\alpha) \\
 
 \begin{proof}
 
-We divide the set of sequences \( PATH(n+m) \) into five subsets:
+% [FIX 34b] PROBLEM: the five-way split below is a geometric argument carried
+% [FIX 34b] entirely in prose: the subsets are distinguished by where the cut at
+% [FIX 34b] n falls in a path of total sum n+m, which a reader has to reconstruct
+% [FIX 34b] from five sentences. A reference to the figure added below is given
+% [FIX 34b] here, where the split is announced.
+% [FIX 34b] OLD: We divide the set of sequences \( PATH(n+m) \) into five subsets:
+We divide the set of sequences \( PATH(n+m) \) into five subsets, according to
+where the cut at $n$ falls in the path; see figure~\ref{figure-addition-split}:
 
 \textbf{Subset 1:} Sequences of length 1 with sum \( n+m \). There is only one such sequence: \( (n+m) \). 
 
@@ -1235,6 +1422,38 @@ We divide the set of sequences \( PATH(n+m) \) into five subsets:
 \textbf{Subset 4:} Sequences \( k \) that end with $i > m$ and start with a sequence in \( PATH(n+m-i) \).
 
 \textbf{Subset 5:} Sequences \( k \) such that there exists \( 0 < i < n \) and \( 0 < j < m \) where \( k \) starts with a sequence in \( PATH(n-i) \), then the term \( (i+j) \) and ends with a sequence in \( PATH(m-j) \).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small,
+  blk/.style={draw,minimum height=5.5mm,inner sep=2pt,fill=black!5},
+  str/.style={draw,minimum height=5.5mm,inner sep=2pt,fill=black!25}]
+\draw[dashed] (40,7) -- (40,-46);
+\node[above,font=\small] at (40,7) {cut at $n$};
+\node[blk,minimum width=80mm,anchor=west] at (0,0)    {$n+m$};
+\node[left] at (-2,0)   {1:};
+\node[blk,minimum width=40mm,anchor=west] at (0,-10)  {$PATH(n)$};
+\node[blk,minimum width=40mm,anchor=west] at (40,-10) {$PATH(m)$};
+\node[left] at (-2,-10) {2:};
+\node[str,minimum width=52mm,anchor=west] at (0,-20)  {$i>n$};
+\node[blk,minimum width=28mm,anchor=west] at (52,-20) {$PATH(n+m-i)$};
+\node[left] at (-2,-20) {3:};
+\node[blk,minimum width=28mm,anchor=west] at (0,-30)  {$PATH(n+m-i)$};
+\node[str,minimum width=52mm,anchor=west] at (28,-30) {$i>m$};
+\node[left] at (-2,-30) {4:};
+\node[blk,minimum width=26mm,anchor=west] at (0,-40)  {$PATH(n-i)$};
+\node[str,minimum width=28mm,anchor=west] at (26,-40) {$i+j$};
+\node[blk,minimum width=26mm,anchor=west] at (54,-40) {$PATH(m-j)$};
+\node[left] at (-2,-40) {5:};
+\end{tikzpicture}
+\caption{The five subsets of $PATH(n+m)$, classified by where the cut at $n$
+falls: inside the single term of a length-one path (subset~1), on a term
+boundary (2), inside the first term (3), inside the last term (4), or inside a
+middle term (5). The shaded block is the term the cut lands in; where it
+straddles the cut, that term is the one coefficient $\alpha$ the path
+contributes beyond the two Manaians on either side.}
+\label{figure-addition-split}
+\end{figure}
 
 Now, let's analyze for each subset what the sum of the product of the terms of each path $k$ yields: 
 
@@ -1323,7 +1542,10 @@ axioms of Lean's logic (\texttt{propext}, \texttt{Classical.choice},
       Manaians, the closed forms of $U_n$ and of $V_n$ together with the Lucas,
       Pell and Pell--Lucas specializations, the characteristic-polynomial
       identities including the double-root case,
-      equation~\eqref{bernoulli-manaian} for the Bernoulli numbers, and the
+      equation~\eqref{bernoulli-manaian} for the Bernoulli numbers,
+      equation~\eqref{partition-manaian} for the partition function together
+      with its occurrence-set form and the sign
+      $(-1)^{\sum_{k} (j_k-1) o_k}$ of its coefficient products, and the
       addition formula for $Man(n+m,\alpha)$ of section~\ref{complexity}.
 \end{itemize}
 The closed form of $V_n$ is verified in two shapes. The coefficient
@@ -1370,6 +1592,15 @@ as $0$, the finite-order formula would be false.
 Equation~\eqref{bernoulli-manaian} is machine-checked, but by induction on the
 recurrence rather than along the occurrence-set derivation given above; the two
 routes agree on the result, and only the first is verified.
+
+Equation~\eqref{partition-manaian} is checked against Mathlib's pentagonal
+number theorem, though not against it alone: Mathlib's generating function for
+partitions leaves the specialization to the unrestricted partition function
+unproved, so the step that $\sum_{n} p(n)x^{n}$ is the reciprocal of
+$\prod_{m}(1-x^{m})$ is proved in the development, by pairing Euler's two
+products factor by factor, $(1+x^{m}+x^{2m}+\cdots)(1-x^{m})=1$. The
+illustration $n=5$ above is re-derived there through the Manaian, giving
+$p(5)=7$.
 
 The development builds with the Lean toolchain
 \texttt{leanprover/lean4:v4.36.0} against the Mathlib revision recorded in the
@@ -1420,6 +1651,12 @@ statement it formalizes here was verified by hand.
      p. 7, 1891.
 % [FIX 33c] PROBLEM: references required by the new Formal verification section (FIX 33).
 % [FIX 33c] OLD: \end{thebibliography}
+\bibitem{Andrews-partitions}
+     {\sc Andrews, G. E.},
+     {\em The Theory of Partitions,}
+     Encyclopedia of Mathematics and its Applications, Vol. 2,
+     Addison-Wesley, 1976; reprinted by Cambridge University Press, 1998,
+     Chapter 1.
 \bibitem{lean4}
      {\sc de Moura, L.} and {\sc Ullrich, S.},
      {\em The Lean 4 Theorem Prover and Programming Language,}

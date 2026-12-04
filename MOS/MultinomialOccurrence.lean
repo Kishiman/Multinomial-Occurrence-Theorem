@@ -21,7 +21,7 @@ Conventions used throughout (they match the paper up to re-indexing):
 
 Status: every statement below is proved. There is no `sorry` in this file and no added
 axiom: `#print axioms` reports exactly `[propext, Classical.choice, Quot.sound]` --
-Lean's standard three -- for every one of the 33 results audited by `AxiomAudit.lean`,
+Lean's standard three -- for every one of the 43 results audited by `AxiomAudit.lean`,
 the counting lemma `card_paths_with_parts` (the paper's `|Occ⁻¹(o)| = binom(Σ o, o)`)
 and the `man_eq_sum_partitions` derived from it included.
 
@@ -58,6 +58,12 @@ The Lucas, Pell and Pell-Lucas specializations follow as `lucasV_one_closed`,
 Note also that `bernoulli_eq_man` proves the paper's Bernoulli identity by induction on
 the recurrence, not along the paper's occurrence-set derivation; the statement is the
 same, the route is not.
+
+The partition application (section 10) uses Mathlib's pentagonal number theorem, but
+Mathlib's partition generating function `Nat.Partition.genFun` stops short of the
+unrestricted partition function (its own docstring leaves that a TODO), so
+`partSeries_mul_pentagonalSeries` -- that `∑ p(n) xⁿ` is the reciprocal of `∏ (1 - xᵐ)` --
+is proved here, by pairing Euler's two infinite products factor by factor.
 -/
 import Mathlib
 
@@ -1486,5 +1492,329 @@ theorem man_add_trunc (p : ℕ) (α : ℕ → R) (n m : ℕ) :
     rw [show 1 + i + (1 + j) = i + 1 + (j + 1) by omega, show n - (1 + i) = n - (i + 1) by omega,
       show m - (1 + j) = m - (j + 1) by omega]
   rw [man_add (trunc p α) n m, step1, step2, step3]
+
+/-! ## 10. Partition numbers
+
+Euler's pentagonal number theorem makes `p(n)`, the number of partitions of `n`, a
+homogeneous linear recurrence of infinite order, so theorem 2 turns it into a Manaian:
+`partCount_eq_man` is the paper's `p(n) = Man(n, α)` with
+
+  `α_i = (-1)^(j-1)` when `2i = j(3j-1)` or `2i = j(3j+1)` for some `j ≥ 1`, else `0`.
+
+`pentCoeff` is that `α` -- minus the `i`-th coefficient of Mathlib's `pentagonalSeries` --
+and `pentIdx k` is the paper's index `j_k` of a generalized pentagonal part `k`. Lemma 4
+then gives the occurrence-set form `partCount_eq_sum_partitions`, where `occ_term_pentCoeff`
+isolates the paper's two observations about a term: only occurrence vectors supported on the
+generalized pentagonal numbers contribute, and on those the coefficient product is the sign
+`prod_map_pentCoeff`, `∏_k α_k^{o_k} = (-1)^{∑_k (j_k - 1) o_k}`.
+
+The pentagonal recurrence itself is `partCount_rec`, derived from
+`partSeries_mul_pentagonalSeries`: the generating series of `p` is the reciprocal of
+`∏_m (1 - x^m)`, which is Mathlib's `PowerSeries.pentagonalSeries`. That product identity is
+Euler's factorization `∏_m (1 + x^m + x^{2m} + ⋯)(1 - x^m) = 1` of the partition generating
+function, with Mathlib's pentagonal number theorem for the other side.
+-/
+
+section Partitions
+
+open scoped PowerSeries PowerSeries.WithPiTopology
+
+/-- The paper's `α` for the partition application: minus the `i`-th coefficient of the
+pentagonal series `∑_{j ∈ ℤ} (-1)^j x^{j(3j-1)/2}`. -/
+noncomputable def pentCoeff (i : ℕ) : ℤ := -PowerSeries.coeff i (PowerSeries.pentagonalSeries ℤ)
+
+/-- The paper's index `j_k` of a generalized pentagonal part `k`: the unique `j ≥ 1` with
+`k = j(3j-1)/2` or `k = j(3j+1)/2`. -/
+noncomputable def pentIdx (k : ℕ) : ℕ := (Function.invFun pentagonal k).natAbs
+
+theorem pentIdx_pentagonal (j : ℤ) : pentIdx (pentagonal j) = j.natAbs := by
+  rw [pentIdx, Function.leftInverse_invFun pentagonal_injective j]
+
+theorem pentCoeff_pentagonal (j : ℤ) :
+    pentCoeff (pentagonal j) = -(-1 : ℤ) ^ j.natAbs := by
+  rw [pentCoeff, PowerSeries.coeff_pentagonalSeries_pentagonal, Int.coe_negOnePow]
+
+theorem pentCoeff_eq_zero_of_notMem {i : ℕ} (h : i ∉ Set.range pentagonal) :
+    pentCoeff i = 0 := by
+  rw [pentCoeff, PowerSeries.coeff_pentagonalSeries_eq_zero ℤ h, neg_zero]
+
+/-- `α` at a nonzero generalized pentagonal number is the sign `(-1)^(j-1)` of its index. -/
+theorem pentCoeff_pentagonal_sign {j : ℤ} (hj : j ≠ 0) :
+    pentCoeff (pentagonal j) = (-1) ^ (j.natAbs - 1) := by
+  rw [pentCoeff_pentagonal]
+  obtain ⟨t, ht⟩ : ∃ t, j.natAbs = t + 1 :=
+    ⟨j.natAbs - 1, by have := Int.natAbs_ne_zero.mpr hj; omega⟩
+  rw [ht, Nat.add_sub_cancel, pow_succ]
+  ring
+
+/-- `α_k = (-1)^(j_k - 1)`, the paper's sign, for a nonzero generalized pentagonal `k`. -/
+theorem pentCoeff_eq_sign {k : ℕ} (hk : k ∈ Set.range pentagonal) (hk0 : k ≠ 0) :
+    pentCoeff k = (-1) ^ (pentIdx k - 1) := by
+  obtain ⟨j, rfl⟩ := hk
+  have hj : j ≠ 0 := by
+    rintro rfl
+    exact hk0 (by decide)
+  rw [pentCoeff_pentagonal_sign hj, pentIdx_pentagonal]
+
+/-! ### The coefficient sequence in the paper's form -/
+
+/-- `α` and `j_·` in the paper's form: if `2i = j(3j-1)` or `2i = j(3j+1)` for some
+`j ≥ 1` -- that is, if `i` is the generalized pentagonal number of index `j` -- then
+`j_i = j` and `α_i = (-1)^(j-1)`. -/
+theorem pentIdx_pentCoeff_of_two_mul {i j : ℕ} (hj : 1 ≤ j)
+    (h : 2 * i = j * (3 * j - 1) ∨ 2 * i = j * (3 * j + 1)) :
+    pentIdx i = j ∧ pentCoeff i = (-1) ^ (j - 1) := by
+  have key : ∃ k : ℤ, k.natAbs = j ∧ pentagonal k = i := by
+    rcases h with h | h
+    · have h1 : (1 : ℕ) ≤ 3 * j := by omega
+      zify [h1] at h
+      refine ⟨(j : ℤ), Int.natAbs_natCast j, ?_⟩
+      have h2 := two_mul_natCast_pentagonal (j : ℤ)
+      have h3 : (pentagonal (j : ℤ) : ℤ) = (i : ℤ) :=
+        mul_left_cancel₀ (show (2:ℤ) ≠ 0 by norm_num) (by linear_combination h2 - h)
+      exact_mod_cast h3
+    · refine ⟨-(j : ℤ), by simp, ?_⟩
+      zify at h
+      have h2 := two_mul_natCast_pentagonal_neg (j : ℤ)
+      have h3 : (pentagonal (-(j : ℤ)) : ℤ) = (i : ℤ) :=
+        mul_left_cancel₀ (show (2:ℤ) ≠ 0 by norm_num) (by linear_combination h2 - h)
+      exact_mod_cast h3
+  obtain ⟨k, hk, rfl⟩ := key
+  have hk0 : k ≠ 0 := by
+    rintro rfl
+    simp at hk
+    omega
+  exact ⟨by rw [pentIdx_pentagonal, hk], by rw [pentCoeff_pentagonal_sign hk0, hk]⟩
+
+/-- Every generalized pentagonal number is at least its own index in absolute value; this
+turns "`i` is not generalized pentagonal" into a finite check. -/
+theorem abs_le_pentagonal (j : ℤ) : |j| ≤ (pentagonal j : ℤ) := by
+  have h := two_mul_natCast_pentagonal j
+  rcases abs_cases j with ⟨habs, hj⟩ | ⟨habs, hj⟩
+  · rw [habs]
+    rcases eq_or_lt_of_le hj with h0 | h1
+    · rw [← h0] at h ⊢
+      omega
+    · nlinarith [mul_nonneg (show (0:ℤ) ≤ j by linarith) (show (0:ℤ) ≤ j - 1 by linarith)]
+  · rw [habs]
+    nlinarith [mul_nonneg (show (0:ℤ) ≤ -j by linarith) (show (0:ℤ) ≤ -(3 * j + 1) by linarith)]
+
+theorem notMem_range_pentagonal {i : ℕ}
+    (h : ∀ j : ℤ, -(i : ℤ) ≤ j → j ≤ (i : ℤ) → pentagonal j ≠ i) :
+    i ∉ Set.range pentagonal := by
+  rintro ⟨j, hj⟩
+  have hb := abs_le_pentagonal j
+  rw [hj, abs_le] at hb
+  exact h j hb.1 hb.2 hj
+
+/-! ### The generating series -/
+
+/-- The generating series `∑ p(n) x^n` of the partition function. -/
+noncomputable def partSeries : PowerSeries ℤ := Nat.Partition.genFun fun _ _ => (1 : ℤ)
+
+@[simp] theorem coeff_partSeries (n : ℕ) :
+    PowerSeries.coeff n partSeries = (Fintype.card n.Partition : ℤ) := by
+  rw [partSeries, Nat.Partition.coeff_genFun]
+  simp [Finsupp.prod]
+
+/-- Each Euler factor `1 + x^m + x^{2m} + ⋯` is inverse to `1 - x^m`. -/
+private theorem one_add_tsum_mul_one_sub (m : ℕ) (hm : m ≠ 0) :
+    ((1 : PowerSeries ℤ) + ∑' j : ℕ, PowerSeries.X ^ (m * (j + 1))) *
+      (1 - PowerSeries.X ^ m) = 1 := by
+  have hc : ((PowerSeries.X : PowerSeries ℤ) ^ m).constantCoeff = 0 := by
+    rw [map_pow, PowerSeries.constantCoeff_X, zero_pow hm]
+  have hs : Summable fun i : ℕ => ((PowerSeries.X : PowerSeries ℤ) ^ m) ^ i :=
+    PowerSeries.WithPiTopology.summable_pow_of_constantCoeff_eq_zero hc
+  have hgeo :=
+    PowerSeries.WithPiTopology.tsum_pow_mul_one_sub_of_constantCoeff_eq_zero hc
+  have hsplit : ∑' i : ℕ, ((PowerSeries.X : PowerSeries ℤ) ^ m) ^ i
+      = 1 + ∑' j : ℕ, (PowerSeries.X : PowerSeries ℤ) ^ (m * (j + 1)) := by
+    rw [tsum_eq_zero_add' ((summable_nat_add_iff 1).2 hs), pow_zero]
+    exact congrArg (fun z => 1 + z) (tsum_congr fun j => by rw [← pow_mul])
+  rw [← hsplit]
+  exact hgeo
+
+/-- **Euler's pentagonal number theorem**, in the form the recurrence needs: the
+generating series of `p` is the reciprocal of `∏ (1 - x^m)`. -/
+theorem partSeries_mul_pentagonalSeries :
+    partSeries * PowerSeries.pentagonalSeries ℤ = 1 := by
+  rw [partSeries]
+  -- Euler's product, factor by factor: `∏ (1 + x^m + x^{2m} + ⋯)(1 - x^m) = ∏ 1`.
+  -- The type is written out so that the `1 • _` of `hasProd_genFun` is elaborated here,
+  -- where `one_smul` applies to it.
+  have h0 : HasProd (fun i : ℕ => ((1 : PowerSeries ℤ) + ∑' j : ℕ,
+        (1 : ℤ) • (PowerSeries.X : PowerSeries ℤ) ^ ((i + 1) * (j + 1))) *
+        (1 - (PowerSeries.X : PowerSeries ℤ) ^ (i + 1)))
+      (Nat.Partition.genFun (fun _ _ => (1 : ℤ)) * PowerSeries.pentagonalSeries ℤ) :=
+    (Nat.Partition.hasProd_genFun (fun _ _ => (1 : ℤ))).mul
+      (PowerSeries.WithPiTopology.hasProd_one_sub_X_pow ℤ)
+  rw [show (fun i : ℕ => ((1 : PowerSeries ℤ) + ∑' j : ℕ,
+        (1 : ℤ) • (PowerSeries.X : PowerSeries ℤ) ^ ((i + 1) * (j + 1))) *
+        (1 - (PowerSeries.X : PowerSeries ℤ) ^ (i + 1)))
+      = fun _ : ℕ => (1 : PowerSeries ℤ) from
+    funext fun i => by
+      rw [tsum_congr fun j =>
+        one_smul ℤ ((PowerSeries.X : PowerSeries ℤ) ^ ((i + 1) * (j + 1)))]
+      exact one_add_tsum_mul_one_sub (i + 1) (Nat.succ_ne_zero i)] at h0
+  exact h0.unique hasProd_one
+
+theorem coeff_zero_pentagonalSeries : PowerSeries.coeff 0 (PowerSeries.pentagonalSeries ℤ) = 1 := by
+  have h := PowerSeries.coeff_pentagonalSeries_pentagonal ℤ 0
+  rw [show pentagonal 0 = 0 from by decide] at h
+  simpa using h
+
+/-- Euler's pentagonal recurrence in the shape of theorem 2 (infinite order, homogeneous):
+`p(n+1) = ∑_{i=1}^{n+1} α_i p(n+1-i)`. -/
+theorem partCount_rec (n : ℕ) :
+    (Fintype.card (n + 1).Partition : ℤ)
+      = ∑ i ∈ range (n + 1), pentCoeff (i + 1) * (Fintype.card (n - i).Partition : ℤ) := by
+  have h0 : PowerSeries.coeff (n + 1) (partSeries * PowerSeries.pentagonalSeries ℤ) = 0 := by
+    rw [partSeries_mul_pentagonalSeries]
+    simp
+  rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+    Finset.sum_range_succ, Nat.sub_self, coeff_zero_pentagonalSeries, mul_one] at h0
+  have hrec : (Fintype.card (n + 1).Partition : ℤ)
+      = ∑ k ∈ range (n + 1),
+          (Fintype.card k.Partition : ℤ) * pentCoeff (n + 1 - k) := by
+    have hneg : ∑ k ∈ range (n + 1),
+          (Fintype.card k.Partition : ℤ) * pentCoeff (n + 1 - k)
+        = -∑ k ∈ range (n + 1), PowerSeries.coeff k partSeries *
+            PowerSeries.coeff (n + 1 - k) (PowerSeries.pentagonalSeries ℤ) := by
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      rw [coeff_partSeries, pentCoeff]
+      ring
+    rw [hneg, ← coeff_partSeries]
+    linarith [h0]
+  rw [hrec, ← Finset.sum_range_reflect]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [mem_range] at hi
+  rw [show n + 1 - 1 - i = n - i from by omega, show n + 1 - (n - i) = i + 1 from by omega,
+    mul_comm]
+
+/-- **The partition function is a Manaian** (the paper's partition application):
+`p(n) = Man(n, α)` for the pentagonal `α`. -/
+theorem partCount_eq_man (n : ℕ) :
+    (Fintype.card n.Partition : ℤ) = man pentCoeff n := by
+  have key := thm_homogeneous_infinite pentCoeff
+    (fun m => (Fintype.card m.Partition : ℤ)) (fun m => partCount_rec m) n
+  rw [key, show Fintype.card (Nat.Partition 0) = 1 from Fintype.card_unique]
+  simp
+
+/-! ### The occurrence-set form: a signed multinomial sum -/
+
+theorem prod_map_pow_eq_pow_sum {a : R} (m : Multiset ℕ) (g : ℕ → ℕ) :
+    (m.map fun k => a ^ g k).prod = a ^ (m.map g).sum := by
+  refine Multiset.induction_on m (by simp) ?_
+  intro b s ih
+  simp [ih, pow_add]
+
+/-- The paper's `∏_k α_k^{o_k} = (-1)^{∑_k (j_k - 1) o_k}` for an occurrence vector
+supported on the generalized pentagonal numbers. -/
+theorem prod_map_pentCoeff {n : ℕ} (π : n.Partition)
+    (h : ∀ k ∈ π.parts, k ∈ Set.range pentagonal) :
+    (π.parts.map pentCoeff).prod = (-1) ^ (π.parts.map fun k => pentIdx k - 1).sum := by
+  rw [show π.parts.map pentCoeff = π.parts.map (fun k => (-1 : ℤ) ^ (pentIdx k - 1)) from
+    Multiset.map_congr rfl fun k hk => pentCoeff_eq_sign (h k hk) (π.parts_pos hk).ne']
+  exact prod_map_pow_eq_pow_sum _ _
+
+/-- An occurrence vector with a part that is not generalized pentagonal contributes `0`. -/
+theorem prod_map_pentCoeff_eq_zero {n : ℕ} (π : n.Partition) {k : ℕ} (hk : k ∈ π.parts)
+    (h : k ∉ Set.range pentagonal) : (π.parts.map pentCoeff).prod = 0 :=
+  Multiset.prod_eq_zero (Multiset.mem_map.2 ⟨k, hk, pentCoeff_eq_zero_of_notMem h⟩)
+
+/-- Lemma 4 applied to the partition function: `p(n) = ∑_{o ∈ OS(n)} binom(Σ o, o) ∏ α_k^{o_k}`. -/
+theorem partCount_eq_sum_partitions (n : ℕ) :
+    (Fintype.card n.Partition : ℤ)
+      = ∑ π : n.Partition, (occMultinomial π : ℤ) * (π.parts.map pentCoeff).prod := by
+  rw [partCount_eq_man, man_eq_sum_partitions]
+
+open Classical in
+/-- The summand of the occurrence-set form: only the partitions of `n` into generalized
+pentagonal parts contribute, and there the coefficient product is the sign
+`(-1)^{∑ (j_k - 1) o_k}`. -/
+theorem occ_term_pentCoeff {n : ℕ} (π : n.Partition) :
+    (occMultinomial π : ℤ) * (π.parts.map pentCoeff).prod
+      = if ∀ k ∈ π.parts, k ∈ Set.range pentagonal then
+          (occMultinomial π : ℤ) * (-1) ^ (π.parts.map fun k => pentIdx k - 1).sum
+        else 0 := by
+  split_ifs with h
+  · rw [prod_map_pentCoeff π h]
+  · push Not at h
+    obtain ⟨k, hk, hk'⟩ := h
+    rw [prod_map_pentCoeff_eq_zero π hk hk', mul_zero]
+
+/-! ### The table and the illustration `n = 5` of the paper -/
+
+theorem pentCoeff_one : pentCoeff 1 = 1 := by
+  simpa using (pentIdx_pentCoeff_of_two_mul (i := 1) (j := 1) (by norm_num) (by norm_num)).2
+
+theorem pentCoeff_two : pentCoeff 2 = 1 := by
+  simpa using (pentIdx_pentCoeff_of_two_mul (i := 2) (j := 1) (by norm_num) (by norm_num)).2
+
+theorem pentCoeff_three : pentCoeff 3 = 0 := by
+  refine pentCoeff_eq_zero_of_notMem (notMem_range_pentagonal ?_)
+  intro j h1 h2
+  norm_num at h1 h2
+  interval_cases j <;> decide
+
+theorem pentCoeff_four : pentCoeff 4 = 0 := by
+  refine pentCoeff_eq_zero_of_notMem (notMem_range_pentagonal ?_)
+  intro j h1 h2
+  norm_num at h1 h2
+  interval_cases j <;> decide
+
+theorem pentCoeff_five : pentCoeff 5 = -1 := by
+  simpa using (pentIdx_pentCoeff_of_two_mul (i := 5) (j := 2) (by norm_num) (by norm_num)).2
+
+/-- The table of the paper's partition subsection: the index `j_k` and the coefficient
+`α_k = (-1)^(j_k - 1)` of the first generalized pentagonal numbers
+
+```
+  k    | 1  2  5  7  12  15  22  26
+  j_k  | 1  1  2  2   3   3   4   4
+  α_k  | 1  1 -1 -1   1   1  -1  -1
+```
+-/
+theorem pentIdx_pentCoeff_table :
+    (pentIdx 1 = 1 ∧ pentCoeff 1 = 1) ∧ (pentIdx 2 = 1 ∧ pentCoeff 2 = 1) ∧
+      (pentIdx 5 = 2 ∧ pentCoeff 5 = -1) ∧ (pentIdx 7 = 2 ∧ pentCoeff 7 = -1) ∧
+      (pentIdx 12 = 3 ∧ pentCoeff 12 = 1) ∧ (pentIdx 15 = 3 ∧ pentCoeff 15 = 1) ∧
+      (pentIdx 22 = 4 ∧ pentCoeff 22 = -1) ∧ (pentIdx 26 = 4 ∧ pentCoeff 26 = -1) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simpa using pentIdx_pentCoeff_of_two_mul (i := 1) (j := 1) (by norm_num) (by norm_num)
+  · simpa using pentIdx_pentCoeff_of_two_mul (i := 2) (j := 1) (by norm_num) (by norm_num)
+  · simpa using pentIdx_pentCoeff_of_two_mul (i := 5) (j := 2) (by norm_num) (by norm_num)
+  · simpa using pentIdx_pentCoeff_of_two_mul (i := 7) (j := 2) (by norm_num) (by norm_num)
+  · simpa using pentIdx_pentCoeff_of_two_mul (i := 12) (j := 3) (by norm_num) (by norm_num)
+  · simpa using pentIdx_pentCoeff_of_two_mul (i := 15) (j := 3) (by norm_num) (by norm_num)
+  · simpa using pentIdx_pentCoeff_of_two_mul (i := 22) (j := 4) (by norm_num) (by norm_num)
+  · simpa using pentIdx_pentCoeff_of_two_mul (i := 26) (j := 4) (by norm_num) (by norm_num)
+
+theorem man_pentCoeff_five : man pentCoeff 5 = 7 := by
+  have h1 : man pentCoeff 1 = 1 := by
+    rw [man_succ]
+    norm_num [pentCoeff_one]
+  have h2 : man pentCoeff 2 = 2 := by
+    rw [man_succ]
+    norm_num [Finset.sum_range_succ, h1, pentCoeff_one, pentCoeff_two]
+  have h3 : man pentCoeff 3 = 3 := by
+    rw [man_succ]
+    norm_num [Finset.sum_range_succ, h1, h2, pentCoeff_one, pentCoeff_two, pentCoeff_three]
+  have h4 : man pentCoeff 4 = 5 := by
+    rw [man_succ]
+    norm_num [Finset.sum_range_succ, h1, h2, h3, pentCoeff_one, pentCoeff_two, pentCoeff_three,
+      pentCoeff_four]
+  rw [man_succ]
+  norm_num [Finset.sum_range_succ, h1, h2, h3, h4, pentCoeff_one, pentCoeff_two, pentCoeff_three,
+    pentCoeff_four, pentCoeff_five]
+
+/-- The paper's illustration: `p(5) = 7`, through the Manaian of the pentagonal `α`. -/
+theorem card_partition_five : Fintype.card (Nat.Partition 5) = 7 := by
+  have h := partCount_eq_man 5
+  rw [man_pentCoeff_five] at h
+  exact_mod_cast h
+
+end Partitions
 
 end Manaian

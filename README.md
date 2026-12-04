@@ -10,7 +10,8 @@ The paper introduces the **Manaian** `Man(n, α)`, a purely recursive function o
 coefficient sequence, and uses it to express linear recursive sequences —
 homogeneous and non-homogeneous, of finite and of infinite order, and with variable
 coefficients — in terms of multinomials over occurrence sets. New identities for the
-Bernoulli numbers and for the Lucas sequences of the first and second kind follow.
+Bernoulli numbers, for the partition function and for the Lucas sequences of the first and
+second kind follow.
 
 ## Contents
 
@@ -66,7 +67,7 @@ Reproduce that audit with:
 lake env lean AxiomAudit.lean
 ```
 
-It prints the axiom dependencies of all 33 results. None carries `sorryAx`.
+It prints the axiom dependencies of all 43 results. None carries `sorryAx`.
 `axioms.log` is the committed output of that run. CI runs this same audit on every push
 and fails the build if any result depends on `sorryAx` or on any axiom outside the three
 above, so a green badge now means something.
@@ -78,8 +79,9 @@ its occurrence-set form; the
 closed form of the order-2 Manaian; Fibonacci; the Lucas sequences `U_n` and `V_n` as
 Manaians; the closed forms of `U_n` and `V_n`, with the Lucas, Pell and Pell–Lucas
 specializations; the characteristic-polynomial identities including the double root;
-the Bernoulli identity `B_n = n! · Man(n, α)` with `α_i = −1/(i+1)!`; and the addition
-formula for `Man(n + m, α)`.
+the Bernoulli identity `B_n = n! · Man(n, α)` with `α_i = −1/(i+1)!`; the partition
+identity `p(n) = Man(n, α)` for the pentagonal `α`, with its occurrence-set form; and the
+addition formula for `Man(n + m, α)`.
 
 **Every statement of the paper is formalized**, including both finite-order (`length p`)
 variants: `man_trunc_eq_sum_partitions` for the occurrence-set form over `OS(n, p)`, and
@@ -112,6 +114,19 @@ also what a formal statement needs: the paper's `binom(n−1−k,k−1)` is mean
 One route differs from the paper's: `bernoulli_eq_man` proves the Bernoulli identity
 by induction on the recurrence rather than through the occurrence-set derivation of
 the paper. The statement is the same; the derivation is not the one verified.
+
+The partition application rests on Mathlib's pentagonal number theorem
+(`PowerSeries.pentagonalSeries`), but not on it alone: Mathlib's partition generating
+function `Nat.Partition.genFun` leaves "when `f(i, c) = 1`, this is the generating function
+for the partition function `p(n)`" as a TODO, so the missing link —
+`partSeries_mul_pentagonalSeries`, that `∑ p(n) xⁿ` is the reciprocal of `∏ (1 - xᵐ)` — is
+proved here, by multiplying Euler's two infinite products factor by factor. From it
+`partCount_rec` extracts the pentagonal recurrence in the shape Theorem 2 wants, and
+`partCount_eq_man` is the identity. The paper's sign is `prod_map_pentCoeff`:
+`∏ α_k^{o_k} = (-1)^{∑ (j_k - 1) o_k}`, where `j_k` is the index of the generalized
+pentagonal part `k` (`pentIdx`), tabulated for `k = 1, 2, 5, 7, 12, 15, 22, 26` in
+`pentIdx_pentCoeff_table`. `card_partition_five` runs the paper's illustration through the
+formal chain and gets `p(5) = 7`.
 
 ## Conventions
 

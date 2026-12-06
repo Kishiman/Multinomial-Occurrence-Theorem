@@ -423,7 +423,7 @@ lemma~\ref{defintion-lemma-path} into lemma~\ref{lemma-man-os}.
 
 
 \newpage
-\begin{theorem}    
+\begin{theorem}\label{theorem-finite-homogeneous}
 for any $u(n)$ Linear homogeneous recursive series with constant coefficients of the $p^{th}$ defined as:\\
 \begin{align*}
 u(n)= \left\{ \begin{array}{l l}
@@ -1380,6 +1380,135 @@ for $n \geq 1$
 
 
 
+\subsection{Recursive Series of $p^{th}$ order}\label{applications-order-p}
+nothing in the second-order subsection above depends on the order being $2$: it is
+theorem~\ref{theorem-finite-homogeneous} and lemma~\ref{lemma-man-os} at $p=2$, and both
+hold at every order. This subsection takes them to $p \geq 3$, where the occurrence set
+$OS(n,p)$, used so far only at $p=2$, carries the whole computation.
+
+\subsubsection{The Manaian of $p^{th}$ order}
+for $o \in OS(n,p)$ the first entry is determined by the others,
+$o_1=n-\sum_{k=2}^{p}k \cdot o_k$, and the number of parts is
+$\sum o=n-\sum_{k=2}^{p}(k-1)o_k$. With the abbreviation of the multinomial introduced at
+the start of this section, whose first entry is the remainder
+$\sum o-o_2-\cdots-o_p=o_1$, lemma~\ref{lemma-man-os} becomes a sum over the free entries
+$o_2,\cdots,o_p$ alone:
+\begin{equation}\label{order-p-manaian}
+Man(n,\alpha)=\sum_{\substack{o_2,\cdots,o_p \geq 0\\ \sum_{k=2}^{p}k \cdot o_k \leq n}} \binom{n-\sum_{k=2}^{p}(k-1)o_k}{o_2,\cdots,o_p}\alpha_1^{\,n-\sum_{k=2}^{p}k \cdot o_k}\prod_{k=2}^{p}\alpha_k^{o_k}
+\end{equation}
+at $p=2$ the sum has the single index $o_2=k$ and equation~\eqref{order-p-manaian} is the
+Manaian of $2^{nd}$ order above, $\sum_{k}\binom{n-k}{k}\alpha_1^{n-2k}\alpha_2^{k}$. When
+$\alpha_1=0$ the power $\alpha_1^{o_1}$ vanishes unless $o_1=0$, and the sum runs only
+over the $o$ with $\sum_{k=2}^{p}k \cdot o_k=n$.
+
+\subsubsection{The $p$-bonacci numbers}
+the $p$-bonacci numbers $F^{(p)}$ are defined by $p-1$ zeros followed by a one, each later
+term being the sum of the $p$ before it:
+\begin{align*}
+F^{(p)}(n)= \left\{ \begin{array}{l l}
+    0 & {,0 \leq n \leq p-2.} \\
+    1 & {,n=p-1.} \\
+    \sum_{i=1}^{p}F^{(p)}(n-i) & {,n \geq p.}
+\end{array} \right.
+\end{align*}
+$p=2$ gives the Fibonacci numbers, $p=3$ the tribonacci numbers $0,0,1,1,2,4,7,13,24$ and
+$p=4$ the tetranacci numbers $0,0,0,1,1,2,4,8,15,29$. Here $\alpha=(1,\cdots,1)$ of length
+$p$, and in theorem~\ref{theorem-finite-homogeneous} only the initial value $u_{p-1}=1$ is
+non-zero, so for $n \geq p$
+\begin{align*}
+F^{(p)}(n)&=\sum_{j=1}^{p}Man(n-j-(p-1),\alpha) \cdot \alpha_j=Man(n-p+1,\alpha)\\
+\end{align*}
+the last step being definition~\eqref{definition-manaian-recursive-p} at $n-p+1>0$; at
+$n=p-1$ the identity reads $1=Man(0,\alpha)$ and holds as well. Every coefficient is $1$,
+so equation~\eqref{order-p-manaian} leaves only the multinomials:
+\begin{equation}\label{p-bonacci-manaian}
+F^{(p)}(n)=\sum_{\substack{o_2,\cdots,o_p \geq 0\\ \sum_{k=2}^{p}k \cdot o_k \leq n-p+1}} \binom{n-p+1-\sum_{k=2}^{p}(k-1)o_k}{o_2,\cdots,o_p} \qquad ,n \geq p-1
+\end{equation}
+which is Lucas's expression $Fib(n)=\sum_{k}\binom{n-1-k}{k}$ at $p=2$. For the
+tribonacci numbers it is the double sum
+\begin{align*}
+F^{(3)}(n)&=\sum_{\substack{o_2,o_3 \geq 0\\ 2o_2+3o_3 \leq n-2}} \binom{n-2-o_2-2o_3}{o_2,o_3}\\
+\end{align*}
+the combinatorial content is visible without computation:
+$Man(m,(1,\cdots,1))$ counts the compositions of $m$ into parts at most $p$, and the
+multinomial counts the compositions with a given number $o_k$ of parts $k$. For $m=4$
+table~\ref{table-os-4} gives both orders at once. At $p=3$ its row $4$ is excluded and
+the remaining fibre sizes give $Man(4,(1,1,1))=1+2+3+1=7=F^{(3)}(6)$; at $p=4$ every
+row counts, and $Man(4,(1,1,1,1))=8=F^{(4)}(7)$ is the total $2^{3}$ of the table. In
+general $Man(m,(1,\cdots,1))=2^{m-1}$ as soon as $p \geq m \geq 1$, every composition of
+$m$ then being allowed.
+
+the finite-order form of lemma~\ref{lemma-man-addition} gives the $p$-bonacci numbers an
+addition formula. Its double sum runs over the pairs $i,j \geq 1$ with $i+j \leq p$, and
+every $\alpha_{i+j}$ is $1$:
+\begin{align*}
+Man(n+m,\alpha)&=Man(n,\alpha) \cdot Man(m,\alpha)+\sum_{\substack{i,j \geq 1\\ i+j \leq p}}Man(n-i,\alpha) \cdot Man(m-j,\alpha)\\
+\end{align*}
+at $p=2$ this is equation~\eqref{order2-addition} at $\alpha=(1,1)$; at $p=3$ the sum has
+the three pairs $(1,1),(1,2),(2,1)$, and at $n=m=3$, with $Man(\cdot,(1,1,1))=1,1,2,4$
+for the arguments $0,1,2,3$,
+\begin{align*}
+Man(6,(1,1,1))&=4^{2}+2^{2}+2 \cdot 2 \cdot 1=24=F^{(3)}(8)\\
+\end{align*}
+
+\subsubsection{Other sequences of $3^{rd}$ order}
+the same two steps apply to any recurrence of order $3$. When some $\alpha_k$ vanish,
+equation~\eqref{order-p-manaian} drops every occurrence that uses the part $k$, and the
+closed forms shorten accordingly.
+
+\textbf{Narayana's cows sequence} $N(n)=N(n-1)+N(n-3)$ with $N(0)=N(1)=N(2)=1$ has
+$\alpha=(1,0,1)$, and its initial values are those of the Manaian itself:
+$Man(0,\alpha)=1$, $Man(1,\alpha)=\alpha_1=1$ and $Man(2,\alpha)=\alpha_1^{2}+\alpha_2=1$.
+Hence $N(n)=Man(n,(1,0,1))$, and with $o_2=0$ and $o_3=k$
+\begin{align*}
+N(n)&=\sum_{k=0}^{\lfloor n/3 \rfloor}\binom{n-2k}{k}\\
+\end{align*}
+the order-$3$ analogue of Lucas's sum, with $n-2k$ in place of $n-k$.
+
+\textbf{The Padovan sequence} $P(n)=P(n-2)+P(n-3)$ with $P(0)=P(1)=P(2)=1$ has
+$\alpha=(0,1,1)$, whose Manaian runs $1,0,1,1,1,2,2,3,4,\cdots$; it is the Padovan
+sequence shifted by two places, $P(n)=Man(n+2,(0,1,1))$, as both satisfy the same
+recurrence and agree at $n=0,1,2$. Since $\alpha_1=0$, only the partitions of $n+2$ into
+parts $2$ and $3$ contribute:
+\begin{align*}
+P(n)&=\sum_{\substack{a,b \geq 0\\ 2a+3b=n+2}}\binom{a+b}{a}\\
+\end{align*}
+
+\textbf{The Perrin sequence} $R(n)=R(n-2)+R(n-3)$ with $R(0)=3$, $R(1)=0$, $R(2)=2$ has
+the same $\alpha=(0,1,1)$ but initial values that are not those of a Manaian, so
+theorem~\ref{theorem-finite-homogeneous} has two non-zero initial values to carry, as it
+had for $V_n$ at order $2$. Writing $M(n)=Man(n,(0,1,1))$, its double sum has
+the terms $k=0$ (only $j=3$) and $k=2$ ($j=1,2,3$); the latter is
+$\alpha_2M(n-4)+\alpha_3M(n-5)=M(n-2)$ by the recurrence, and so for $n \geq 3$
+\begin{align*}
+R(n)&=3 \cdot M(n-3)+2 \cdot M(n-2)\\
+\end{align*}
+e.g. $R(5)=3 \cdot M(2)+2 \cdot M(3)=3+2=5$. The Perrin numbers are also the power sums
+of the three roots of $X^{3}-X-1$, so equation~\eqref{girard-waring} of
+section~\ref{applications-reciprocal} gives them a second closed form over the same
+occurrences, $R(n)=n\sum_{2a+3b=n}\frac{1}{a+b}\binom{a+b}{a}$ for $n \geq 1$.
+
+\begin{table}[H]
+\centering
+\caption{Sequences of order $3$ and $4$ as Manaians. $M(n)$ abbreviates $Man(n,\alpha)$
+for the $\alpha$ of the row; every closed form is equation~\eqref{order-p-manaian} with the
+vanishing $\alpha_k$ removed.}
+\label{table-order-p}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{lllll}
+\toprule
+sequence & $\alpha$ & initial values & as a Manaian & first terms\\
+\midrule
+tribonacci  & $(1,1,1)$   & $0,0,1$   & $M(n-2)$           & $0,0,1,1,2,4,7,13,24$\\
+tetranacci  & $(1,1,1,1)$ & $0,0,0,1$ & $M(n-3)$           & $0,0,0,1,1,2,4,8,15$\\
+Narayana    & $(1,0,1)$   & $1,1,1$   & $M(n)$             & $1,1,1,2,3,4,6,9,13$\\
+Padovan     & $(0,1,1)$   & $1,1,1$   & $M(n+2)$           & $1,1,1,2,2,3,4,5,7$\\
+Perrin      & $(0,1,1)$   & $3,0,2$   & $3M(n-3)+2M(n-2)$  & $3,0,2,3,2,5,5,7,10$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \newpage
 \section{Applications of variable coefficients}\label{applications-variable}
 \subsection{Bernoulli numbers}
@@ -2227,13 +2356,23 @@ axioms of Lean's logic (\texttt{propext}, \texttt{Classical.choice},
       form~\eqref{order2-addition} with its Fibonacci case, Honsberger's
       identity; the addition formula~\eqref{bernoulli-addition} for the
       Bernoulli numbers, in the reindexed form stated there; and the addition
-      formula~\eqref{partition-addition} for the partition function.
+      formula~\eqref{partition-addition} for the partition function;
+\item the $p$-bonacci numbers of subsection~\ref{applications-order-p}:
+      $F^{(p)}(n)=Man(n-p+1,(1,\cdots,1))$ for every $p \geq 1$, its closed
+      form as a sum of multinomials over $OS(n-p+1,p)$, the value $2^{m-1}$ of
+      $Man(m,(1,\cdots,1))$ for $p \geq m \geq 1$, the $p$-bonacci addition
+      formula, and the tribonacci values $Man(4,(1,1,1))=7$ and
+      $Man(6,(1,1,1))=24$ used there.
 \end{itemize}
 The remaining results carry no machine guarantee. Not formalized are the
 addition formula for the Lucas sequences $U_n$ stated after
 equation~\eqref{order2-addition}, which is that equation read through the
 formalized identity $U_n=Man(n-1,(p,-q))$ but is not itself stated in the
-development;
+development; the change of variables in
+equations~\eqref{order-p-manaian} and~\eqref{p-bonacci-manaian} that eliminates
+$o_1$ and sums over $o_2,\cdots,o_p$ alone, the sum over $OS(n,p)$ it starts
+from being formalized; and the Narayana, Padovan and Perrin forms of
+table~\ref{table-order-p};
 definition~\ref{definition-reciprocal} and
 propositions~\ref{proposition-man-gf} and~\ref{proposition-reciprocal}; the
 identities of section~\ref{applications-reciprocal}, namely
@@ -2292,7 +2431,11 @@ summand is non-zero. Were $Man(n-i)$ read as $Man(0)=1$ for $i>n$ rather than
 as $0$, the finite-order formula would be false.
 Equation~\eqref{bernoulli-manaian} is machine-checked, but by induction on the
 recurrence rather than along the occurrence-set derivation given above; the two
-routes agree on the result, and only the first is verified.
+routes agree on the result, and only the first is verified. The same holds for
+$F^{(p)}(n)=Man(n-p+1,(1,\cdots,1))$: it is proved by strong induction against
+definition~\eqref{definition-manaian-recursive-p} directly, not by instantiating
+theorem~\ref{theorem-finite-homogeneous}, whose double sum has a single
+surviving row when only one initial value is non-zero.
 
 Equation~\eqref{partition-manaian} is checked against Mathlib's pentagonal
 number theorem, though not against it alone: Mathlib's generating function for

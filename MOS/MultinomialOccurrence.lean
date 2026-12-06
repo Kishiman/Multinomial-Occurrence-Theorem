@@ -21,7 +21,7 @@ Conventions used throughout (they match the paper up to re-indexing):
 
 Status: every statement below is proved. There is no `sorry` in this file and no added
 axiom: `#print axioms` reports exactly `[propext, Classical.choice, Quot.sound]` --
-Lean's standard three -- for every one of the 43 results audited by `AxiomAudit.lean`,
+Lean's standard three -- for every one of the 49 results audited by `AxiomAudit.lean`,
 the counting lemma `card_paths_with_parts` (the paper's `|Occ⁻¹(o)| = binom(Σ o, o)`)
 and the `man_eq_sum_partitions` derived from it included.
 
@@ -1922,5 +1922,155 @@ theorem partCount_add (n m : ℕ) :
   exact man_add pentCoeff n m
 
 end AdditionApplications
+
+/-! ## 12. Sequences of order `p ≥ 3`: the `p`-bonacci numbers
+
+The paper's subsection on recursive series of `p`-th order. The coefficient sequence is
+`(1, …, 1)` of length `p`, modelled as `trunc p (fun _ => 1)`.
+
+`pbonacci_eq_man` is proved by strong induction directly against `manZ_rec`, rather than
+by instantiating `thm_homogeneous_order_p` as the paper does: with a single non-zero
+initial value the double sum of Theorem 1 has one surviving row, and the direct route
+avoids unpacking it. The statement is the paper's.
+
+The paper displays the closed form as a sum over the free entries `o_2, …, o_p`, with
+`o_1` eliminated through `∑ k o_k = n`. `pbonacci_eq_sum_partitions` is the same sum
+before that change of variables: one multinomial per partition of `n` into parts at
+most `p`, i.e. per element of `OS(n, p)`. -/
+
+section PBonacci
+
+/-- On arguments up to `p`, truncating the coefficient sequence at `p` changes nothing:
+`Man(m)` only reads `α_1, …, α_m`. -/
+theorem man_trunc_eq_of_le (p : ℕ) (α : ℕ → R) (m : ℕ) (hm : m ≤ p) :
+    man (trunc p α) m = man α m := by
+  induction m using Nat.strong_induction_on with
+  | _ m ih =>
+    cases m with
+    | zero => simp
+    | succ n =>
+      rw [man_succ, man_succ]
+      refine Finset.sum_congr rfl fun i hi => ?_
+      rw [mem_range] at hi
+      rw [trunc_of_le α (show i + 1 ≤ p by omega), ih (n - i) (by omega) (by omega)]
+
+/-- `Man(n + 1, (1, 1, …)) = 2^n`: with every coefficient `1` the Manaian counts all the
+compositions of `n + 1`. -/
+theorem man_one_succ (n : ℕ) : man (fun _ => (1 : R)) (n + 1) = 2 ^ n := by
+  induction n with
+  | zero =>
+    rw [man_succ]
+    simp
+  | succ n ih =>
+    have h := man_succ (fun _ => (1 : R)) (n + 1)
+    rw [Finset.sum_range_succ'] at h
+    simp only [one_mul, Nat.add_sub_add_right, Nat.sub_zero] at h
+    have e := man_succ (fun _ => (1 : R)) n
+    simp only [one_mul] at e
+    rw [← e, ih] at h
+    rw [h, pow_succ]
+    ring
+
+/-- **The `p`-bonacci numbers as Manaians**: if `u` has `p - 1` zeros followed by a one,
+and every later term is the sum of the `p` terms before it, then
+`u(m + p - 1) = Man(m, (1, …, 1))`. At `p = 2` this is `fib_eq_man`. -/
+theorem pbonacci_eq_man (p : ℕ) (hp : 1 ≤ p) (u : ℕ → R)
+    (h0 : ∀ n, n < p - 1 → u n = 0) (h1 : u (p - 1) = 1)
+    (hu : ∀ n, p ≤ n → u n = ∑ i ∈ range p, u (n - (i + 1))) :
+    ∀ m, u (m + (p - 1)) = man (trunc p (fun _ => (1 : R))) m := by
+  intro m
+  induction m using Nat.strong_induction_on with
+  | _ m ih =>
+    rcases Nat.eq_zero_or_pos m with rfl | hm
+    · rw [zero_add, h1, man_zero]
+    · rw [← manZ_natCast, manZ_rec p _ (m : ℤ) (by omega), hu (m + (p - 1)) (by omega)]
+      refine Finset.sum_congr rfl fun i hi => ?_
+      rw [mem_range] at hi
+      simp only [one_mul]
+      by_cases hi' : i + 1 ≤ m
+      · rw [show m + (p - 1) - (i + 1) = (m - (i + 1)) + (p - 1) by omega,
+          ih (m - (i + 1)) (by omega),
+          show (m : ℤ) - ((i : ℤ) + 1) = ((m - (i + 1) : ℕ) : ℤ) by omega, manZ_natCast]
+      · rw [h0 (m + (p - 1) - (i + 1)) (by omega),
+          manZ_of_neg _ (show (m : ℤ) - ((i : ℤ) + 1) < 0 by omega)]
+
+/-- **Closed form of the `p`-bonacci numbers**: `u(m + p - 1)` is the number of
+compositions of `m` into parts at most `p`, written as one multinomial per partition of
+`m` into such parts -- the paper's sum over `OS(m, p)` with every coefficient `1`. -/
+theorem pbonacci_eq_sum_partitions (p : ℕ) (hp : 1 ≤ p) (u : ℕ → R)
+    (h0 : ∀ n, n < p - 1 → u n = 0) (h1 : u (p - 1) = 1)
+    (hu : ∀ n, p ≤ n → u n = ∑ i ∈ range p, u (n - (i + 1))) (m : ℕ) :
+    u (m + (p - 1))
+      = ∑ π ∈ (Finset.univ : Finset m.Partition).filter (fun π => ∀ i ∈ π.parts, i ≤ p),
+          (occMultinomial π : R) := by
+  rw [pbonacci_eq_man p hp u h0 h1 hu m, man_trunc_eq_sum_partitions]
+  refine Finset.sum_congr rfl fun π _ => ?_
+  simp
+
+/-- Once `p ≥ n + 1` every composition of `n + 1` is allowed, and the `p`-bonacci
+Manaian is `2^n`: the paper's remark on the `n = 4` table, where `p = 4` gives the full
+`2^3 = 8`. -/
+theorem pbonacci_compositions (p n : ℕ) (hn : n + 1 ≤ p) :
+    man (trunc p (fun _ => (1 : R))) (n + 1) = 2 ^ n := by
+  rw [man_trunc_eq_of_le p _ (n + 1) hn, man_one_succ]
+
+/-- **Addition formula for the `p`-bonacci numbers**: `man_add_trunc` at `α = (1, …, 1)`,
+where every coefficient `α_{i+j}` of the double sum is `1`. -/
+theorem pbonacci_add (p n m : ℕ) :
+    man (trunc p (fun _ => (1 : R))) (n + m)
+      = man (trunc p (fun _ => (1 : R))) n * man (trunc p (fun _ => (1 : R))) m
+        + ∑ i ∈ Icc 1 p, ∑ j ∈ Icc 1 (p - i),
+            manZ (trunc p (fun _ => (1 : R))) ((n : ℤ) - i)
+              * manZ (trunc p (fun _ => (1 : R))) ((m : ℤ) - j) := by
+  rw [man_add_trunc]
+  simp only [one_mul]
+
+/-! ### The tribonacci values used in the paper -/
+
+/-- `Man(4, (1, 1, 1)) = 7 = F^{(3)}(6)`: the `n = 4` table with its row `4` removed. -/
+theorem tribonacci_four : man (trunc 3 (fun _ => (1 : R))) 4 = 7 := by
+  have h1 : man (trunc 3 (fun _ => (1 : R))) 1 = 1 := by
+    have := pbonacci_compositions (R := R) 3 0 (by norm_num)
+    norm_num at this
+    exact this
+  have h2 : man (trunc 3 (fun _ => (1 : R))) 2 = 2 := by
+    have := pbonacci_compositions (R := R) 3 1 (by norm_num)
+    norm_num at this
+    exact this
+  have h3 : man (trunc 3 (fun _ => (1 : R))) 3 = 4 := by
+    have := pbonacci_compositions (R := R) 3 2 (by norm_num)
+    norm_num at this
+    exact this
+  have r := man_trunc_rec 3 (fun _ => (1 : R)) 4 (by norm_num) (by norm_num)
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, one_mul,
+    Nat.reduceAdd, Nat.reduceSub] at r
+  rw [r, h3, h2, h1]
+  norm_num
+
+/-- `Man(6, (1, 1, 1)) = 24 = F^{(3)}(8)`, the value the paper's addition example reaches
+at `n = m = 3`. -/
+theorem tribonacci_six : man (trunc 3 (fun _ => (1 : R))) 6 = 24 := by
+  have h2 : man (trunc 3 (fun _ => (1 : R))) 2 = 2 := by
+    have := pbonacci_compositions (R := R) 3 1 (by norm_num)
+    norm_num at this
+    exact this
+  have h3 : man (trunc 3 (fun _ => (1 : R))) 3 = 4 := by
+    have := pbonacci_compositions (R := R) 3 2 (by norm_num)
+    norm_num at this
+    exact this
+  have h4 := tribonacci_four (R := R)
+  have r5 := man_trunc_rec 3 (fun _ => (1 : R)) 5 (by norm_num) (by norm_num)
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, one_mul,
+    Nat.reduceAdd, Nat.reduceSub] at r5
+  have h5 : man (trunc 3 (fun _ => (1 : R))) 5 = 13 := by
+    rw [r5, h4, h3, h2]
+    norm_num
+  have r6 := man_trunc_rec 3 (fun _ => (1 : R)) 6 (by norm_num) (by norm_num)
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, one_mul,
+    Nat.reduceAdd, Nat.reduceSub] at r6
+  rw [r6, h5, h4, h3]
+  norm_num
+
+end PBonacci
 
 end Manaian

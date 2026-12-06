@@ -174,7 +174,7 @@ it is the figure the subsection carries.
 
 ---
 
-## 4. $k$-bonacci: the literal generalisation of the Lucas observation
+## 4. $k$-bonacci: the literal generalisation of the Lucas observation — now added to the draft
 
 `OS(n,p)` is defined in §1 but only ever used at $p=2$. One line:
 
@@ -187,6 +187,39 @@ $(0,1,1)$, Narayana $(1,0,1)$ and Perrin follow by substitution.
 This is the subsection a reader expects immediately after the Fibonacci line and
 it is not there. **Classical** individually, but it is the cheapest way to show
 the machinery is not secretly about second-order recurrences.
+
+**As written into the draft.** A second subsection of the constant-coefficient
+section, *Recursive Series of $p^{th}$ order*, after the second-order one:
+
+- **The Manaian of order $p$** as a sum over the free entries $o_2,\dots,o_p$
+  only, since $o_1=n-\sum_{k\ge2}k\,o_k$. Written with the section's own
+  multinomial abbreviation, it is
+  $\sum\binom{n-\sum(k-1)o_k}{o_2,\dots,o_p}\alpha_1^{o_1}\prod\alpha_k^{o_k}$,
+  and at $p=2$ it is the existing $\sum_k\binom{n-k}{k}$.
+- **$p$-bonacci** (the notes' $k$-bonacci, renamed because $p$ is the order):
+  $F^{(p)}(n)=Man(n-p+1,(1,\dots,1))$, from Theorem 1 with one non-zero
+  initial value. A worked check reuses the $n=4$ table: drop row "4" to get
+  tribonacci $7$, keep every row to get tetranacci $8=2^3$. Also the
+  finite-order addition formula, with $Man(6,(1,1,1))=24$ at $n=m=3$.
+- **Narayana** $=Man(n,(1,0,1))=\sum_k\binom{n-2k}{k}$, **Padovan**
+  $=Man(n+2,(0,1,1))=\sum_{2a+3b=n+2}\binom{a+b}{a}$, and **Perrin**
+  $=3M(n-3)+2M(n-2)$ through Theorem 1. Perrin is the order-3 example with two
+  non-zero initial values. It is cross-referenced to Girard–Waring as power
+  sums of $X^3-X-1$: $R(n)=n\sum_{2a+3b=n}\frac{1}{a+b}\binom{a+b}{a}$.
+- A summary table (`table-order-p`). Theorem 1 got the label
+  `theorem-finite-homogeneous` so the subsection can cite it.
+
+Checked: $p$-bonacci for $p=2..6$ and $n\le40$, including the closed form for
+$m\le24$; the addition formula for $p=2..5$ and $n,m\le14$; Narayana, Padovan
+and Perrin to $n=40$; Perrin's Girard–Waring form to $n=39$.
+
+**In Lean (§12, `section PBonacci`):** `pbonacci_eq_man`,
+`pbonacci_eq_sum_partitions` (the $OS(n,p)$ form), `pbonacci_compositions`
+($2^{m-1}$ for $m\le p$), `pbonacci_add`, `tribonacci_four`, `tribonacci_six`.
+All build, and all are in `AxiomAudit.lean` with only the standard three
+axioms. `pbonacci_eq_man` is proved by direct strong induction, not through
+Theorem 1. Still only numerically checked: the free-entry reindexing
+($o_1$ eliminated) and Narayana / Padovan / Perrin.
 
 ---
 
@@ -346,10 +379,11 @@ separate, and so that the addition lemma precedes every use of it:
    five theorems.
 2. **Complexity** — moved ahead of the applications, so the addition lemma is
    available to all three of its specialisations.
-3. **Applications of constant coefficients** — one subsection, *Recursive series
-   of the 2nd order*, with Fibonacci, the order-2 addition formula, the Lucas
-   sequences, the characteristic polynomial and the Lucas examples as
-   subsubsections.
+3. **Applications of constant coefficients** — *Recursive series of the 2nd
+   order*, with Fibonacci, the order-2 addition formula, the Lucas sequences,
+   the characteristic polynomial and the Lucas examples as subsubsections; then
+   *Recursive series of $p^{th}$ order*, with the order-$p$ Manaian,
+   $p$-bonacci, and Narayana / Padovan / Perrin.
 4. **Applications of variable coefficients** — Bernoulli numbers and their
    addition formula.
 5. **The reciprocal method** — the reciprocal definition and the two

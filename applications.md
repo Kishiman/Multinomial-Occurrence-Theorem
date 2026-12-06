@@ -10,7 +10,7 @@ the ones to verify before publishing.
 
 ---
 
-## 0. The lever not yet pulled: the Reciprocal Corollary
+## 0. The Reciprocal Corollary — now in the draft, as theory
 
 `Man(n,α)` is the coefficient extractor of a reciprocal power series:
 
@@ -28,6 +28,15 @@ identity. Worth stating once as a corollary, in both an OGF and an EGF version:
 
 The Bernoulli application of §2 is exactly the EGF form with $a_i=1/(i+1)$.
 Everything in §§1–3 below is an instance; §§5–7 are different in kind.
+
+**As written into the draft.** This sits in the theory section, not the
+applications, because it depends only on the Manaian definition: a reminder of
+what the reciprocal of a formal power series is (with the invertibility
+criterion and the coefficientwise inversion recursion, cited to Niven), then
+the generating-function proposition and the two-form reciprocal proposition.
+The inversion recursion is itself the Manaian recurrence with
+$\alpha_i=-c_i$, which is worth pointing out there and is what makes the
+propositions look inevitable rather than clever.
 
 Two structural consequences worth a paragraph each:
 
@@ -89,7 +98,7 @@ yields one of these. That is a subsection, not a single example.
 
 ---
 
-## 3. The Bernoulli siblings (EGF reciprocals)
+## 3. The Bernoulli siblings (EGF reciprocals) — now added to the draft
 
 The Bernoulli derivation is "$\alpha_i=-1/(i+1)!$". Changing $\alpha$ costs
 nothing and each row below is a different named sequence (all verified to
@@ -119,6 +128,33 @@ Fubini is **classical** and belongs in the paper as a validation example (its
 composition formula is textbook). The others are known sequences but their
 occurrence-set forms are worth a literature check.
 
+**As written into the draft.** The subsection states the mechanism as two
+propositions rather than working the five cases separately:
+
+- $\sum_{n\ge0}Man(n,\alpha)x^n=\frac{1}{1-A(x)}$ as formal power series
+  (proved by checking $(1-A)C=1$ coefficientwise against the recurrence), and
+- the reciprocal proposition in both an ordinary and an exponential form,
+  which re-derives the draft's own Bernoulli identity and the partition
+  identity in one substitution each.
+
+Two refinements found while writing it up, both verified:
+
+- **The secant and Euler expansions collapse by half.** Only even parts lie in
+  the support of $\alpha$, so $Man(n,\alpha)=0$ at odd $n$, and halving every
+  part is a bijection from the partitions of $2m$ into even parts onto the
+  partitions of $m$ that preserves the multinomial. Hence
+  $S_{2m}=(2m)!\,Man(m,\beta)$ with $\beta_j=\frac{(-1)^{j+1}}{(2j)!}$, and
+  $E_{2m}=(2m)!\,Man(m,\beta)$ with $\beta_j=\frac{-1}{(2j)!}$ — exactly the
+  shape of the Bernoulli identity. Checked to $m=10$.
+- **The tangent form collapses the same way**, giving
+  $T_{2r+1}=(2r+1)!\sum_{l=0}^{r}\frac{(-1)^{r-l}}{(2(r-l)+1)!}Man(l,\beta)$
+  with the secant $\beta$. Checked to $r=6$.
+
+The support of $\alpha$ also controls the length of the expansion: $p(n)$ terms
+for Bernoulli, Fubini and Gregory against $p(n/2)$ for secant and Euler ($77$
+instead of $1575$ at $n=24$). That is a point for the Complexity section, and
+it is the figure the subsection carries.
+
 ---
 
 ## 4. $k$-bonacci: the literal generalisation of the Lucas observation
@@ -137,7 +173,7 @@ the machinery is not secretly about second-order recurrences.
 
 ---
 
-## 5. Symmetric functions: where the Lucas observation actually generalises
+## 5. Symmetric functions and Girard–Waring — now added to the draft
 
 The highest-value item, because it reorganises most of §2 into corollaries.
 Since $1-\sum_{k=1}^p\alpha_kx^k=\prod_{i=1}^p(1-a_ix)$ when
@@ -173,9 +209,31 @@ Specialisations to print as named identities (all verified):
 as validation — which is their value: they show the framework reproduces known
 hard results, which is what licenses the novel ones.
 
+**As written into the draft.** The subsection derives $h_n=Man(n,\alpha)$ with
+$\alpha_k=(-1)^{k-1}e_k$ in one step from the reciprocal proposition, since
+$\sum h_nx^n$ and $\prod(1-a_ix)$ are reciprocal by definition, then expands it
+with the occurrence-set lemma. Power sums need one tool the paper did not have,
+the formal logarithm; with it, $[x^n]A(x)^m$ is a sum over the paths of
+`PATH(n,p)` of length $m$, so grouping by occurrence — the paper's own counting
+lemma, refined by length — gives Girard–Waring with the extra weight
+$1/\sum o$. Power sums are written $\pi_n$ there: $p$ is the order and $p(n)$
+is already the partition function.
+
+Two things this unification buys, both stated in the draft:
+
+- **It explains the $\frac{n}{n-k}$ in the existing $V_n$ identity.** At $p=2$,
+  $o_2=k$ forces $o_1=n-2k$ and $\sum o=n-k$, so that coefficient is the weight
+  $n/\sum o$ and $n-k$ is just the number of parts. Verified to reduce to the
+  draft's own formula exactly, for $(a+b,ab)=(3,2)$, $n\le11$.
+- **It shows the machinery is not about $p=2$.** The table's last row is order
+  3: the tribonacci numbers are $h_n$ at the roots of $X^3-X^2-X-1$
+  ($\alpha=(1,1,1)$) and their companion power sums $1,3,7,11,21,39$ come from
+  the same formula over $OS(n,3)$. Checked exactly (integer arithmetic, via the
+  Newton recurrence for $\pi_n$) to $n=16$.
+
 ---
 
-## 6. Mine the addition formula — proved in §3, used only for complexity
+## 6. The addition formula — all three cases now in the draft
 
 The §3 lemma
 $Man(n+m)=Man(n)Man(m)+\sum_{i,j}\alpha_{i+j}Man(n-i)Man(m-j)$
@@ -196,6 +254,31 @@ $$\frac{B_{n+m}}{(n+m)!}=\frac{B_n}{n!}\cdot\frac{B_m}{m!}-\sum_{i=1}^{n}\sum_{j
 formula is original to the paper and nobody has specialised it to Bernoulli or
 to $p(n)$. Euler-type Bernoulli convolution identities do exist, so the second
 one needs positioning against them before any novelty claim.
+
+**As written into the draft (Bernoulli only).** Reindexed with $r=n-i$,
+$s=m-j$ so that no Bernoulli number carries a shifted index:
+
+$$\frac{B_{n+m}}{(n+m)!}=\frac{B_n}{n!}\frac{B_m}{m!}-\sum_{r=0}^{n-1}\sum_{s=0}^{m-1}\frac{B_rB_s}{(n+m-r-s+1)!\,r!\,s!}$$
+
+valid for all $n,m\ge0$ (degenerate when either is $0$), with the $m=n$ case
+recorded as a duplication formula whose right-hand side uses only indices
+$\le n$ — so the index doubles per application, matching what the Complexity
+section gets for the Manaian itself. Worked case $n=m=2$ gives $B_4=-1/30$.
+Verified for all $n,m\le8$ in three equivalent forms.
+
+**The Fibonacci case.** At order 2 the double sum collapses to a single term,
+because the finite-order index set is $i,j\ge1$ with $i+j\le2$. So every
+second-order sequence satisfies
+$Man(n+m)=Man(n)Man(m)+\alpha_2Man(n-1)Man(m-1)$, and at $\alpha=(1,1)$ that
+is Honsberger: $F_{n+m+1}=F_{n+1}F_{m+1}+F_nF_m$, with $m=n$ giving
+$F_{2n+1}=F_{n+1}^2+F_n^2$. Checked for all $n,m\le13$.
+
+**The partition case.** $p(n+m)=p(n)p(m)+\sum_{i,j}\alpha_{i+j}p(n-i)p(m-j)$
+with the pentagonal $\alpha$, so only pairs whose sum $i+j$ is generalized
+pentagonal contribute — of $nm$ pairs, those with
+$i+j\in\{1,2,5,7,12,15,\dots\}$. Worked case $n=m=3$: $9+4-1-1=11=p(6)$.
+Checked for all $n,m\le14$. The $m=n$ case reaches $p(2n)$ from the first $n$
+values in one bilinear step.
 
 ---
 
@@ -226,8 +309,48 @@ If only three go into §2 as it stands:
 
 1. **Partition numbers** (§1) — the genuinely striking one. *Done: added to the draft.*
 2. **$\tan$ via Theorem 4** (§3) — because Theorem 4 is otherwise unused.
+   *Done: the whole of §3 is in the draft, $\tan$ included.*
 3. **$h_n/e_k$ and Girard–Waring** (§5) — because it makes the existing Lucas
-   results instances of a theorem rather than a list.
+   results instances of a theorem rather than a list. *Done: added to the
+   draft, with the reciprocal corollary moved into the theory section where it
+   belongs.*
 
 The **Bernoulli addition formula** (§6) is the highest-novelty item but needs the
-literature check first.
+literature check first. *Done: added to the draft.*
+
+---
+
+## Draft structure as it now stands
+
+Reorganised so that the original paper and the reciprocal-dependent material are
+separate, and so that the addition lemma precedes every use of it:
+
+1. **Multinomial Occurrence Theorem** — the Manaian, the expansion lemmas, the
+   five theorems.
+2. **Complexity** — moved ahead of the applications, so the addition lemma is
+   available to all three of its specialisations.
+3. **Applications of constant coefficients** — one subsection, *Recursive series
+   of the 2nd order*, with Fibonacci, the order-2 addition formula, the Lucas
+   sequences, the characteristic polynomial and the Lucas examples as
+   subsubsections.
+4. **Applications of variable coefficients** — Bernoulli numbers and their
+   addition formula.
+5. **The reciprocal method** — the reciprocal definition and the two
+   propositions, the partition function and its addition formula, the reciprocal
+   family, secant and Euler, tangent, Fubini, Gregory, expansion lengths, and
+   symmetric functions with Girard–Waring.
+6. **Formal verification.**
+
+The propositions moved out of the theory section and into §5: they are what the
+section is about, and keeping them there makes the authorship division in the
+abstract match the section division. The partition function and the symmetric
+functions moved into §5 for the same reason — the latter has no choice, since it
+derives $h_n=Man(n,\alpha)$ from the reciprocal proposition.
+
+**Verification status is now stated explicitly in the paper.** The formal
+verification section previously opened by claiming the statements of the paper
+were formalized; that is no longer true of the added material, so it now names
+what Lean covers and lists separately what is only checked numerically: the
+reciprocal definition and propositions, the five reciprocal-family identities,
+the symmetric-function and Girard–Waring identities with their Chebyshev and
+$q$-integer specialisations, and the Bernoulli addition formula.

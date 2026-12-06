@@ -113,7 +113,7 @@
 % abstract, keywords and Subject classification are optional.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{abstract}
-    This paper introduces a theorem providing an expression for linear homogeneous/non-homogeneous recursive sequences of finite/infinite order using a purely recursive function expressible in terms of multinomials, occurrence sets (partitions) and the recurrence coefficients. Through this framework, we derive new identities for the Bernoulli numbers and the Lucas sequences of the first and second kind.
+    This paper introduces a theorem providing an expression for linear homogeneous/non-homogeneous recursive sequences of finite/infinite order using a purely recursive function, the Manaian, expressible in terms of multinomials, occurrence sets (partitions) and the recurrence coefficients. The same function is then characterised as the coefficient sequence of a reciprocal formal power series, so that any sequence whose generating function is a reciprocal is reached by naming a series rather than by solving a recurrence. Through this framework we derive identities for the Bernoulli numbers, for the partition function by way of Euler's pentagonal recurrence, for the secant, Euler, tangent, Fubini and Gregory numbers, and for the Lucas sequences of the first and second kind. At general finite order the Manaian of the signed elementary symmetric polynomials is the complete homogeneous symmetric polynomial, and the companion expansion of the power sums is the Girard--Waring formula, which exhibits the closed forms of Lucas, of Chebyshev and of the $q$-integers as specialisations: these classical identities serve as checks on the framework, while the Bernoulli, partition-function and reciprocal-series expansions are offered as new in this form. The characterisation of the recursive function as the coefficient sequence of a reciprocal series, together with the applications that rest on it -- the partition function, the family of reciprocal series, the symmetric functions and power sums, and the addition formula for the Bernoulli numbers -- were developed with the assistance of Claude (Anthropic); the author's own contribution is the recursive function, the theorems of section~\ref{Multinomial-Occurrence-Theorem} and the applications to the Bernoulli numbers and to the Lucas sequences.
 \end{abstract}
 
 % Most people don't use these, so they are "commented out"
@@ -421,6 +421,7 @@ column, and they sum to the $2^{3}=8$ compositions of $4$: collecting paths
 into occurrences is exactly the regrouping that turns
 lemma~\ref{defintion-lemma-path} into lemma~\ref{lemma-man-os}.
 
+
 \newpage
 \begin{theorem}    
 for any $u(n)$ Linear homogeneous recursive series with constant coefficients of the $p^{th}$ defined as:\\
@@ -708,7 +709,7 @@ which completes the induction.
 \end{proof}
 
 
-\begin{theorem}    
+\begin{theorem}\label{theorem-infinite-nonhomogeneous}
 \\
 for any $u(n)$ Linear non-homogeneous recursive series with constant coefficients of infinite order defined as:\\
 \begin{align*}
@@ -796,7 +797,204 @@ while $n-k_1-\dots-k_{|k|-1} > 0$ we continue to evaluate $u_{n-k_1-\dots-k_{|k|
 \end{align*}
 
 \end{proof}
-\section{Applications}
+\newpage
+% [FIX 33b] PROBLEM: the Complexity section had no label; FIX 33 refers to its addition formula.
+% [FIX 33b] OLD: \section{Complexity}
+\section{Complexity}\label{complexity}
+
+% [FIX 34c] PROBLEM: the Complexity section opened directly on the addition
+% [FIX 34c] formula, with nothing stating what quantity the section is about.
+% [FIX 34c] The two expansions of Man(n,alpha) proved above have very different
+% [FIX 34c] numbers of terms, and that gap is the reason the occurrence-set form
+% [FIX 34c] is worth having. Both plotted series are exact, not fitted: the
+% [FIX 34c] compositions of n against the partitions of n.
+The two expansions of $Man(n,\alpha)$ established above cost very different
+amounts to evaluate term by term. Lemma~\ref{defintion-lemma-path} sums over
+$PATH(n)$, whose elements are the compositions of $n$, so that
+\begin{align*}
+\lvert PATH(n) \rvert&=2^{\,n-1}&n \geq 1\\
+\end{align*}
+whereas lemma~\ref{lemma-man-os} sums over $OS(n)$, whose elements correspond to
+the partitions of $n$, so that
+\begin{align*}
+\lvert OS(n) \rvert&=p(n)\\
+\end{align*}
+with $p$ the partition function, which section~\ref{applications-reciprocal}
+treats as an application in its own right.
+Figure~\ref{figure-path-vs-os} plots the two counts. Collecting paths into
+occurrences replaces an exponential number of summands by a subexponential one,
+at the cost of one multinomial coefficient per term: at $n=12$ it is $77$ terms
+in place of $2048$. The addition formula below is the other half of the same
+story, as it computes $Man(n+m,\alpha)$ from Manaians of smaller argument rather
+than from any expansion.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[
+  width=10cm, height=6.5cm,
+  xlabel={$n$}, ylabel={number of summands},
+  xmin=1, xmax=12, ymin=1,
+  legend pos=north west, legend cell align=left,
+  grid=both,
+  major grid style={black!20}, minor grid style={black!10}]
+\addplot[mark=*,thick] coordinates
+  {(1,1) (2,2) (3,4) (4,8) (5,16) (6,32) (7,64) (8,128) (9,256) (10,512)
+   (11,1024) (12,2048)};
+\addlegendentry{$\lvert PATH(n) \rvert=2^{\,n-1}$}
+\addplot[mark=square*,thick,dashed] coordinates
+  {(1,1) (2,2) (3,3) (4,5) (5,7) (6,11) (7,15) (8,22) (9,30) (10,42)
+   (11,56) (12,77)};
+\addlegendentry{$\lvert OS(n) \rvert=p(n)$}
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{Summands in the two expansions of $Man(n,\alpha)$, on a logarithmic
+vertical axis. The sum over $PATH(n)$ of lemma~\ref{defintion-lemma-path} has
+one term per composition of $n$; the sum over $OS(n)$ of
+lemma~\ref{lemma-man-os} has one term per partition of $n$, each carrying the
+multinomial that counts the paths it collects. The $n=4$ row of
+table~\ref{table-os-4} is the point $(4,8)$ against $(4,5)$.}
+\label{figure-path-vs-os}
+\end{figure}
+
+\begin{lemma}\label{lemma-man-addition}\\
+for any sequence $(\alpha)$ starting from $1$
+% [FIX 3b] PROBLEM: "align*" cannot be nested inside "equation" (amsmath error); the
+% [FIX 3b] OLD: \begin{equation}
+\begin{align*}
+Man(n+m,\alpha)&=Man(n,\alpha) \cdot Man(m,\alpha) \\
+&+\sum_{i=1}^{n}\sum_{j=1}^{m}\alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha)\\
+\end{align*}
+% [FIX 3b] PROBLEM: "equation" wrapper is redundant around an align* and is removed.
+% [FIX 3b] OLD: \end{equation}
+
+if $(\alpha)$ is a finite sequence of length $p>0$ then:\\
+% [FIX 3b] PROBLEM: "align*" cannot be nested inside "equation" (amsmath error); the
+% [FIX 3b] OLD: \begin{equation}
+\begin{align*}
+Man(n+m,\alpha)&=Man(n,\alpha) \cdot Man(m,\alpha) \\
+&+\sum_{i=1}^{p}\sum_{j=1}^{p-i}\alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha)\\
+\end{align*}
+% [FIX 3b] PROBLEM: "equation" wrapper is redundant around an align* and is removed.
+% [FIX 3b] OLD: \end{equation}
+\end{lemma}
+
+\begin{proof}
+
+% [FIX 34b] PROBLEM: the five-way split below is a geometric argument carried
+% [FIX 34b] entirely in prose: the subsets are distinguished by where the cut at
+% [FIX 34b] n falls in a path of total sum n+m, which a reader has to reconstruct
+% [FIX 34b] from five sentences. A reference to the figure added below is given
+% [FIX 34b] here, where the split is announced.
+% [FIX 34b] OLD: We divide the set of sequences \( PATH(n+m) \) into five subsets:
+We divide the set of sequences \( PATH(n+m) \) into five subsets, according to
+where the cut at $n$ falls in the path; see figure~\ref{figure-addition-split}:
+
+\textbf{Subset 1:} Sequences of length 1 with sum \( n+m \). There is only one such sequence: \( (n+m) \). 
+
+\textbf{Subset 2:} Sequences \( k \) that can be divided into a start sequence in \( PATH(n) \) and an end sequence in \( PATH(m) \).
+
+% [FIX 28] PROBLEM: the tail of a path of total sum $n+m$ beginning with $i$ sums to $n+m-i$,
+% [FIX 28] not $m-i$; this matches the contribution $\sum_{i=n+1}^{n+m-1}\alpha_i Man(n+m-i,\alpha)$
+% [FIX 28] claimed two paragraphs below.
+% [FIX 28] OLD: \textbf{Subset 3:} Sequences \( k \) that start with $i > n$ and ends with a sequence in \( PATH(m-i) \).
+\textbf{Subset 3:} Sequences \( k \) that start with $i > n$ and end with a sequence in \( PATH(n+m-i) \).
+
+% [FIX 28b] PROBLEM: two slips: the threshold is $i>m$ (not $i>n$) and the head sums to $n+m-i$
+% [FIX 28b] (not $n-i$), matching the stated $\sum_{i=m+1}^{n+m-1}\alpha_i Man(n+m-i,\alpha)$.
+% [FIX 28b] OLD: \textbf{Subset 4:} Sequences \( k \) that end with $i > n$ and starts with a sequence in \( PATH(n-i) \).
+\textbf{Subset 4:} Sequences \( k \) that end with $i > m$ and start with a sequence in \( PATH(n+m-i) \).
+
+\textbf{Subset 5:} Sequences \( k \) such that there exists \( 0 < i < n \) and \( 0 < j < m \) where \( k \) starts with a sequence in \( PATH(n-i) \), then the term \( (i+j) \) and ends with a sequence in \( PATH(m-j) \).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small,
+  blk/.style={draw,minimum height=5.5mm,inner sep=2pt,fill=black!5},
+  str/.style={draw,minimum height=5.5mm,inner sep=2pt,fill=black!25}]
+\draw[dashed] (40,7) -- (40,-46);
+\node[above,font=\small] at (40,7) {cut at $n$};
+\node[blk,minimum width=80mm,anchor=west] at (0,0)    {$n+m$};
+\node[left] at (-2,0)   {1:};
+\node[blk,minimum width=40mm,anchor=west] at (0,-10)  {$PATH(n)$};
+\node[blk,minimum width=40mm,anchor=west] at (40,-10) {$PATH(m)$};
+\node[left] at (-2,-10) {2:};
+\node[str,minimum width=52mm,anchor=west] at (0,-20)  {$i>n$};
+\node[blk,minimum width=28mm,anchor=west] at (52,-20) {$PATH(n+m-i)$};
+\node[left] at (-2,-20) {3:};
+\node[blk,minimum width=28mm,anchor=west] at (0,-30)  {$PATH(n+m-i)$};
+\node[str,minimum width=52mm,anchor=west] at (28,-30) {$i>m$};
+\node[left] at (-2,-30) {4:};
+\node[blk,minimum width=26mm,anchor=west] at (0,-40)  {$PATH(n-i)$};
+\node[str,minimum width=28mm,anchor=west] at (26,-40) {$i+j$};
+\node[blk,minimum width=26mm,anchor=west] at (54,-40) {$PATH(m-j)$};
+\node[left] at (-2,-40) {5:};
+\end{tikzpicture}
+\caption{The five subsets of $PATH(n+m)$, classified by where the cut at $n$
+falls: inside the single term of a length-one path (subset~1), on a term
+boundary (2), inside the first term (3), inside the last term (4), or inside a
+middle term (5). The shaded block is the term the cut lands in; where it
+straddles the cut, that term is the one coefficient $\alpha$ the path
+contributes beyond the two Manaians on either side.}
+\label{figure-addition-split}
+\end{figure}
+
+Now, let's analyze for each subset what the sum of the product of the terms of each path $k$ yields: 
+
+\textbf{Subset 1:} 1 path (n+m).
+this yields $\alpha_{n+m}$
+
+\textbf{Subset 2:} can be expressed as the product of the Manaian of the start sequence and the Manaian of the end sequence, for all possible combinations of such sequences.
+this yields $Man(n,\alpha) \cdot Man(m,\alpha)$
+
+\textbf{Subset 3:} can be expressed as the product of the $\alpha_i$ and all possible  sequences of length $(n+m-i)$ for $i \in [n+1,n+m-1]$.
+this yields $\sum_{i=n+1}^{n+m-1}\alpha_i \cdot Man(n+m-i,\alpha)$
+
+\textbf{Subset 4:} can be expressed as the product of the $\alpha_i$ and all possible  sequences of length $(n+m-i)$ for $i \in [m+1,n+m-1]$.
+this yields $\sum_{i=m+1}^{n+m-1}\alpha_i \cdot Man(n+m-i,\alpha)$
+
+\textbf{Subset 5:} can be expressed as the product of all possible sequences of length $(n-i)$ for $i \in [1,n-1]$ the $\alpha_{i+j}$ and all  possible sequences of length $(m-j)$ for $j \in [1,m-1]$.
+% [FIX 28c] PROBLEM: stray $\alpha_i$: a Subset 5 path contributes the single coefficient
+% [FIX 28c] $\alpha_{i+j}$ for its middle term, and the displayed sum a few lines below
+% [FIX 28c] (correctly) has no $\alpha_i$ factor.
+% [FIX 28c] OLD: this yields $\sum_{i=1}^{n-1}\sum_{j=1}^{m-1}\alpha_i Man(n-i,\alpha) \cdot \alpha_{i+j} \cdot Man(m-j,\alpha)$
+this yields $\sum_{i=1}^{n-1}\sum_{j=1}^{m-1} Man(n-i,\alpha) \cdot \alpha_{i+j} \cdot Man(m-j,\alpha)$
+\\
+
+By summing up the contributions from all five subsets, we obtain 
+
+\begin{align*}
+Man(n+m,\alpha)&=\alpha_{n+m}+\\
+&+Man(n,\alpha) \cdot Man(m,\alpha) \\
+&+\sum_{j=n+1}^{n+m-1}\alpha_j \cdot Man(n+m-j,\alpha) \\
+&+\sum_{i=m+1}^{n+m-1}\alpha_i \cdot Man(n+m-i,\alpha) \\
+&+\sum_{i=1}^{n-1}\sum_{j=1}^{m-1} Man(n-i,\alpha) \cdot \alpha_{i+j} \cdot Man(m-j,\alpha) \\
+&=\alpha_{n+m}\\
+&+Man(n,\alpha) \cdot Man(m,\alpha) \\
+&+\sum_{j=1}^{m-1}\alpha_{n+j} \cdot Man(m-j,\alpha) \\
+&+\sum_{i=1}^{n-1}\alpha_{i+m} \cdot Man(n-i,\alpha) \\
+&+\sum_{i=1}^{n-1}\sum_{j=1}^{m-1} \alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha) \\
+\end{align*}
+
+we notice that:\\
+the 1st expression is the 5th expression with $i=n$ and $j=m$\\
+the 3rd expression is the 5th expression with $i=n$\\
+the 4th  expression is the 5th expression with $j=m$\\
+Hence, we have\\
+\begin{align*}
+Man(n+m,\alpha) &=\sum_{i=n}^{n}\sum_{j=m}^{m}\alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha) \\
+&+Man(n,\alpha) \cdot Man(m,\alpha) \\
+&+\sum_{i=n}^{n}\sum_{j=1}^{m-1} \alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha) \\
+&+\sum_{i=1}^{n-1}\sum_{j=m}^{m} \alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha) \\
+&+\sum_{i=1}^{n-1}\sum_{j=1}^{m-1} \alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha) \\
+&=Man(n,\alpha) \cdot Man(m,\alpha) \\
+&+\sum_{i=1}^{n}\sum_{j=1}^{m}\alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha)\\
+\end{align*}
+\end{proof}
+
+
+\newpage
+\section{Applications of constant coefficients}\label{applications-constant}
 % [FIX 26] PROBLEM: typo: "to simplicity" -> "to simplify".
 % [FIX 26] OLD: to simplicity some expressions we may abbreviate the multinomial as follows\\
 to simplify some expressions we may abbreviate the multinomial as follows\\
@@ -804,170 +1002,6 @@ $\binom{n}{x_1,\cdots, x_p}$ is the multinomial of $(n-x_1 -\cdots -x_p ,x_1,\cd
 \begin{align*}
     \binom{n}{x_1,\cdots, x_p}&=\frac{n!}{(n-x_1 - \cdots -x_p)!x_1!\cdots x_p!}\\
 \end{align*}
-\subsection{Bernoulli series}
-the Bernoulli series satisfies the following recursive relation:
-\begin{align*}
-    Bernoulli(0) &=1  &\\ 
-    Bernoulli(n) &=\sum_{k=0}^{n-1} \binom{n}{k}\frac{-1}{n-k+1}Bernoulli(k)&n>0   \\ 
-\end{align*}
-\begin{align*}
-(k'=n-k)&\implies \\
-&=\sum_{k=1}^{n} \binom{n}{n-k} \frac{-1}{n-(n-k)+1}Bernoulli(n-k)  \\
-&=\sum_{k=1}^{n} \binom{n}{k} \frac{-1}{k+1}Bernoulli(n-k)  \\
-\end{align*}
-applying theorem~\ref{theorem-5} equation ~\ref{equation-homegenous-variable-path} with:
-\begin{align*}
-Bernoulli(0) &=1\\ 
-F(n,k)&=\binom{n}{k} \frac{-1}{k+1}\\
-F^{PATH}(k)&=\prod_{i=1}^{|k|}\binom{n-\sum_{j=1}^{i-1}k_j}{k_i} \frac{-1}{k_i+1}  \\
-\end{align*}
-we have
-\begin{align*}
-Bernoulli(n) &=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}\binom{n-\sum_{j=1}^{i-1}k_j}{k_i} \frac{-1}{k_i+1} \\
-% [FIX 30] PROBLEM: the transition to "$n!$ outside the product" was asserted in a single step with
-% [FIX 30] no justification, which is the step a reader is most likely to stop at (it is also
-% [FIX 30] where the $(n!)^{|k|}$ error of FIX 12 hid). The unchanged line above is now
-% [FIX 30] followed by the derivation: partial sums $s_i=\sum_{j \leq i}k_j$, the split of the
-% [FIX 30] product into a $k_i$-only part and a partial-sum part, and the telescoping
-% [FIX 30] $\prod (n-s_{i-1})!/(n-s_i)! = (n-s_0)!/(n-s_{|k|})! = n!/0! = n!$, whose value is
-% [FIX 30] independent of $k$ and so factors out of the sum. The step from $1/k_i! \cdot
-% [FIX 30] (-1)/(k_i+1)$ to $-1/(k_i+1)!$ is also named.
-% [FIX 30] OLD: &=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}\frac{(n-\sum_{j=1}^{i-1}k_j)!}{k_i!(n-\sum_{j=1}^{i}k_j)!} \frac{-1}{k_i+1} \\
-&=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}\frac{(n-\sum_{j=1}^{i-1}k_j)!}{k_i!(n-\sum_{j=1}^{i}k_j)!} \frac{-1}{k_i+1} \\
-\end{align*}
-the factorial parts of consecutive factors telescope, which is what leaves a single
-$n!$ outside the product. Write the partial sums
-\begin{align*}
-s_i&=\sum_{j=1}^{i}k_j \qquad (0 \leq i \leq |k|)\\
-\end{align*}
-so that $s_0=0$, $s_i-s_{i-1}=k_i$, and $s_{|k|}=n$ because the parts of
-$k \in PATH(n)$ sum to $n$. In this notation the general factor is
-\begin{align*}
-\binom{n-\sum_{j=1}^{i-1}k_j}{k_i} \frac{-1}{k_i+1}&=\frac{(n-s_{i-1})!}{k_i!\,(n-s_i)!} \frac{-1}{k_i+1}\\
-\end{align*}
-and the product splits into a part that depends on $k_i$ alone and a part that depends
-only on the partial sums:
-\begin{align*}
-\prod_{i=1}^{|k|}\frac{(n-s_{i-1})!}{k_i!\,(n-s_i)!} \frac{-1}{k_i+1}&=\left(\prod_{i=1}^{|k|}\frac{1}{k_i!} \frac{-1}{k_i+1}\right)\left(\prod_{i=1}^{|k|}\frac{(n-s_{i-1})!}{(n-s_i)!}\right)\\
-\end{align*}
-in the second product the denominator of the factor of index $i$ is the numerator of the
-factor of index $i+1$, so every intermediate factorial cancels:
-\begin{align*}
-\prod_{i=1}^{|k|}\frac{(n-s_{i-1})!}{(n-s_i)!}&=\frac{(n-s_0)!}{(n-s_1)!} \cdot \frac{(n-s_1)!}{(n-s_2)!} \cdots \frac{(n-s_{|k|-1})!}{(n-s_{|k|})!}\\
-&=\frac{(n-s_0)!}{(n-s_{|k|})!}=\frac{n!}{0!}=n!\\
-\end{align*}
-only the two ends survive, and they are the same for every $k \in PATH(n)$: the factor
-$n!$ therefore comes out of the product and out of the sum. Hence, using
-$(k_i+1)!=(k_i+1)\,k_i!$ for the last line,
-\begin{align*}
-Bernoulli(n)
-% [FIX 12] PROBLEM: the $n!$ was written inside the product, which multiplies it $|k|$ times
-% [FIX 12] and means $(n!)^{|k|}$. The telescoping
-% [FIX 12] $\prod_{i=1}^{|k|}(n-\sum_{j<i}k_j)!/(n-\sum_{j\leq i}k_j)!$ leaves a single
-% [FIX 12] $n!/0!$, so it is one factor outside the product.
-% [FIX 12] OLD: &=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}(n)!\frac{1}{k_i!} \frac{-1}{k_i+1} \\
-&=\sum_{k \in PATH(n)}n!\prod_{i=1}^{|k|}\frac{1}{k_i!} \frac{-1}{k_i+1} \\
-% [FIX 12b] PROBLEM: same as FIX 12: $n!$ belongs outside the product.
-% [FIX 12b] OLD: &=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}(n)!\frac{-1}{(k_i+1)!} \\
-&=\sum_{k \in PATH(n)}n!\prod_{i=1}^{|k|}\frac{-1}{(k_i+1)!} \\
-\end{align*}
-% [FIX 12c] PROBLEM: same as FIX 12: $n!$ belongs outside the product.
-% [FIX 12c] OLD: the function  $F^{PATH}(k)=(n)!\prod_{i=1}^{|k|}\frac{-1}{(k_i+1)!}$ is permutation invariant:
-the function  $F^{PATH}(k)=n!\prod_{i=1}^{|k|}\frac{-1}{(k_i+1)!}$ is permutation invariant:
-\begin{align*}
-F^{OS}(o)&=n!\frac{(-1)^{\sum o_k}}{\prod_{k=1}^{n} (k+1)!^{o_k} }\\
-&=n!\prod_{k=1}^{n}\left(\frac{-1}{(k+1)!}\right)^{o_k}\\
-\end{align*}
-we applying equation~\ref{equation-homegenous-variable-os}
-\begin{align*}
-Bernoulli(n) &=\sum_{o \in OS(n)}\binom{\sum o}{o}n!\prod_{k=1}^{n}\left(\frac{-1}{(k+1)!}\right)^{o_k} \\
-&=n!\sum_{o \in OS(n)}\binom{\sum o}{o}\prod_{k=1}^{n}\left(\frac{-1}{(k+1)!}\right)^{o_k} \\
-\end{align*}
-we notice that $\sum_{o \in OS(n)}\binom{\sum o}{o}\prod_{k=1}^{n}\left(\frac{-1}{(k+1)!}\right)^{o_k} 
-= Man(n,\alpha)$ where $\alpha_i=\frac{-1}{(i+1)!}$ \\
-Finally we can express Bernoulli in function of a Manaian
-% [FIX 5] PROBLEM: "&" and "\\" are not allowed inside "equation" (a one-line environment).
-% [FIX 5] OLD: \begin{equation}\label{bernoulli-manaian}
-% [FIX 5] OLD: Bernoulli(n) &=n! \cdot Man(n,(\frac{-1}{(i+1)!})_{i=1}^{\infty})\\
-% [FIX 5] OLD: \end{equation}
-\begin{equation}\label{bernoulli-manaian}
-Bernoulli(n) = n! \cdot Man(n,(\frac{-1}{(i+1)!})_{i=1}^{\infty})
-\end{equation}
-
-\subsection{Partition numbers}
-let $p(n)$ denote the number of partitions of $n$, with $p(0)=1$ and $p(n)=0$ for
-$n<0$. Euler's pentagonal number theorem \cite{Andrews-partitions} states that
-\begin{align*}
-\prod_{m=1}^{\infty}(1-x^{m})&=1+\sum_{j=1}^{\infty}(-1)^{j}\left(x^{\frac{j(3j-1)}{2}}+x^{\frac{j(3j+1)}{2}}\right)\\
-\end{align*}
-and the generating series of $p$ is the reciprocal of that product, so $p$ satisfies
-\begin{align*}
-p(n)&=\sum_{j=1}^{\infty}(-1)^{j-1}\left(p\left(n-\frac{j(3j-1)}{2}\right)+p\left(n-\frac{j(3j+1)}{2}\right)\right)&n \geq 1\\
-\end{align*}
-the sum is finite for each $n$ because the generalized pentagonal numbers
-$\frac{j(3j-1)}{2},\frac{j(3j+1)}{2}=1,2,5,7,12,15,\cdots$ grow quadratically, and they
-are pairwise distinct, so the recurrence is a linear homogeneous recurrence with
-constant coefficients of infinite order in the sense of
-theorem~\ref{theorem-infinite-homogeneous}, with
-\begin{align*}
-u_0&=p(0)=1\\
-\end{align*}
-\begin{align*}
-\alpha_i&=
-\left\{
-\begin{array}{l l}
-    (-1)^{j-1} & ,i=\frac{j(3j-1)}{2} \text{ or } i=\frac{j(3j+1)}{2} \text{ for some } j \geq 1\\
-    0 & ,\text{otherwise}\\
-\end{array}
-\right.\\
-\end{align*}
-theorem~\ref{theorem-infinite-homogeneous} then gives the partition function as a
-Manaian
-\begin{equation}\label{partition-manaian}
-p(n) = Man(n,\alpha)
-\end{equation}
-and lemma~\ref{lemma-man-os} expands that Manaian over the occurrence sets
-\begin{align*}
-p(n)&=\sum_{o \in OS(n)} \binom{\sum o}{o} \prod_{k=1}^{n} \alpha_k^{o_k}\\
-\end{align*}
-since $\alpha_k=0$ unless $k$ is a generalized pentagonal number, the only occurrences
-that contribute are those supported on the generalized pentagonal numbers, that is the
-partitions of $n$ into generalized pentagonal parts. For such a part $k$ write $j_k$ for
-its index, that is the unique $j \geq 1$ with $k=\frac{j(3j-1)}{2}$ or
-$k=\frac{j(3j+1)}{2}$; the index is well defined because the generalized pentagonal
-numbers are pairwise distinct. Here $j_k$ denotes that index as a function of the part
-$k$, not a product; its first values are
-\begin{align*}
-\begin{array}{c|cccccccc}
-k & 1 & 2 & 5 & 7 & 12 & 15 & 22 & 26\\
-\hline
-j_k & 1 & 1 & 2 & 2 & 3 & 3 & 4 & 4\\
-\alpha_k & +1 & +1 & -1 & -1 & +1 & +1 & -1 & -1\\
-\end{array}
-\end{align*}
-with this notation the product of the coefficients is a sign
-\begin{align*}
-\prod_{k=1}^{n} \alpha_k^{o_k}&=(-1)^{\sum_{k \,:\, o_k>0} (j_k-1) o_k}\\
-\end{align*}
-the sum being over the parts that actually occur, each of which is generalized pentagonal
-by the preceding remark. The sign is $+1$ or $-1$ according to the parity of the number of
-parts of even index, counted with multiplicity. Hence $p(n)$ is a signed multinomial sum
-over the partitions of $n$ into generalized pentagonal parts, each weighted by the multinomial
-$\binom{\sum o}{o}$ that counts the orderings of its parts, i.e. by the number of
-compositions with that occurrence.\\
-\\
-As an illustration take $n=5$. The generalized pentagonal numbers not exceeding $5$ are
-$1,2$ (both of index $j_k=1$, so $\alpha_k=+1$) and $5$ (of index $j_5=2$, so
-$\alpha_5=-1$), and the partitions of $5$ into such parts are
-\begin{align*}
-1+1+1+1+1 &: \binom{5}{5}\alpha_1^{5}=1 \cdot (+1)=1\\
-1+1+1+2 &: \binom{4}{3,1}\alpha_1^{3}\alpha_2=4 \cdot (+1)=4\\
-1+2+2 &: \binom{3}{1,2}\alpha_1\alpha_2^{2}=3 \cdot (+1)=3\\
-5 &: \binom{1}{1}\alpha_5=1 \cdot (-1)=-1\\
-\end{align*}
-whose sum is $1+4+3-1=7=p(5)$. The three positive terms count the $8$ compositions of
-$5$ into parts $1$ and $2$, and the single part $5$ removes one of them.
-
 \subsection{Recursive Series of $2^{nd}$ order}
 Let there be a homogeneous linear recursive sequence of the $2^{nd}$ order, $u(n)$, defined by the recurrence relation:
 \begin{align*}
@@ -1004,7 +1038,7 @@ Man(n,(\alpha_1,\alpha_2))&=\sum_{o \in OS(n,2)} \binom{o_1+o_2}{o_1, o_2}\alpha
 \end{align*}
 
 
-\subsection{Fibonacci}
+\subsubsection{Fibonacci}
 \begin{align*}
 Fib_0&=0\\
 Fib_1&=1\\
@@ -1023,7 +1057,39 @@ Fib(n)&=Man(n-2,(1,1))*1*0+Man(n-1,(1,1))*1\\
 this is the expression found by Lucas \cite{Lucas-fibonacci}
 
 
-\subsection{Lucas sequences}
+\subsubsection{An addition formula at order $2$}
+at order $2$ the double sum of lemma~\ref{lemma-man-addition} has a single term. Its
+finite-order form runs over $i \geq 1$, $j \geq 1$ with $i+j \leq 2$, and $i=j=1$ is the
+only such pair, so for any $(\alpha_1,\alpha_2)$ and all $n,m \geq 1$
+\begin{equation}\label{order2-addition}
+Man(n+m,\alpha) = Man(n,\alpha) \cdot Man(m,\alpha) + \alpha_2 \cdot Man(n-1,\alpha) \cdot Man(m-1,\alpha)
+\end{equation}
+every sequence of this section therefore satisfies an addition formula, obtained by
+reading equation~\eqref{order2-addition} through the expression of that sequence as a
+Manaian. For the Fibonacci numbers $\alpha=(1,1)$ and $Man(n,(1,1))=Fib(n+1)$, so
+\begin{align*}
+Fib(n+m+1)&=Fib(n+1) \cdot Fib(m+1)+Fib(n) \cdot Fib(m)&n,m \geq 1\\
+\end{align*}
+which is the classical identity usually named after Honsberger
+\cite{Honsberger-gems}. At $n=m=3$ it reads
+\begin{align*}
+Fib(7)&=Fib(4)^{2}+Fib(3)^{2}=9+4=13\\
+\end{align*}
+and at $m=n$ in general it is the index-doubling formula
+\begin{align*}
+Fib(2n+1)&=Fib(n+1)^{2}+Fib(n)^{2}\\
+\end{align*}
+the Lucas sequences of the next subsubsection inherit the same formula through
+$U_n=Man(n-1,(p,-q))$, with $\alpha_2=-q$ in place of $1$:
+\begin{align*}
+U_{n+m+1}(p,q)&=U_{n+1}(p,q) \cdot U_{m+1}(p,q)-q \cdot U_n(p,q) \cdot U_m(p,q)&n,m \geq 1\\
+\end{align*}
+which at $p=1$, $q=-1$ is the Fibonacci identity above. Two further specializations of
+lemma~\ref{lemma-man-addition}, where the sum does not collapse to one term, are given
+for the Bernoulli numbers in section~\ref{applications-variable} and for the partition
+function in section~\ref{applications-reciprocal}.
+
+\subsubsection{Lucas sequences}
 % [FIX 22] PROBLEM: the text introduced $P$ and $Q$ but every formula below uses lowercase
 % [FIX 22] $p,q$. Unified to lowercase. NOTE: this $p$ collides with the order $p$ used
 % [FIX 22] throughout Section 1 -- consider renaming the Lucas parameters to $(P,Q)$
@@ -1092,7 +1158,7 @@ $\binom{n-1-k}{k-1}=\binom{n-k}{k}-\binom{n-1-k}{k}\implies$\\
 valid for $n \geq 1$. (At $n=0$ the right-hand side is $0$ while $V_0(p,q)=2$;
 the derivation divides by $n-k$ and splits off the $k=0$ term, both of which
 presuppose $n \geq 1$.)
-\subsection{Characteristic Polynomial of $2^{nd}$ order}
+\subsubsection{Characteristic Polynomial of $2^{nd}$ order}
 Let there be the following characteristic Polynomial of a recursive sequence:
 \begin{align*}
     E(X)&=(X-a)(X-b)\\
@@ -1259,7 +1325,7 @@ divide by $a^{n}$:
 \end{enumerate}
 
 
-\subsection{Lucas Series Examples}
+\subsubsection{Lucas Series Examples}
 \begin{itemize}
 \item \textbf{integers series}
 the series of integers $(0,1,2,\cdots,n)$ can be expressed a Lucas sequence of the first kind $U_n(2,1)$
@@ -1315,199 +1381,737 @@ for $n \geq 1$
 
 
 \newpage
-% [FIX 33b] PROBLEM: the Complexity section had no label; FIX 33 refers to its addition formula.
-% [FIX 33b] OLD: \section{Complexity}
-\section{Complexity}\label{complexity}
+\section{Applications of variable coefficients}\label{applications-variable}
+\subsection{Bernoulli numbers}
+the Bernoulli series satisfies the following recursive relation:
+\begin{align*}
+    Bernoulli(0) &=1  &\\ 
+    Bernoulli(n) &=\sum_{k=0}^{n-1} \binom{n}{k}\frac{-1}{n-k+1}Bernoulli(k)&n>0   \\ 
+\end{align*}
+\begin{align*}
+(k'=n-k)&\implies \\
+&=\sum_{k=1}^{n} \binom{n}{n-k} \frac{-1}{n-(n-k)+1}Bernoulli(n-k)  \\
+&=\sum_{k=1}^{n} \binom{n}{k} \frac{-1}{k+1}Bernoulli(n-k)  \\
+\end{align*}
+applying theorem~\ref{theorem-5} equation ~\ref{equation-homegenous-variable-path} with:
+\begin{align*}
+Bernoulli(0) &=1\\ 
+F(n,k)&=\binom{n}{k} \frac{-1}{k+1}\\
+F^{PATH}(k)&=\prod_{i=1}^{|k|}\binom{n-\sum_{j=1}^{i-1}k_j}{k_i} \frac{-1}{k_i+1}  \\
+\end{align*}
+we have
+\begin{align*}
+Bernoulli(n) &=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}\binom{n-\sum_{j=1}^{i-1}k_j}{k_i} \frac{-1}{k_i+1} \\
+% [FIX 30] PROBLEM: the transition to "$n!$ outside the product" was asserted in a single step with
+% [FIX 30] no justification, which is the step a reader is most likely to stop at (it is also
+% [FIX 30] where the $(n!)^{|k|}$ error of FIX 12 hid). The unchanged line above is now
+% [FIX 30] followed by the derivation: partial sums $s_i=\sum_{j \leq i}k_j$, the split of the
+% [FIX 30] product into a $k_i$-only part and a partial-sum part, and the telescoping
+% [FIX 30] $\prod (n-s_{i-1})!/(n-s_i)! = (n-s_0)!/(n-s_{|k|})! = n!/0! = n!$, whose value is
+% [FIX 30] independent of $k$ and so factors out of the sum. The step from $1/k_i! \cdot
+% [FIX 30] (-1)/(k_i+1)$ to $-1/(k_i+1)!$ is also named.
+% [FIX 30] OLD: &=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}\frac{(n-\sum_{j=1}^{i-1}k_j)!}{k_i!(n-\sum_{j=1}^{i}k_j)!} \frac{-1}{k_i+1} \\
+&=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}\frac{(n-\sum_{j=1}^{i-1}k_j)!}{k_i!(n-\sum_{j=1}^{i}k_j)!} \frac{-1}{k_i+1} \\
+\end{align*}
+the factorial parts of consecutive factors telescope, which is what leaves a single
+$n!$ outside the product. Write the partial sums
+\begin{align*}
+s_i&=\sum_{j=1}^{i}k_j \qquad (0 \leq i \leq |k|)\\
+\end{align*}
+so that $s_0=0$, $s_i-s_{i-1}=k_i$, and $s_{|k|}=n$ because the parts of
+$k \in PATH(n)$ sum to $n$. In this notation the general factor is
+\begin{align*}
+\binom{n-\sum_{j=1}^{i-1}k_j}{k_i} \frac{-1}{k_i+1}&=\frac{(n-s_{i-1})!}{k_i!\,(n-s_i)!} \frac{-1}{k_i+1}\\
+\end{align*}
+and the product splits into a part that depends on $k_i$ alone and a part that depends
+only on the partial sums:
+\begin{align*}
+\prod_{i=1}^{|k|}\frac{(n-s_{i-1})!}{k_i!\,(n-s_i)!} \frac{-1}{k_i+1}&=\left(\prod_{i=1}^{|k|}\frac{1}{k_i!} \frac{-1}{k_i+1}\right)\left(\prod_{i=1}^{|k|}\frac{(n-s_{i-1})!}{(n-s_i)!}\right)\\
+\end{align*}
+in the second product the denominator of the factor of index $i$ is the numerator of the
+factor of index $i+1$, so every intermediate factorial cancels:
+\begin{align*}
+\prod_{i=1}^{|k|}\frac{(n-s_{i-1})!}{(n-s_i)!}&=\frac{(n-s_0)!}{(n-s_1)!} \cdot \frac{(n-s_1)!}{(n-s_2)!} \cdots \frac{(n-s_{|k|-1})!}{(n-s_{|k|})!}\\
+&=\frac{(n-s_0)!}{(n-s_{|k|})!}=\frac{n!}{0!}=n!\\
+\end{align*}
+only the two ends survive, and they are the same for every $k \in PATH(n)$: the factor
+$n!$ therefore comes out of the product and out of the sum. Hence, using
+$(k_i+1)!=(k_i+1)\,k_i!$ for the last line,
+\begin{align*}
+Bernoulli(n)
+% [FIX 12] PROBLEM: the $n!$ was written inside the product, which multiplies it $|k|$ times
+% [FIX 12] and means $(n!)^{|k|}$. The telescoping
+% [FIX 12] $\prod_{i=1}^{|k|}(n-\sum_{j<i}k_j)!/(n-\sum_{j\leq i}k_j)!$ leaves a single
+% [FIX 12] $n!/0!$, so it is one factor outside the product.
+% [FIX 12] OLD: &=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}(n)!\frac{1}{k_i!} \frac{-1}{k_i+1} \\
+&=\sum_{k \in PATH(n)}n!\prod_{i=1}^{|k|}\frac{1}{k_i!} \frac{-1}{k_i+1} \\
+% [FIX 12b] PROBLEM: same as FIX 12: $n!$ belongs outside the product.
+% [FIX 12b] OLD: &=\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}(n)!\frac{-1}{(k_i+1)!} \\
+&=\sum_{k \in PATH(n)}n!\prod_{i=1}^{|k|}\frac{-1}{(k_i+1)!} \\
+\end{align*}
+% [FIX 12c] PROBLEM: same as FIX 12: $n!$ belongs outside the product.
+% [FIX 12c] OLD: the function  $F^{PATH}(k)=(n)!\prod_{i=1}^{|k|}\frac{-1}{(k_i+1)!}$ is permutation invariant:
+the function  $F^{PATH}(k)=n!\prod_{i=1}^{|k|}\frac{-1}{(k_i+1)!}$ is permutation invariant:
+\begin{align*}
+F^{OS}(o)&=n!\frac{(-1)^{\sum o_k}}{\prod_{k=1}^{n} (k+1)!^{o_k} }\\
+&=n!\prod_{k=1}^{n}\left(\frac{-1}{(k+1)!}\right)^{o_k}\\
+\end{align*}
+we applying equation~\ref{equation-homegenous-variable-os}
+\begin{align*}
+Bernoulli(n) &=\sum_{o \in OS(n)}\binom{\sum o}{o}n!\prod_{k=1}^{n}\left(\frac{-1}{(k+1)!}\right)^{o_k} \\
+&=n!\sum_{o \in OS(n)}\binom{\sum o}{o}\prod_{k=1}^{n}\left(\frac{-1}{(k+1)!}\right)^{o_k} \\
+\end{align*}
+we notice that $\sum_{o \in OS(n)}\binom{\sum o}{o}\prod_{k=1}^{n}\left(\frac{-1}{(k+1)!}\right)^{o_k} 
+= Man(n,\alpha)$ where $\alpha_i=\frac{-1}{(i+1)!}$ \\
+Finally we can express Bernoulli in function of a Manaian
+% [FIX 5] PROBLEM: "&" and "\\" are not allowed inside "equation" (a one-line environment).
+% [FIX 5] OLD: \begin{equation}\label{bernoulli-manaian}
+% [FIX 5] OLD: Bernoulli(n) &=n! \cdot Man(n,(\frac{-1}{(i+1)!})_{i=1}^{\infty})\\
+% [FIX 5] OLD: \end{equation}
+\begin{equation}\label{bernoulli-manaian}
+Bernoulli(n) = n! \cdot Man(n,(\frac{-1}{(i+1)!})_{i=1}^{\infty})
+\end{equation}
 
-% [FIX 34c] PROBLEM: the Complexity section opened directly on the addition
-% [FIX 34c] formula, with nothing stating what quantity the section is about.
-% [FIX 34c] The two expansions of Man(n,alpha) proved above have very different
-% [FIX 34c] numbers of terms, and that gap is the reason the occurrence-set form
-% [FIX 34c] is worth having. Both plotted series are exact, not fitted: the
-% [FIX 34c] compositions of n against the partitions of n.
-The two expansions of $Man(n,\alpha)$ established above cost very different
-amounts to evaluate term by term. Lemma~\ref{defintion-lemma-path} sums over
-$PATH(n)$, whose elements are the compositions of $n$, so that
+\subsection{An addition formula for the Bernoulli numbers}
+equation~\eqref{bernoulli-manaian} expresses the Bernoulli numbers as a Manaian of
+constant coefficients, and from that point every identity the Manaian satisfies becomes
+an identity between Bernoulli numbers. The addition formula of
+lemma~\ref{lemma-man-addition}, proved in section~\ref{complexity} above, is the one
+worth recording here: it is bilinear in the sequence, which none of the recurrences the
+Bernoulli numbers are usually presented with is.
+
+with $\alpha_i=\frac{-1}{(i+1)!}$ and $Man(n,\alpha)=\frac{B_n}{n!}$ from
+equation~\eqref{bernoulli-manaian}, the infinite-order form of
+lemma~\ref{lemma-man-addition} reads
 \begin{align*}
-\lvert PATH(n) \rvert&=2^{\,n-1}&n \geq 1\\
+\frac{B_{n+m}}{(n+m)!}&=\frac{B_n}{n!} \cdot \frac{B_m}{m!}-\sum_{i=1}^{n}\sum_{j=1}^{m}\frac{1}{(i+j+1)!} \cdot \frac{B_{n-i}}{(n-i)!} \cdot \frac{B_{m-j}}{(m-j)!}\\
 \end{align*}
-whereas lemma~\ref{lemma-man-os} sums over $OS(n)$, whose elements correspond to
-the partitions of $n$, so that
+and the substitution $r=n-i$, $s=m-j$, under which $i+j+1=n+m-r-s+1$, removes the
+shifted indices:
+\begin{equation}\label{bernoulli-addition}
+\frac{B_{n+m}}{(n+m)!} = \frac{B_n}{n!} \cdot \frac{B_m}{m!}-\sum_{r=0}^{n-1}\sum_{s=0}^{m-1} \frac{B_r \cdot B_s}{(n+m-r-s+1)! \cdot r! \cdot s!}
+\end{equation}
+this holds for all $n,m \geq 0$. When either index is $0$ the double sum is empty and the
+identity degenerates to $\frac{B_m}{m!}=\frac{B_0}{0!} \cdot \frac{B_m}{m!}$, so the
+content begins at $n=m=1$. Taking $m=n$ gives a duplication formula
 \begin{align*}
-\lvert OS(n) \rvert&=p(n)\\
+\frac{B_{2n}}{(2n)!}&=\left(\frac{B_n}{n!}\right)^{2}-\sum_{r=0}^{n-1}\sum_{s=0}^{n-1} \frac{B_r \cdot B_s}{(2n-r-s+1)! \cdot r! \cdot s!}\\
 \end{align*}
-with $p$ the partition function of the subsection above.
-Figure~\ref{figure-path-vs-os} plots the two counts. Collecting paths into
-occurrences replaces an exponential number of summands by a subexponential one,
-at the cost of one multinomial coefficient per term: at $n=12$ it is $77$ terms
-in place of $2048$. The addition formula below is the other half of the same
-story, as it computes $Man(n+m,\alpha)$ from Manaians of smaller argument rather
-than from any expansion.
+in which every Bernoulli number on the right has index at most $n$: the index doubles at
+each application, which is the same halving of the recursion depth that
+section~\ref{complexity} obtains for the Manaian itself.
+
+the smallest non-degenerate case is $n=m=2$, where the double sum has four terms:
+\begin{align*}
+\frac{B_4}{4!}&=\left(\frac{B_2}{2!}\right)^{2}-\left(\frac{B_0B_0}{5!}+\frac{B_0B_1}{4!}+\frac{B_1B_0}{4!}+\frac{B_1B_1}{3!}\right)\\
+&=\frac{1}{144}-\left(\frac{1}{120}-\frac{1}{48}-\frac{1}{48}+\frac{1}{24}\right)\\
+&=\frac{1}{144}-\frac{1}{120}\\
+&=\frac{-1}{720}\\
+\end{align*}
+and $4! \cdot \frac{-1}{720}=\frac{-1}{30}=B_4$.
+
+\newpage
+\section{The reciprocal method}\label{applications-reciprocal}
+everything to this point has started from a recurrence: a sequence was given by the
+relation between its terms, and the Manaian supplied the closed form. This section starts
+from the other end. A sequence is often known not by a recurrence but by its generating
+function, and when that function is a reciprocal the Manaian can be read off without the
+recurrence ever being written down. The observation costs two propositions, and it is what
+the applications below have in common; the division is also one of authorship, as recorded
+in the abstract.
+
+\subsection{Reciprocal series}
+\begin{definition}\label{definition-reciprocal}
+let $R$ be the ring of formal power series in one variable $x$ with rational
+coefficients, two series being multiplied by the Cauchy product
+\begin{align*}
+\left(\sum_{n \geq 0}c_n x^{n}\right)\left(\sum_{n \geq 0}d_n x^{n}\right)&=\sum_{n \geq 0}\left(\sum_{i=0}^{n}c_i d_{n-i}\right)x^{n}\\
+\end{align*}
+the \emph{reciprocal} of a series $C \in R$ is its multiplicative inverse, the unique
+series $\frac{1}{C}$ with $C \cdot \frac{1}{C}=1$. It is not the series of the
+reciprocals of the coefficients of $C$: the reciprocal of $1-x$ is
+$1+x+x^{2}+\cdots$, not $1-\frac{1}{x}$. A series is invertible in $R$ if and only if
+its constant term $c_0$ is non-zero \cite{Niven-formal-power-series}, and the inverse is
+then unique and obtained coefficientwise by solving $C \cdot \frac{1}{C}=1$ one power of
+$x$ at a time:
+\begin{align*}
+d_0&=\frac{1}{c_0}&
+d_n&=\frac{-1}{c_0}\sum_{i=1}^{n}c_i d_{n-i}&,n \geq 1\\
+\end{align*}
+each coefficient of a product depends on finitely many coefficients of its factors, so an
+identity in $R$ is a family of identities between the coefficients of each power of $x$
+separately, and no question of convergence arises even when the series are infinite.
+\end{definition}
+
+the recursion for $d_n$ above has the shape of
+definition~\eqref{definition-manaian-recursive}: when $c_0=1$ and $\alpha_i=-c_i$ it
+reads $d_n=\sum_{i=1}^{n}\alpha_i d_{n-i}$ with $d_0=1$, which is the Manaian. The two
+propositions that follow make that precise. They rest on
+definition~\eqref{definition-manaian-recursive} alone, not on any of the theorems below,
+and they are what lets the applications of this section be reached by naming a series
+instead of by solving a recurrence.
+
+\begin{proposition}\label{proposition-man-gf}
+for any sequence $(\alpha)$ starting from $1$, in the ring $R$ of
+definition~\ref{definition-reciprocal}
+\begin{align*}
+\sum_{n=0}^{\infty} Man(n,\alpha)x^{n}&=\frac{1}{1-\sum_{i=1}^{\infty}\alpha_i x^{i}}\\
+\end{align*}
+\end{proposition}
+\begin{proof}
+write $C(x)=\sum_{n \geq 0}Man(n,\alpha)x^{n}$ and $A(x)=\sum_{i \geq 1}\alpha_i x^{i}$.
+The series $1-A$ has constant term $1 \neq 0$, so it is invertible in $R$ by
+definition~\ref{definition-reciprocal}, and its inverse is the unique series $C$ with
+$(1-A)C=1$; it is therefore enough to verify that identity coefficientwise. By the Cauchy
+product the coefficient of $x^{0}$ in $(1-A)C$ is $Man(0,\alpha)=1$, and for $n \geq 1$
+the coefficient of $x^{n}$ is
+\begin{align*}
+Man(n,\alpha)-\sum_{i=1}^{n}\alpha_i Man(n-i,\alpha)&=0\\
+\end{align*}
+which vanishes by definition~\eqref{definition-manaian-recursive}. Only
+$\alpha_1,\cdots,\alpha_n$ enter the coefficient of $x^{n}$, so the computation is finite
+at every order even when $(\alpha)$ is infinite.
+\end{proof}
+
+\begin{proposition}\label{proposition-reciprocal}
+\textbf{(ordinary form)} let $C(x)=\sum_{n \geq 0}c_n x^{n}$ with $c_0=1$, and write its
+reciprocal as $\frac{1}{C(x)}=1-\sum_{i \geq 1}\alpha_i x^{i}$. Then
+\begin{align*}
+c_n&=Man(n,\alpha)\\
+\end{align*}
+\textbf{(exponential form)} let $A(x)=\sum_{n \geq 0}a_n \frac{x^{n}}{n!}$ with $a_0=1$
+and $\frac{1}{A(x)}=\sum_{n \geq 0}b_n \frac{x^{n}}{n!}$. Then
+\begin{align*}
+b_n&=n! \cdot Man(n,\alpha)&,\alpha_i=\frac{-a_i}{i!}\\
+\end{align*}
+\end{proposition}
+\begin{proof}
+for the ordinary form: $c_0=1 \neq 0$, so $C$ is invertible in $R$ and its reciprocal has
+constant term $1$ as well, hence can be written as $1-A(x)$ with $A(0)=0$ -- which is
+what the hypothesis names $\alpha$. Inverting again gives $C=\frac{1}{1-A}$, and
+proposition~\ref{proposition-man-gf} identifies the coefficients of that series as
+$Man(n,\alpha)$. For the exponential form apply the ordinary form to $C=\frac{1}{A}$,
+whose constant term is $\frac{1}{a_0}=1$:
+\begin{align*}
+\frac{1}{C(x)}&=A(x)=1+\sum_{i \geq 1}\frac{a_i}{i!}x^{i}=1-\sum_{i \geq 1}\left(\frac{-a_i}{i!}\right)x^{i}\\
+\end{align*}
+so $\alpha_i=\frac{-a_i}{i!}$, and comparing coefficients of $x^{n}$ in
+$C=\frac{1}{A}=\sum_{n \geq 0}\frac{b_n}{n!}x^{n}$ gives
+$\frac{b_n}{n!}=c_n=Man(n,\alpha)$.
+\end{proof}
+
+proposition~\ref{proposition-reciprocal} and theorem~\ref{theorem-infinite-homogeneous}
+above carry the same content in two languages: a series whose reciprocal is $1-A$ has
+coefficients satisfying the infinite-order recurrence of coefficients $(\alpha)$ with
+$u_0=1$, and conversely. The gain is practical rather than logical. A classical sequence
+is usually already known by its generating function, and in that case the recurrence
+never has to be exhibited at all: the reciprocal is read off, $\alpha$ is named, and
+lemma~\ref{lemma-man-os} supplies the closed form.
+
+\subsection{Infinite order: partition numbers}
+let $p(n)$ denote the number of partitions of $n$, with $p(0)=1$ and $p(n)=0$ for
+$n<0$. Euler's pentagonal number theorem \cite{Andrews-partitions} states that
+\begin{align*}
+\prod_{m=1}^{\infty}(1-x^{m})&=1+\sum_{j=1}^{\infty}(-1)^{j}\left(x^{\frac{j(3j-1)}{2}}+x^{\frac{j(3j+1)}{2}}\right)\\
+\end{align*}
+and the generating series of $p$ is the reciprocal of that product, so $p$ satisfies
+\begin{align*}
+p(n)&=\sum_{j=1}^{\infty}(-1)^{j-1}\left(p\left(n-\frac{j(3j-1)}{2}\right)+p\left(n-\frac{j(3j+1)}{2}\right)\right)&n \geq 1\\
+\end{align*}
+the sum is finite for each $n$ because the generalized pentagonal numbers
+$\frac{j(3j-1)}{2},\frac{j(3j+1)}{2}=1,2,5,7,12,15,\cdots$ grow quadratically, and they
+are pairwise distinct, so the recurrence is a linear homogeneous recurrence with
+constant coefficients of infinite order in the sense of
+theorem~\ref{theorem-infinite-homogeneous}, with
+\begin{align*}
+u_0&=p(0)=1\\
+\end{align*}
+\begin{align*}
+\alpha_i&=
+\left\{
+\begin{array}{l l}
+    (-1)^{j-1} & ,i=\frac{j(3j-1)}{2} \text{ or } i=\frac{j(3j+1)}{2} \text{ for some } j \geq 1\\
+    0 & ,\text{otherwise}\\
+\end{array}
+\right.\\
+\end{align*}
+theorem~\ref{theorem-infinite-homogeneous} then gives the partition function as a
+Manaian
+\begin{equation}\label{partition-manaian}
+p(n) = Man(n,\alpha)
+\end{equation}
+and lemma~\ref{lemma-man-os} expands that Manaian over the occurrence sets
+\begin{align*}
+p(n)&=\sum_{o \in OS(n)} \binom{\sum o}{o} \prod_{k=1}^{n} \alpha_k^{o_k}\\
+\end{align*}
+since $\alpha_k=0$ unless $k$ is a generalized pentagonal number, the only occurrences
+that contribute are those supported on the generalized pentagonal numbers, that is the
+partitions of $n$ into generalized pentagonal parts. For such a part $k$ write $j_k$ for
+its index, that is the unique $j \geq 1$ with $k=\frac{j(3j-1)}{2}$ or
+$k=\frac{j(3j+1)}{2}$; the index is well defined because the generalized pentagonal
+numbers are pairwise distinct. Here $j_k$ denotes that index as a function of the part
+$k$, not a product; its first values are
+\begin{align*}
+\begin{array}{c|cccccccc}
+k & 1 & 2 & 5 & 7 & 12 & 15 & 22 & 26\\
+\hline
+j_k & 1 & 1 & 2 & 2 & 3 & 3 & 4 & 4\\
+\alpha_k & +1 & +1 & -1 & -1 & +1 & +1 & -1 & -1\\
+\end{array}
+\end{align*}
+with this notation the product of the coefficients is a sign
+\begin{align*}
+\prod_{k=1}^{n} \alpha_k^{o_k}&=(-1)^{\sum_{k \,:\, o_k>0} (j_k-1) o_k}\\
+\end{align*}
+the sum being over the parts that actually occur, each of which is generalized pentagonal
+by the preceding remark. The sign is $+1$ or $-1$ according to the parity of the number of
+parts of even index, counted with multiplicity. Hence $p(n)$ is a signed multinomial sum
+over the partitions of $n$ into generalized pentagonal parts, each weighted by the multinomial
+$\binom{\sum o}{o}$ that counts the orderings of its parts, i.e. by the number of
+compositions with that occurrence.\\
+\\
+As an illustration take $n=5$. The generalized pentagonal numbers not exceeding $5$ are
+$1,2$ (both of index $j_k=1$, so $\alpha_k=+1$) and $5$ (of index $j_5=2$, so
+$\alpha_5=-1$), and the partitions of $5$ into such parts are
+\begin{align*}
+1+1+1+1+1 &: \binom{5}{5}\alpha_1^{5}=1 \cdot (+1)=1\\
+1+1+1+2 &: \binom{4}{3,1}\alpha_1^{3}\alpha_2=4 \cdot (+1)=4\\
+1+2+2 &: \binom{3}{1,2}\alpha_1\alpha_2^{2}=3 \cdot (+1)=3\\
+5 &: \binom{1}{1}\alpha_5=1 \cdot (-1)=-1\\
+\end{align*}
+whose sum is $1+4+3-1=7=p(5)$. The three positive terms count the $8$ compositions of
+$5$ into parts $1$ and $2$, and the single part $5$ removes one of them.
+
+\subsection{An addition formula for the partition function}
+equation~\eqref{partition-manaian} makes $p$ a Manaian of constant coefficients, so
+lemma~\ref{lemma-man-addition} applies to it as it did to the Bernoulli numbers. Here the
+coefficients are the pentagonal signs, and the formula reads
+\begin{equation}\label{partition-addition}
+p(n+m) = p(n) \cdot p(m) + \sum_{i=1}^{n}\sum_{j=1}^{m} \alpha_{i+j} \cdot p(n-i) \cdot p(m-j)
+\end{equation}
+with $\alpha$ as in the subsection above. Only those pairs $(i,j)$ whose sum $i+j$ is a
+generalized pentagonal number contribute, since $\alpha$ vanishes elsewhere, so the
+double sum is far sparser than its index set suggests: of the $nm$ pairs only those with
+$i+j \in \{1,2,5,7,12,15,\cdots\}$ survive, and they carry the sign of the index of
+$i+j$.
+
+take $n=m=3$. Among the nine pairs, $i+j$ is generalized pentagonal only for
+$i+j=2$ and $i+j=5$, with $\alpha_2=+1$ and $\alpha_5=-1$:
+\begin{align*}
+(i,j)=(1,1) &: \alpha_2 \cdot p(2) \cdot p(2) = +1 \cdot 2 \cdot 2 = +4\\
+(i,j)=(2,3) &: \alpha_5 \cdot p(1) \cdot p(0) = -1 \cdot 1 \cdot 1 = -1\\
+(i,j)=(3,2) &: \alpha_5 \cdot p(0) \cdot p(1) = -1 \cdot 1 \cdot 1 = -1\\
+\end{align*}
+and with $p(3)^{2}=9$ the formula gives $9+4-1-1=11=p(6)$.
+
+taking $m=n$ gives, as for the Bernoulli numbers,
+\begin{align*}
+p(2n)&=p(n)^{2}+\sum_{i=1}^{n}\sum_{j=1}^{n} \alpha_{i+j} \cdot p(n-i) \cdot p(n-j)\\
+\end{align*}
+whose right-hand side involves no value of $p$ beyond index $n$. Euler's recurrence
+reaches $p(2n)$ in $2n$ steps, each a sum over the generalized pentagonal numbers below
+its argument; equation~\eqref{partition-addition} reaches it from the first $n$ values in
+one bilinear step, so the index doubles at each application. That is the partition
+function's version of the remark on $Man(n+m,\alpha)$ in section~\ref{complexity}.
+
+\subsection{The reciprocal family}
+the Bernoulli identity of section~\ref{applications-variable} and the partition
+identity of the two subsections above look unrelated: one is an
+exponential generating function, the other an ordinary one, and they were reached
+through different theorems. What they share is that the target series is a reciprocal
+in the sense of
+definition~\ref{definition-reciprocal}, and that is the only property either
+derivation used. Proposition~\ref{proposition-reciprocal} is that observation
+isolated, and it turns both identities into a single substitution each.
+
+the ingredients of this section are therefore the ordinary and exponential forms of
+proposition~\ref{proposition-reciprocal}, which identify $\alpha$;
+lemma~\ref{lemma-man-os}, which expands the resulting Manaian over the
+occurrence sets; theorem~\ref{theorem-infinite-nonhomogeneous} for the one
+entry below that is not a reciprocal; the standard expansions of $e^{x}$, $\cos x$,
+$\cosh x$ and $\ln(1+x)$ \cite{Abramowitz-Stegun}; and the generating
+functions of the Fubini and Gregory numbers \cite{Comtet-combinatorics}.
+
+the two substitutions are immediate. For the Bernoulli numbers,
+$\frac{e^{x}-1}{x}=\sum_{n \geq 0}\frac{x^{n}}{(n+1)!}$ has $\frac{a_n}{n!}=\frac{1}{(n+1)!}$,
+so $\alpha_i=\frac{-1}{(i+1)!}$ and the exponential form returns
+equation~\eqref{bernoulli-manaian} without the occurrence-set computation that produced
+it; for the partition numbers the ordinary form with
+$\frac{1}{C}=\prod_{m \geq 1}(1-x^{m})$ returns equation~\eqref{partition-manaian}. The
+same substitution applied to other classical series gives
+table~\ref{table-reciprocal-family}.
+
+\begin{table}[H]
+\centering
+\caption{Sequences whose generating function is a reciprocal, and the $\alpha$ that
+produces them. The second column is the reciprocal of the target series, that is the
+$A$ or $\frac{1}{C}$ of proposition~\ref{proposition-reciprocal}; writing
+$M_n=Man(n,\alpha)$, the fourth column is the value that proposition delivers, the
+exponential form carrying the factor $n!$ and the ordinary form not. The first row is
+the Bernoulli application of section~\ref{applications-variable}. The tangent numbers belong to the same
+family but are omitted here, $\tan$ not being itself a reciprocal; they are treated
+below.}
+\label{table-reciprocal-family}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{lllll}
+\toprule
+sequence & reciprocal & $\alpha_i$ & value & first terms\\
+\midrule
+Bernoulli $B_n$ & $(e^{x}-1)/x$ & $-1/(i+1)!$                 & $n!M_n$ & $1,-1/2,1/6,0,-1/30$\\
+secant $S_n$    & $\cos x$      & $(-1)^{i/2+1}/i!$, $i$ even & $n!M_n$ & $1,0,1,0,5,0,61$\\
+Euler $E_n$     & $\cosh x$     & $-1/i!$, $i$ even           & $n!M_n$ & $1,0,-1,0,5,0,-61$\\
+Fubini $Fub(n)$ & $2-e^{x}$     & $1/i!$                      & $n!M_n$ & $1,1,3,13,75,541$\\
+Gregory $G_n$   & $\ln(1+x)/x$  & $(-1)^{i+1}/(i+1)$          & $M_n$   & $1,1/2,-1/12,1/24,-19/720$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+each $\alpha$ in table~\ref{table-reciprocal-family} is a constant-coefficient sequence
+of infinite order, so lemma~\ref{lemma-man-os} applies verbatim and every row carries an
+occurrence-set closed form
+\begin{align*}
+Man(n,\alpha)&=\sum_{o \in OS(n)} \binom{\sum o}{o} \prod_{k=1}^{n} \alpha_k^{o_k}\\
+\end{align*}
+to be read against the fourth column of the table, which supplies the factor $n!$ for
+the exponential rows and nothing for the ordinary one, and
+in which only the partitions of $n$ into parts drawn from the support of $\alpha$
+contribute, exactly as the generalized pentagonal numbers were the only parts to
+contribute above. For the Fubini and Gregory rows the support is all of $[1,n]$ and the
+sum has $\lvert OS(n) \rvert=p(n)$ terms; for the secant and Euler rows the support is
+the even integers, which shortens the sum considerably.
+
+\subsection{Secant and Euler numbers}
+take $A(x)=\cos x$, so that $a_i=(-1)^{i/2}$ for even $i$ and $a_i=0$ for odd $i$, and
+proposition~\ref{proposition-reciprocal} gives
+\begin{align*}
+\alpha_i&=\left\{\begin{array}{l l}
+    \frac{(-1)^{\frac{i}{2}+1}}{i!} & ,i \text{ even}\\
+    0 & ,i \text{ odd}\\
+\end{array}\right.\\
+\end{align*}
+every part of every contributing path is even, so $Man(n,\alpha)=0$ for odd $n$ -- which
+is the vanishing of the odd coefficients of $\sec x$ -- and the contributing occurrences
+for $n=2m$ are the partitions of $2m$ into even parts. Halving every part is a bijection
+between those and the partitions of $m$, and it carries the occurrence
+$(o_{2j})_{j=1}^{m}$ to an occurrence $e \in OS(m)$ with the same multinomial. The sum
+therefore collapses onto $OS(m)$, and by lemma~\ref{lemma-man-os} read backwards it is a
+Manaian again:
+\begin{equation}\label{secant-manaian}
+S_{2m} = (2m)! \cdot Man\left(m,\left(\frac{(-1)^{j+1}}{(2j)!}\right)_{j=1}^{\infty}\right)
+\end{equation}
+which is equation~\eqref{bernoulli-manaian} with $\frac{-1}{(i+1)!}$ replaced by
+$\frac{(-1)^{j+1}}{(2j)!}$. The same computation on $A(x)=\cosh x$, where the signs of
+$a_i$ are absent, gives the Euler numbers
+\begin{equation}\label{euler-manaian}
+E_{2m} = (2m)! \cdot Man\left(m,\left(\frac{-1}{(2j)!}\right)_{j=1}^{\infty}\right)
+\end{equation}
+table~\ref{table-secant-6} carries out the sum for $2m=6$.
+
+\begin{table}[H]
+\centering
+\caption{The occurrence-set expansion of $S_{6}=61$. Only the three partitions of $6$
+into even parts contribute; they are the three partitions of $3$ with every part
+doubled, which is the collapse that produces
+equation~\eqref{secant-manaian}. Here $\alpha_2=1/2$, $\alpha_4=-1/24$ and
+$\alpha_6=1/720$.}
+\label{table-secant-6}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{llcll}
+\toprule
+partition & $o$ & $\binom{\sum o}{o}$ & $\prod_k \alpha_k^{o_k}$ & term\\
+\midrule
+$2+2+2$ & $(0,3,0,0,0,0)$ & $1$ & $1/8$   & $1/8$\\
+$4+2$   & $(0,1,0,1,0,0)$ & $2$ & $-1/48$ & $-1/24$\\
+$6$     & $(0,0,0,0,0,1)$ & $1$ & $1/720$ & $1/720$\\
+\midrule
+        &                 &     & sum     & $61/720$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+the three terms sum to $\frac{1}{8}-\frac{1}{24}+\frac{1}{720}=\frac{61}{720}$, and
+$6! \cdot \frac{61}{720}=61=S_{6}$.
+
+\subsection{Tangent numbers, through the non-homogeneous theorem}
+$\tan x$ is not a reciprocal, but it is $\sin x$ against one, which is precisely the
+shape of theorem~\ref{theorem-infinite-nonhomogeneous}. Take $\alpha$ as in the secant
+row of table~\ref{table-reciprocal-family}, and
+\begin{align*}
+u_0&=0&
+g_n&=\left\{\begin{array}{l l}
+    \frac{(-1)^{\frac{n-1}{2}}}{n!} & ,n \text{ odd}\\
+    0 & ,n \text{ even}\\
+\end{array}\right.\\
+\end{align*}
+so that $g_n$ is the coefficient of $x^{n}$ in $\sin x$ and $u(n)$ is the coefficient of
+$x^{n}$ in $\tan x$. The theorem gives
+\begin{align*}
+u(n)&=u_0 \cdot Man(n,\alpha)+\sum_{m=0}^{n-1}g_{n-m} \cdot Man(m,\alpha)
+     =\sum_{m=0}^{n-1}g_{n-m} \cdot Man(m,\alpha)\\
+\end{align*}
+and since $Man(m,\alpha)$ vanishes at odd $m$ while $g$ vanishes at even arguments, only
+$m$ even survives; writing $n=2r+1$ and $m=2l$, and collapsing $Man(2l,\alpha)$ onto
+$Man(l,\beta)$ with $\beta_j=\frac{(-1)^{j+1}}{(2j)!}$ as in
+equation~\eqref{secant-manaian}, the tangent numbers are
+\begin{equation}\label{tangent-manaian}
+T_{2r+1} = (2r+1)! \sum_{l=0}^{r} \frac{(-1)^{r-l}}{(2(r-l)+1)!} \cdot Man(l,\beta)
+\end{equation}
+the first values are $1,2,16,272,7936,353792$. This is the only application in the paper
+of the infinite-order non-homogeneous theorem~\ref{theorem-infinite-nonhomogeneous} --
+its finite-order counterpart is used in the second-order subsections of
+section~\ref{applications-constant} -- and it
+shows what the forcing term buys: a series that is not a reciprocal is still reachable
+as long as it is a reciprocal multiplied by something, the multiplier entering as $g$.
+
+\subsection{Fubini numbers}
+the ordered Bell or Fubini numbers count the ordered set partitions of an $n$-element
+set, and their exponential generating function is $\frac{1}{2-e^{x}}$
+\cite{Comtet-combinatorics}. Here $2-e^{x}=1-\sum_{i \geq 1}\frac{x^{i}}{i!}$, so
+proposition~\ref{proposition-reciprocal} applies with no sign at all:
+\begin{equation}\label{fubini-manaian}
+Fub(n) = n! \cdot Man\left(n,\left(\frac{1}{i!}\right)_{i=1}^{\infty}\right)
+\end{equation}
+this row is worth isolating because it is the one instance whose answer is known in
+advance: expanding the Manaian over $PATH(n)$ with lemma~\ref{defintion-lemma-path}
+gives $Fub(n)=\sum_{k \in PATH(n)}\frac{n!}{k_1! \cdots k_{\lvert k \rvert}!}$, which is
+the classical statement that an ordered set partition is a composition of $n$ together
+with a choice of which elements fall in each block. The framework therefore reproduces a
+known enumeration exactly, and the occurrence-set form
+(table~\ref{table-fubini-4}) is the same count regrouped by partition.
+
+\begin{table}[H]
+\centering
+\caption{The occurrence-set expansion of $Fub(4)=75$. Every partition of $4$
+contributes, since $\alpha_i=1/i!$ has full support; the multinomial counts the
+compositions with that occurrence and the last column their common weight times that
+count.}
+\label{table-fubini-4}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lcll}
+\toprule
+partition & $\binom{\sum o}{o}$ & $\prod_k (1/k!)^{o_k}$ & term\\
+\midrule
+$1+1+1+1$ & $1$ & $1$    & $1$\\
+$2+1+1$   & $3$ & $1/2$  & $3/2$\\
+$3+1$     & $2$ & $1/6$  & $1/3$\\
+$2+2$     & $1$ & $1/4$  & $1/4$\\
+$4$       & $1$ & $1/24$ & $1/24$\\
+\midrule
+          &     & sum    & $25/8$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+the terms sum to $\frac{25}{8}$ and $4! \cdot \frac{25}{8}=75=Fub(4)$.
+
+\subsection{Gregory coefficients}
+the Gregory or Cauchy numbers are the ordinary -- not exponential -- coefficients of
+$\frac{x}{\ln(1+x)}$ \cite{Comtet-combinatorics}. Its reciprocal is
+$\frac{\ln(1+x)}{x}=\sum_{i \geq 0}\frac{(-1)^{i}}{i+1}x^{i}$, whose constant term is
+$1$, so the ordinary form of proposition~\ref{proposition-reciprocal} gives
+\begin{equation}\label{gregory-manaian}
+G_n = Man\left(n,\left(\frac{(-1)^{i+1}}{i+1}\right)_{i=1}^{\infty}\right)
+\end{equation}
+which is equation~\eqref{bernoulli-manaian} with the factorial $\frac{-1}{(i+1)!}$
+replaced by the plain $\frac{(-1)^{i+1}}{i+1}$ and the normalising $n!$ dropped. The
+first values are $1,\frac{1}{2},-\frac{1}{12},\frac{1}{24},-\frac{19}{720},\frac{3}{160}$.
+
+\subsection{Length of the expansions}
+the support of $\alpha$ decides how long these sums are, and the difference is large
+enough to matter for computation. The Bernoulli, Fubini and Gregory expansions run over
+all of $OS(n)$ and so have $p(n)$ terms; the secant and Euler expansions run over the
+partitions of $n$ into even parts, of which there are $p(n/2)$ for even $n$ and none for
+odd $n$. Figure~\ref{figure-support-length} compares the two, on the same logarithmic
+scale as figure~\ref{figure-path-vs-os}: restricting the support to the even integers
+replaces $p(n)$ by $p(n/2)$, which at $n=24$ is $77$ terms instead of $1575$.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
 \begin{semilogyaxis}[
   width=10cm, height=6.5cm,
-  xlabel={$n$}, ylabel={number of summands},
-  xmin=1, xmax=12, ymin=1,
+  xlabel={$n$}, ylabel={number of contributing occurrences},
+  xmin=1, xmax=24, ymin=1,
   legend pos=north west, legend cell align=left,
   grid=both,
   major grid style={black!20}, minor grid style={black!10}]
 \addplot[mark=*,thick] coordinates
-  {(1,1) (2,2) (3,4) (4,8) (5,16) (6,32) (7,64) (8,128) (9,256) (10,512)
-   (11,1024) (12,2048)};
-\addlegendentry{$\lvert PATH(n) \rvert=2^{\,n-1}$}
+  {(1,1) (2,2) (3,3) (4,5) (5,7) (6,11) (7,15) (8,22) (9,30) (10,42) (11,56)
+   (12,77) (13,101) (14,135) (15,176) (16,231) (17,297) (18,385) (19,490)
+   (20,627) (21,792) (22,1002) (23,1255) (24,1575)};
+\addlegendentry{full support: $p(n)$}
 \addplot[mark=square*,thick,dashed] coordinates
-  {(1,1) (2,2) (3,3) (4,5) (5,7) (6,11) (7,15) (8,22) (9,30) (10,42)
-   (11,56) (12,77)};
-\addlegendentry{$\lvert OS(n) \rvert=p(n)$}
+  {(2,1) (4,2) (6,3) (8,5) (10,7) (12,11) (14,15) (16,22) (18,30) (20,42)
+   (22,56) (24,77)};
+\addlegendentry{even support: $p(n/2)$}
 \end{semilogyaxis}
 \end{tikzpicture}
-\caption{Summands in the two expansions of $Man(n,\alpha)$, on a logarithmic
-vertical axis. The sum over $PATH(n)$ of lemma~\ref{defintion-lemma-path} has
-one term per composition of $n$; the sum over $OS(n)$ of
-lemma~\ref{lemma-man-os} has one term per partition of $n$, each carrying the
-multinomial that counts the paths it collects. The $n=4$ row of
-table~\ref{table-os-4} is the point $(4,8)$ against $(4,5)$.}
-\label{figure-path-vs-os}
+\caption{Terms in the occurrence-set expansion of a reciprocal series, by the support of
+$\alpha$. The upper curve counts the partitions of $n$ and governs the Bernoulli, Fubini
+and Gregory rows of table~\ref{table-reciprocal-family}; the lower one counts the
+partitions of $n$ into even parts, equivalently the partitions of $n/2$, and governs the
+secant and Euler rows, which vanish at odd $n$. The three points of
+table~\ref{table-secant-6} are the value $(6,3)$ on the lower curve, against $(6,11)$ on
+the upper.}
+\label{figure-support-length}
 \end{figure}
 
-\begin{lemma}\\
-for any sequence $(\alpha)$ starting from $1$
-% [FIX 3b] PROBLEM: "align*" cannot be nested inside "equation" (amsmath error); the
-% [FIX 3b] OLD: \begin{equation}
+\subsection{Symmetric functions and the general order}
+the applications of section~\ref{applications-constant} fixed the order at
+$p=2$, and those above have let it be infinite. The general finite order is governed
+by symmetric functions, and the Manaian turns out to be one of the two classical
+families outright. What is used here is the ordinary form of
+proposition~\ref{proposition-reciprocal}, lemma~\ref{lemma-man-os}, the two generating
+functions of \cite{Macdonald-symmetric-functions} quoted below, and one further standard
+operation on formal power series.
+
+let $a_1,\cdots,a_p$ be indeterminates. The elementary symmetric polynomial $e_k$ and the
+complete homogeneous symmetric polynomial $h_n$ are
 \begin{align*}
-Man(n+m,\alpha)&=Man(n,\alpha) \cdot Man(m,\alpha) \\
-&+\sum_{i=1}^{n}\sum_{j=1}^{m}\alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha)\\
+e_k&=\sum_{1 \leq i_1 < \cdots < i_k \leq p} a_{i_1}\cdots a_{i_k}&,0 \leq k \leq p\\
+h_n&=\sum_{1 \leq i_1 \leq \cdots \leq i_n \leq p} a_{i_1}\cdots a_{i_n}&,n \geq 0\\
 \end{align*}
-% [FIX 3b] PROBLEM: "equation" wrapper is redundant around an align* and is removed.
-% [FIX 3b] OLD: \end{equation}
-
-if $(\alpha)$ is a finite sequence of length $p>0$ then:\\
-% [FIX 3b] PROBLEM: "align*" cannot be nested inside "equation" (amsmath error); the
-% [FIX 3b] OLD: \begin{equation}
+with $e_0=h_0=1$: the first sums the squarefree monomials of degree $k$, the second all
+monomials of degree $n$. Their generating functions are classical
+\cite{Macdonald-symmetric-functions}
 \begin{align*}
-Man(n+m,\alpha)&=Man(n,\alpha) \cdot Man(m,\alpha) \\
-&+\sum_{i=1}^{p}\sum_{j=1}^{p-i}\alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha)\\
+\prod_{i=1}^{p}(1-a_i x)&=\sum_{k=0}^{p}(-1)^{k}e_k x^{k}\\
+\sum_{n=0}^{\infty}h_n x^{n}&=\prod_{i=1}^{p}\frac{1}{1-a_i x}\\
 \end{align*}
-% [FIX 3b] PROBLEM: "equation" wrapper is redundant around an align* and is removed.
-% [FIX 3b] OLD: \end{equation}
-\end{lemma}
+and the second series is by definition the reciprocal of the first, which is exactly the
+hypothesis of proposition~\ref{proposition-reciprocal}. Reading the first as $1-A(x)$,
+\begin{align*}
+1-\sum_{k=1}^{p}\alpha_k x^{k}&=\sum_{k=0}^{p}(-1)^{k}e_k x^{k}
+&\implies&&
+\alpha_k&=(-1)^{k-1}e_k\\
+\end{align*}
+so the ordinary form of proposition~\ref{proposition-reciprocal} gives
+\begin{equation}\label{h-manaian}
+h_n = Man\left(n,\left((-1)^{k-1}e_k\right)_{k=1}^{p}\right)
+\end{equation}
+the Manaian of the signed elementary symmetric polynomials is the complete homogeneous
+one. Expanding it with lemma~\ref{lemma-man-os},
+\begin{equation}\label{h-os}
+h_n = \sum_{o \in OS(n,p)} \binom{\sum o}{o} \prod_{k=1}^{p} \left((-1)^{k-1}e_k\right)^{o_k}
+\end{equation}
+which writes $h_n$ in the $e_k$ with explicit multinomial coefficients, one term per
+partition of $n$ into parts of size at most $p$.
 
-\begin{proof}
+equation~\eqref{h-os} is the general-order form of the observation this paper started
+from. At $p=2$, writing $a_1=a$ and $a_2=b$, we have $e_1=a+b$ and $e_2=ab$, hence
+$\alpha=(a+b,-ab)$ and
+\begin{align*}
+h_n(a,b)&=\sum_{i=0}^{n}a^{i}b^{n-i}=\frac{a^{n+1}-b^{n+1}}{a-b}\\
+\end{align*}
+which is the relation concluded in the characteristic-polynomial subsection above. The
+Fibonacci, Pell and Jacobsthal closed forms obtained there are equation~\eqref{h-os} at
+particular $(a,b)$, and the expression of Lucas \cite{Lucas-fibonacci} is $h_{n-1}$ at
+the two roots of $X^{2}-X-1$.
 
-% [FIX 34b] PROBLEM: the five-way split below is a geometric argument carried
-% [FIX 34b] entirely in prose: the subsets are distinguished by where the cut at
-% [FIX 34b] n falls in a path of total sum n+m, which a reader has to reconstruct
-% [FIX 34b] from five sentences. A reference to the figure added below is given
-% [FIX 34b] here, where the split is announced.
-% [FIX 34b] OLD: We divide the set of sequences \( PATH(n+m) \) into five subsets:
-We divide the set of sequences \( PATH(n+m) \) into five subsets, according to
-where the cut at $n$ falls in the path; see figure~\ref{figure-addition-split}:
+\subsubsection*{Power sums: the Girard--Waring formula}
+the companion family is the power sums
+\begin{align*}
+\pi_n&=\sum_{i=1}^{p}a_i^{n}&,n \geq 1\\
+\end{align*}
+written $\pi_n$ here because $p$ already denotes the order. These are the sequences the
+Lucas numbers of the second kind generalize, and they are not the coefficients of a
+reciprocal, so proposition~\ref{proposition-reciprocal} does not reach them directly.
+One further standard operation does. For $A \in R$ with $A(0)=0$ the formal logarithm
+\begin{align*}
+-\log(1-A(x))&=\sum_{m=1}^{\infty}\frac{A(x)^{m}}{m}\\
+\end{align*}
+is a well defined element of $R$, since $A^{m}$ is divisible by $x^{m}$ and so only
+finitely many terms contribute to each coefficient \cite{Niven-formal-power-series}, and
+it turns the product $\prod_i(1-a_ix)$ into a sum:
+\begin{align*}
+-\log \prod_{i=1}^{p}(1-a_i x)&=\sum_{i=1}^{p}-\log(1-a_i x)=\sum_{i=1}^{p}\sum_{n=1}^{\infty}\frac{a_i^{n}}{n}x^{n}=\sum_{n=1}^{\infty}\frac{\pi_n}{n}x^{n}\\
+\end{align*}
+with $1-A(x)=\prod_i(1-a_ix)$ and $\alpha_k=(-1)^{k-1}e_k$ as above, the two displays
+combine to
+\begin{align*}
+\sum_{n=1}^{\infty}\frac{\pi_n}{n}x^{n}&=\sum_{m=1}^{\infty}\frac{A(x)^{m}}{m}\\
+\end{align*}
+and it remains to extract the coefficient of $x^{n}$ from $A(x)^{m}$. Multiplying out
+$A(x)^{m}=\left(\sum_{k=1}^{p}\alpha_k x^{k}\right)^{m}$ gives one term per ordered
+choice of $m$ parts from $[1,p]$, and the terms contributing to $x^{n}$ are those whose
+parts sum to $n$: they are the paths of $PATH(n,p)$ of length $m$. Grouping them by
+occurrence exactly as in lemma~\ref{lemma-man-os}, and using
+$\lvert Occ^{-1}(o) \rvert=\binom{\sum o}{o}$,
+\begin{align*}
+[x^{n}]A(x)^{m}&=\sum_{\substack{o \in OS(n,p)\\ \sum o=m}} \binom{\sum o}{o} \prod_{k=1}^{p}\alpha_k^{o_k}\\
+\end{align*}
+for $n \geq 1$ every $o \in OS(n,p)$ has $\sum o \geq 1$, since $\sum_k k \cdot o_k=n$
+cannot be met by the zero occurrence, and each such $o$ has exactly one value of
+$\sum o$; summing over $m$ therefore collects every occurrence of $OS(n,p)$ once,
+divided by its own $\sum o$:
+\begin{equation}\label{girard-waring}
+\pi_n = n \sum_{o \in OS(n,p)} \frac{1}{\sum o} \binom{\sum o}{o} \prod_{k=1}^{p} \left((-1)^{k-1}e_k\right)^{o_k}
+\end{equation}
+this is the Girard--Waring formula \cite{Gould-girard-waring}. Beside
+equation~\eqref{h-os} it carries one extra weight, $\frac{1}{\sum o}$, the reciprocal of
+the number of parts of the partition.
 
-\textbf{Subset 1:} Sequences of length 1 with sum \( n+m \). There is only one such sequence: \( (n+m) \). 
+at $p=2$ equation~\eqref{girard-waring} is the second-kind Lucas identity derived
+earlier, and it accounts for the coefficient $\frac{n}{n-k}$ that appeared there. Put
+$o_2=k$; then $o_1=n-2k$ and $\sum o=n-k$, so
+\begin{align*}
+\binom{\sum o}{o}&=\binom{n-k}{n-2k,k}=\frac{(n-k)!}{k!(n-2k)!}=\binom{n-k}{k}\\
+\end{align*}
+and equation~\eqref{girard-waring} reads
+\begin{align*}
+\pi_n&=n\sum_{k=0}^{\lfloor n/2 \rfloor}\frac{1}{n-k}\binom{n-k}{k}(a+b)^{n-2k}(-ab)^{k}\\
+&=n\sum_{k=0}^{\lfloor n/2 \rfloor}\frac{(-1)^{k}}{n-k}\binom{n-k}{k}(a+b)^{n-2k}(ab)^{k}\\
+\end{align*}
+which is the identity for $V_n$ of the Lucas subsection, whose two parameters are $a+b$
+and $ab$ (that subsection writes them $p$ and $q$; here $p$ is the order). The
+$\frac{n}{n-k}$ is the weight $\frac{n}{\sum o}$, and $n-k$ is the number of parts of
+the partition indexed by $k$.
 
-\textbf{Subset 2:} Sequences \( k \) that can be divided into a start sequence in \( PATH(n) \) and an end sequence in \( PATH(m) \).
+\subsubsection*{Reading the table}
+table~\ref{table-symmetric-rows} lists the specializations of
+equations~\eqref{h-os} and~\eqref{girard-waring} that recover the sequences of the
+preceding subsections, together with two that do not appear there.
 
-% [FIX 28] PROBLEM: the tail of a path of total sum $n+m$ beginning with $i$ sums to $n+m-i$,
-% [FIX 28] not $m-i$; this matches the contribution $\sum_{i=n+1}^{n+m-1}\alpha_i Man(n+m-i,\alpha)$
-% [FIX 28] claimed two paragraphs below.
-% [FIX 28] OLD: \textbf{Subset 3:} Sequences \( k \) that start with $i > n$ and ends with a sequence in \( PATH(m-i) \).
-\textbf{Subset 3:} Sequences \( k \) that start with $i > n$ and end with a sequence in \( PATH(n+m-i) \).
-
-% [FIX 28b] PROBLEM: two slips: the threshold is $i>m$ (not $i>n$) and the head sums to $n+m-i$
-% [FIX 28b] (not $n-i$), matching the stated $\sum_{i=m+1}^{n+m-1}\alpha_i Man(n+m-i,\alpha)$.
-% [FIX 28b] OLD: \textbf{Subset 4:} Sequences \( k \) that end with $i > n$ and starts with a sequence in \( PATH(n-i) \).
-\textbf{Subset 4:} Sequences \( k \) that end with $i > m$ and start with a sequence in \( PATH(n+m-i) \).
-
-\textbf{Subset 5:} Sequences \( k \) such that there exists \( 0 < i < n \) and \( 0 < j < m \) where \( k \) starts with a sequence in \( PATH(n-i) \), then the term \( (i+j) \) and ends with a sequence in \( PATH(m-j) \).
-
-\begin{figure}[H]
+\begin{table}[H]
 \centering
-\begin{tikzpicture}[x=1mm,y=1mm,font=\small,
-  blk/.style={draw,minimum height=5.5mm,inner sep=2pt,fill=black!5},
-  str/.style={draw,minimum height=5.5mm,inner sep=2pt,fill=black!25}]
-\draw[dashed] (40,7) -- (40,-46);
-\node[above,font=\small] at (40,7) {cut at $n$};
-\node[blk,minimum width=80mm,anchor=west] at (0,0)    {$n+m$};
-\node[left] at (-2,0)   {1:};
-\node[blk,minimum width=40mm,anchor=west] at (0,-10)  {$PATH(n)$};
-\node[blk,minimum width=40mm,anchor=west] at (40,-10) {$PATH(m)$};
-\node[left] at (-2,-10) {2:};
-\node[str,minimum width=52mm,anchor=west] at (0,-20)  {$i>n$};
-\node[blk,minimum width=28mm,anchor=west] at (52,-20) {$PATH(n+m-i)$};
-\node[left] at (-2,-20) {3:};
-\node[blk,minimum width=28mm,anchor=west] at (0,-30)  {$PATH(n+m-i)$};
-\node[str,minimum width=52mm,anchor=west] at (28,-30) {$i>m$};
-\node[left] at (-2,-30) {4:};
-\node[blk,minimum width=26mm,anchor=west] at (0,-40)  {$PATH(n-i)$};
-\node[str,minimum width=28mm,anchor=west] at (26,-40) {$i+j$};
-\node[blk,minimum width=26mm,anchor=west] at (54,-40) {$PATH(m-j)$};
-\node[left] at (-2,-40) {5:};
-\end{tikzpicture}
-\caption{The five subsets of $PATH(n+m)$, classified by where the cut at $n$
-falls: inside the single term of a length-one path (subset~1), on a term
-boundary (2), inside the first term (3), inside the last term (4), or inside a
-middle term (5). The shaded block is the term the cut lands in; where it
-straddles the cut, that term is the one coefficient $\alpha$ the path
-contributes beyond the two Manaians on either side.}
-\label{figure-addition-split}
-\end{figure}
+\caption{Specializations of equation~\eqref{h-os} and equation~\eqref{girard-waring}.
+The second column is $\alpha_k=(-1)^{k-1}e_k$, the input to the Manaian; the third is
+$h_n=Man(n,\alpha)$ and the fourth the power sum $\pi_n$ of the same roots. The first
+four rows are order $2$ and the last order $3$; $F$ and $L$ are the Fibonacci and Lucas
+numbers, and the last row lists first values, from $n=0$ for $h_n$ and from $n=1$ for
+$\pi_n$.}
+\label{table-symmetric-rows}
+\renewcommand{\arraystretch}{1.4}
+\small
+\begin{tabular}{llll}
+\toprule
+roots & $\alpha$ & $h_n$ & $\pi_n$\\
+\midrule
+$(a,b)$                           & $(a+b,-ab)$     & $\frac{a^{n+1}-b^{n+1}}{a-b}$       & $a^{n}+b^{n}$\\
+roots of $X^{2}-X-1$              & $(1,1)$         & $F_{n+1}$                           & $L_n$\\
+$(e^{i\theta},e^{-i\theta})$      & $(2\cos\theta,-1)$ & $\frac{\sin(n+1)\theta}{\sin\theta}$ & $2\cos n\theta$\\
+$(q,1)$                           & $(q+1,-q)$      & $1+q+\cdots+q^{n}$                  & $q^{n}+1$\\
+roots of $X^{3}-X^{2}-X-1$        & $(1,1,1)$       & $1,1,2,4,7,13,24$                   & $1,3,7,11,21,39$\\
+\bottomrule
+\end{tabular}
+\end{table}
 
-Now, let's analyze for each subset what the sum of the product of the terms of each path $k$ yields: 
-
-\textbf{Subset 1:} 1 path (n+m).
-this yields $\alpha_{n+m}$
-
-\textbf{Subset 2:} can be expressed as the product of the Manaian of the start sequence and the Manaian of the end sequence, for all possible combinations of such sequences.
-this yields $Man(n,\alpha) \cdot Man(m,\alpha)$
-
-\textbf{Subset 3:} can be expressed as the product of the $\alpha_i$ and all possible  sequences of length $(n+m-i)$ for $i \in [n+1,n+m-1]$.
-this yields $\sum_{i=n+1}^{n+m-1}\alpha_i \cdot Man(n+m-i,\alpha)$
-
-\textbf{Subset 4:} can be expressed as the product of the $\alpha_i$ and all possible  sequences of length $(n+m-i)$ for $i \in [m+1,n+m-1]$.
-this yields $\sum_{i=m+1}^{n+m-1}\alpha_i \cdot Man(n+m-i,\alpha)$
-
-\textbf{Subset 5:} can be expressed as the product of all possible sequences of length $(n-i)$ for $i \in [1,n-1]$ the $\alpha_{i+j}$ and all  possible sequences of length $(m-j)$ for $j \in [1,m-1]$.
-% [FIX 28c] PROBLEM: stray $\alpha_i$: a Subset 5 path contributes the single coefficient
-% [FIX 28c] $\alpha_{i+j}$ for its middle term, and the displayed sum a few lines below
-% [FIX 28c] (correctly) has no $\alpha_i$ factor.
-% [FIX 28c] OLD: this yields $\sum_{i=1}^{n-1}\sum_{j=1}^{m-1}\alpha_i Man(n-i,\alpha) \cdot \alpha_{i+j} \cdot Man(m-j,\alpha)$
-this yields $\sum_{i=1}^{n-1}\sum_{j=1}^{m-1} Man(n-i,\alpha) \cdot \alpha_{i+j} \cdot Man(m-j,\alpha)$
-\\
-
-By summing up the contributions from all five subsets, we obtain 
-
+each row is a pair of binomial identities. The third gives, for every $\theta$ with
+$\sin\theta \neq 0$,
 \begin{align*}
-Man(n+m,\alpha)&=\alpha_{n+m}+\\
-&+Man(n,\alpha) \cdot Man(m,\alpha) \\
-&+\sum_{j=n+1}^{n+m-1}\alpha_j \cdot Man(n+m-j,\alpha) \\
-&+\sum_{i=m+1}^{n+m-1}\alpha_i \cdot Man(n+m-i,\alpha) \\
-&+\sum_{i=1}^{n-1}\sum_{j=1}^{m-1} Man(n-i,\alpha) \cdot \alpha_{i+j} \cdot Man(m-j,\alpha) \\
-&=\alpha_{n+m}\\
-&+Man(n,\alpha) \cdot Man(m,\alpha) \\
-&+\sum_{j=1}^{m-1}\alpha_{n+j} \cdot Man(m-j,\alpha) \\
-&+\sum_{i=1}^{n-1}\alpha_{i+m} \cdot Man(n-i,\alpha) \\
-&+\sum_{i=1}^{n-1}\sum_{j=1}^{m-1} \alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha) \\
+\sum_{k=0}^{\lfloor n/2 \rfloor}(-1)^{k}\binom{n-k}{k}(2\cos\theta)^{n-2k}&=\frac{\sin(n+1)\theta}{\sin\theta}\\
+n\sum_{k=0}^{\lfloor n/2 \rfloor}\frac{(-1)^{k}}{n-k}\binom{n-k}{k}(2\cos\theta)^{n-2k}&=2\cos n\theta&,n \geq 1\\
 \end{align*}
-
-we notice that:\\
-the 1st expression is the 5th expression with $i=n$ and $j=m$\\
-the 3rd expression is the 5th expression with $i=n$\\
-the 4th  expression is the 5th expression with $j=m$\\
-Hence, we have\\
+the Chebyshev polynomials of the second and first kind at $\cos\theta$; and the fourth
+gives the $q$-integer
 \begin{align*}
-Man(n+m,\alpha) &=\sum_{i=n}^{n}\sum_{j=m}^{m}\alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha) \\
-&+Man(n,\alpha) \cdot Man(m,\alpha) \\
-&+\sum_{i=n}^{n}\sum_{j=1}^{m-1} \alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha) \\
-&+\sum_{i=1}^{n-1}\sum_{j=m}^{m} \alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha) \\
-&+\sum_{i=1}^{n-1}\sum_{j=1}^{m-1} \alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha) \\
-&=Man(n,\alpha) \cdot Man(m,\alpha) \\
-&+\sum_{i=1}^{n}\sum_{j=1}^{m}\alpha_{i+j} \cdot Man(n-i,\alpha) \cdot Man(m-j,\alpha)\\
+\sum_{k=0}^{\lfloor n/2 \rfloor}(-1)^{k}\binom{n-k}{k}(q+1)^{n-2k}q^{k}&=1+q+\cdots+q^{n}=\frac{q^{n+1}-1}{q-1}\\
 \end{align*}
-\end{proof}
-
+the last row is the general order at work: nothing in the derivation singles out $p=2$,
+the tribonacci numbers are $h_n$ at the three roots of $X^{3}-X^{2}-X-1$, and their
+companion power sums come from the same equation~\eqref{girard-waring} with
+$o \in OS(n,3)$.
 
 % [FIX 33] PROBLEM: the paper announced no formal verification, although a Lean 4 development
 % [FIX 33] accompanies it. Published without this section, a reader has no way to know
@@ -1518,7 +2122,10 @@ Man(n+m,\alpha) &=\sum_{i=n}^{n}\sum_{j=m}^{m}\alpha_{i+j} \cdot Man(n-i,\alpha)
 % [FIX 33] tooling disclosure is not wanted.
 % [FIX 33] OLD: \section*{About the author:}
 \section{Formal verification}\label{formal-verification}
-The statements of this paper have been formalized in the Lean~4 proof
+The recursive function, the theorems of
+section~\ref{Multinomial-Occurrence-Theorem} and the applications to the Lucas
+sequences, to the Bernoulli numbers and to the partition function have been
+formalized in the Lean~4 proof
 assistant \cite{lean4} against the Mathlib library \cite{mathlib}. The
 development is archived as version~1.1 at \cite{mos-lean}, the snapshot the
 claims below were checked against. It contains no unproved lemma:
@@ -1548,6 +2155,20 @@ axioms of Lean's logic (\texttt{propext}, \texttt{Classical.choice},
       $(-1)^{\sum_{k} (j_k-1) o_k}$ of its coefficient products, and the
       addition formula for $Man(n+m,\alpha)$ of section~\ref{complexity}.
 \end{itemize}
+The remaining results carry no machine guarantee. Not formalized are
+definition~\ref{definition-reciprocal} and
+propositions~\ref{proposition-man-gf} and~\ref{proposition-reciprocal}; the
+identities of section~\ref{applications-reciprocal}, namely
+equations~\eqref{secant-manaian}, \eqref{euler-manaian},
+\eqref{fubini-manaian}, \eqref{gregory-manaian} and~\eqref{tangent-manaian};
+the symmetric-function identities~\eqref{h-manaian} and~\eqref{h-os}, the
+Girard--Waring formula~\eqref{girard-waring} and the Chebyshev and $q$-integer
+specializations drawn from them; and the addition
+formula~\eqref{bernoulli-addition} for the Bernoulli numbers. Each of these was
+instead evaluated in exact rational arithmetic and compared against the
+sequence it computes, for small indices only. That is a check against
+transcription error, not a proof, and the distinction is the reason this list
+is given separately.
 The closed form of $V_n$ is verified in two shapes. The coefficient
 $\frac{n}{n-k}\binom{n-k}{k}$ divides, so that shape is proved over a field of
 characteristic zero; the equivalent form $2\binom{n-k}{k}-\binom{n-1-k}{k}$,
@@ -1657,6 +2278,41 @@ statement it formalizes here was verified by hand.
      Encyclopedia of Mathematics and its Applications, Vol. 2,
      Addison-Wesley, 1976; reprinted by Cambridge University Press, 1998,
      Chapter 1.
+\bibitem{Comtet-combinatorics}
+     {\sc Comtet, L.},
+     {\em Advanced Combinatorics: The Art of Finite and Infinite
+     Expansions,}
+     revised and enlarged edition,
+     D. Reidel, Dordrecht, 1974.
+\bibitem{Niven-formal-power-series}
+     {\sc Niven, I.},
+     {\em Formal power series,}
+     American Mathematical Monthly,
+     Vol. 76, No. 8, pp. 871--889, 1969.
+\bibitem{Macdonald-symmetric-functions}
+     {\sc Macdonald, I. G.},
+     {\em Symmetric Functions and Hall Polynomials,}
+     2nd edition,
+     Oxford University Press, 1995,
+     Chapter I, Section 2.
+\bibitem{Gould-girard-waring}
+     {\sc Gould, H. W.},
+     {\em The Girard--Waring power sum formulas for symmetric functions
+     and Fibonacci sequences,}
+     The Fibonacci Quarterly,
+     Vol. 37, No. 2, pp. 135--140, 1999.
+\bibitem{Abramowitz-Stegun}
+     {\sc Abramowitz, M.} and {\sc Stegun, I. A.} (editors),
+     {\em Handbook of Mathematical Functions with Formulas, Graphs,
+     and Mathematical Tables,}
+     National Bureau of Standards Applied Mathematics Series 55,
+     Washington, 1964,
+     Chapter 4.
+\bibitem{Honsberger-gems}
+     {\sc Honsberger, R.},
+     {\em Mathematical Gems III,}
+     Dolciani Mathematical Expositions, Vol. 9,
+     Mathematical Association of America, 1985.
 \bibitem{lean4}
      {\sc de Moura, L.} and {\sc Ullrich, S.},
      {\em The Lean 4 Theorem Prover and Programming Language,}

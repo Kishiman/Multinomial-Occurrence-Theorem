@@ -1817,4 +1817,110 @@ theorem card_partition_five : Fintype.card (Nat.Partition 5) = 7 := by
 
 end Partitions
 
+/-! ## 11. The addition formula, specialized
+
+`man_add` is bilinear in the sequence, so every sequence already identified as a Manaian
+inherits an addition formula in which no Manaian appears. The paper records three.
+-/
+
+section AdditionApplications
+
+/-- At order `2` the double sum of `man_add` collapses to a single term: `α_{i+j}` is
+truncated away as soon as `i + j > 2`, which leaves only the `(0,0)` index of the two
+`range` sums. -/
+theorem man_add_trunc_two (α : ℕ → R) (n m : ℕ) :
+    man (trunc 2 α) (n + 1 + (m + 1))
+      = man (trunc 2 α) (n + 1) * man (trunc 2 α) (m + 1)
+        + α 2 * man (trunc 2 α) n * man (trunc 2 α) m := by
+  rw [man_add]
+  congr 1
+  rw [Finset.sum_eq_single_of_mem 0 (Finset.mem_range.2 (Nat.succ_pos n))]
+  · rw [Finset.sum_eq_single_of_mem 0 (Finset.mem_range.2 (Nat.succ_pos m))]
+    · rw [trunc_of_le α (le_refl 2)]
+      simp
+    · intro j _ hj
+      rw [trunc_of_lt α (show (2 : ℕ) < 0 + 1 + (j + 1) by omega)]
+      ring
+  · intro i _ hi
+    refine Finset.sum_eq_zero ?_
+    intro j _
+    rw [trunc_of_lt α (show (2 : ℕ) < i + 1 + (j + 1) by omega)]
+    ring
+
+/-- **Honsberger's identity**, as the addition formula at `α = (1, 1)`:
+`F_{n+m+3} = F_{n+2} · F_{m+2} + F_{n+1} · F_{m+1}`. -/
+theorem fib_add_of_man_add (n m : ℕ) :
+    (Nat.fib (n + m + 3) : R)
+      = Nat.fib (n + 2) * Nat.fib (m + 2) + Nat.fib (n + 1) * Nat.fib (m + 1) := by
+  have h := man_add_trunc_two (fun _ => (1 : R)) n m
+  rw [show n + 1 + (m + 1) = n + m + 2 by omega] at h
+  rw [← fib_eq_man (R := R) (n + m + 2), ← fib_eq_man (R := R) (n + 1),
+    ← fib_eq_man (R := R) (m + 1), ← fib_eq_man (R := R) n, ← fib_eq_man (R := R) m] at h
+  rw [show n + m + 2 + 1 = n + m + 3 by omega] at h
+  rw [h]
+  push_cast
+  ring
+
+/-! ### The Bernoulli numbers -/
+
+theorem bernDiv_eq_man (n : ℕ) : bernDiv n = man bernCoeff n := by
+  unfold bernDiv
+  rw [bernoulli_eq_man]
+  have hf : (n.factorial : ℚ) ≠ 0 := by positivity
+  field_simp
+
+/-- The addition formula at the Bernoulli `α`, in the shape `man_add` delivers it. -/
+theorem bernDiv_add (n m : ℕ) :
+    bernDiv (n + m) = bernDiv n * bernDiv m
+      + ∑ i ∈ range n, ∑ j ∈ range m,
+          bernCoeff (i + 1 + (j + 1)) * bernDiv (n - (i + 1)) * bernDiv (m - (j + 1)) := by
+  simp only [bernDiv_eq_man]
+  exact man_add bernCoeff n m
+
+/-- **An addition formula for the Bernoulli numbers**, the paper's form: the substitution
+`r = n - i`, `s = m - j` leaves no shifted index on a Bernoulli number and turns the
+coefficient `α_{i+j}` into `-1/(n+m-r-s+1)!`. -/
+theorem bernoulli_add (n m : ℕ) :
+    bernoulli (n + m) / ((n + m).factorial : ℚ)
+      = bernoulli n / (n.factorial : ℚ) * (bernoulli m / (m.factorial : ℚ))
+        - ∑ r ∈ range n, ∑ s ∈ range m,
+            bernoulli r * bernoulli s /
+              (((n + m - r - s + 1).factorial : ℚ) * r.factorial * s.factorial) := by
+  have h := bernDiv_add n m
+  unfold bernDiv at h
+  rw [h, sub_eq_add_neg]
+  congr 1
+  rw [← Finset.sum_range_reflect
+    (fun r => ∑ s ∈ range m, bernoulli r * bernoulli s /
+      (((n + m - r - s + 1).factorial : ℚ) * r.factorial * s.factorial)) n,
+    ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [mem_range] at hi
+  rw [← Finset.sum_range_reflect
+    (fun s => bernoulli (n - 1 - i) * bernoulli s /
+      (((n + m - (n - 1 - i) - s + 1).factorial : ℚ) * (n - 1 - i).factorial * s.factorial)) m,
+    ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  rw [mem_range] at hj
+  rw [show n - (i + 1) = n - 1 - i by omega, show m - (j + 1) = m - 1 - j by omega,
+    show n + m - (n - 1 - i) - (m - 1 - j) + 1 = i + 1 + (j + 1) + 1 by omega]
+  unfold bernCoeff
+  ring
+
+/-! ### The partition function -/
+
+/-- **An addition formula for the partition function**, from `man_add` at the pentagonal
+`α`: `p(n+m)` from values of `p` at smaller arguments, the generalized pentagonal signs
+being the only coefficients that appear. -/
+theorem partCount_add (n m : ℕ) :
+    (Fintype.card (n + m).Partition : ℤ)
+      = (Fintype.card n.Partition : ℤ) * (Fintype.card m.Partition : ℤ)
+        + ∑ i ∈ range n, ∑ j ∈ range m,
+            pentCoeff (i + 1 + (j + 1)) * (Fintype.card (n - (i + 1)).Partition : ℤ)
+              * (Fintype.card (m - (j + 1)).Partition : ℤ) := by
+  simp only [partCount_eq_man]
+  exact man_add pentCoeff n m
+
+end AdditionApplications
+
 end Manaian

@@ -1714,9 +1714,78 @@ its argument; equation~\eqref{partition-addition} reaches it from the first $n$ 
 one bilinear step, so the index doubles at each application. That is the partition
 function's version of the remark on $Man(n+m,\alpha)$ in section~\ref{complexity}.
 
+\subsection{Overpartitions: sums over squares}
+an \emph{overpartition} of $n$ is a partition of $n$ in which the first occurrence of
+each distinct part may be overlined \cite{Corteel-Lovejoy-overpartitions}. Let
+$\overline{p}(n)$ denote their number, with $\overline{p}(0)=1$; the four overpartitions
+of $2$ are $2,\overline{2},1+1,\overline{1}+1$, so $\overline{p}(2)=4$. Each part $m$
+contributes a factor $1+x^{m}$ for its possible overlined copy and a factor
+$\frac{1}{1-x^{m}}$ for its ordinary copies, so
+\begin{align*}
+\sum_{n=0}^{\infty}\overline{p}(n)x^{n}&=\prod_{m=1}^{\infty}\frac{1+x^{m}}{1-x^{m}}\\
+\end{align*}
+and the reciprocal of that product is given by Gauss's identity
+\cite{Andrews-partitions}
+\begin{align*}
+\prod_{m=1}^{\infty}\frac{1-x^{m}}{1+x^{m}}&=1+2\sum_{k=1}^{\infty}(-1)^{k}x^{k^{2}}\\
+\end{align*}
+the right-hand side has constant term $1$ and is of the form $1-\sum_{i \geq 1}\alpha_i x^{i}$,
+so the ordinary form of proposition~\ref{proposition-reciprocal} applies with
+\begin{align*}
+\alpha_i&=
+\left\{
+\begin{array}{l l}
+    2(-1)^{k+1} & ,i=k^{2} \text{ for some } k \geq 1\\
+    0 & ,\text{otherwise}\\
+\end{array}
+\right.\\
+\end{align*}
+and gives
+\begin{equation}\label{overpartition-manaian}
+\overline{p}(n) = Man(n,\alpha)
+\end{equation}
+this is the partition function's derivation with the generalized pentagonal numbers
+replaced by the squares, and the recurrence of theorem~\ref{theorem-infinite-homogeneous}
+it corresponds to, $\overline{p}(n)=\sum_{k \geq 1}2(-1)^{k+1}\,\overline{p}(n-k^{2})$, was
+never needed. Lemma~\ref{lemma-man-os} expands the Manaian, and only the partitions of $n$
+into squares contribute. The coefficient products are now simpler than for $p(n)$: since
+$k^{2}$ is even exactly when $k$ is, $\alpha_{k^{2}}$ is $+2$ on the odd squares and $-2$ on
+the even ones, so
+\begin{align*}
+\overline{p}(n)&=\sum_{o \in OS(n)} \binom{\sum o}{o} \, 2^{\sum o} \, (-1)^{\sum_{k \text{ even}} o_k}\\
+\end{align*}
+where the sum runs over the partitions of $n$ into squares, $\sum o$ is the number of
+parts and $\sum_{k \text{ even}} o_k$ the number of even parts, both counted with
+multiplicity. Each partition into squares thus contributes the number of its orderings,
+times $2$ per part, with a sign given by the parity of its even parts.\\
+\\
+As an illustration take $n=9$. The squares not exceeding $9$ are $1$ and $9$ (odd,
+$\alpha=+2$) and $4$ (even, $\alpha=-2$), and the partitions of $9$ into squares are
+\begin{align*}
+9 &: \binom{1}{1}\alpha_9=1 \cdot 2=2\\
+4+4+1 &: \binom{3}{2,1}\alpha_4^{2}\alpha_1=3 \cdot 8=24\\
+4+1+1+1+1+1 &: \binom{6}{1,5}\alpha_4\alpha_1^{5}=6 \cdot (-64)=-384\\
+1+1+1+1+1+1+1+1+1 &: \binom{9}{9}\alpha_1^{9}=1 \cdot 512=512\\
+\end{align*}
+whose sum is $2+24-384+512=154=\overline{p}(9)$.
+
+the expansion is short. The partitions of $n$ into squares number $16$ at $n=24$ and
+$27$ at $n=30$, against $p(24)=1575$ and $p(30)=5604$ partitions into arbitrary parts,
+and against $\overline{p}(24)=23528$ and $\overline{p}(30)=116624$ overpartitions; the
+squares are sparser than the generalized pentagonal numbers, which already thinned the
+sum for $p(n)$. Lemma~\ref{lemma-man-addition} applies here as it did in the subsection
+above, with $\alpha_{i+j}$ now non-zero only when $i+j$ is a square.
+
+nothing in this derivation is particular to squares or to pentagonal numbers. Any series
+with constant term $1$ whose reciprocal is known and sparse, as are the reciprocals of
+many products of the shape $\prod_{m}(1 \pm x^{m})^{\pm 1}$ by the identities of Euler,
+Gauss and Jacobi \cite{Andrews-partitions}, has coefficients given by a Manaian whose
+occurrence-set expansion runs over the partitions of $n$ into parts drawn from the
+support of that reciprocal.
+
 \subsection{The reciprocal family}
 the Bernoulli identity of section~\ref{applications-variable} and the partition
-identity of the two subsections above look unrelated: one is an
+identity~\eqref{partition-manaian} look unrelated: one is an
 exponential generating function, the other an ordinary one, and they were reached
 through different theorems. What they share is that the target series is a reciprocal
 in the sense of
@@ -2153,18 +2222,28 @@ axioms of Lean's logic (\texttt{propext}, \texttt{Classical.choice},
       equation~\eqref{partition-manaian} for the partition function together
       with its occurrence-set form and the sign
       $(-1)^{\sum_{k} (j_k-1) o_k}$ of its coefficient products, and the
-      addition formula for $Man(n+m,\alpha)$ of section~\ref{complexity}.
+      addition formula for $Man(n+m,\alpha)$ of section~\ref{complexity};
+\item three specializations of that addition formula: the order-$2$
+      form~\eqref{order2-addition} with its Fibonacci case, Honsberger's
+      identity; the addition formula~\eqref{bernoulli-addition} for the
+      Bernoulli numbers, in the reindexed form stated there; and the addition
+      formula~\eqref{partition-addition} for the partition function.
 \end{itemize}
-The remaining results carry no machine guarantee. Not formalized are
+The remaining results carry no machine guarantee. Not formalized are the
+addition formula for the Lucas sequences $U_n$ stated after
+equation~\eqref{order2-addition}, which is that equation read through the
+formalized identity $U_n=Man(n-1,(p,-q))$ but is not itself stated in the
+development;
 definition~\ref{definition-reciprocal} and
 propositions~\ref{proposition-man-gf} and~\ref{proposition-reciprocal}; the
 identities of section~\ref{applications-reciprocal}, namely
-equations~\eqref{secant-manaian}, \eqref{euler-manaian},
-\eqref{fubini-manaian}, \eqref{gregory-manaian} and~\eqref{tangent-manaian};
+equation~\eqref{overpartition-manaian} with its occurrence-set form over the
+partitions into squares, and equations~\eqref{secant-manaian},
+\eqref{euler-manaian}, \eqref{fubini-manaian}, \eqref{gregory-manaian}
+and~\eqref{tangent-manaian};
 the symmetric-function identities~\eqref{h-manaian} and~\eqref{h-os}, the
 Girard--Waring formula~\eqref{girard-waring} and the Chebyshev and $q$-integer
-specializations drawn from them; and the addition
-formula~\eqref{bernoulli-addition} for the Bernoulli numbers. Each of these was
+specializations drawn from them. Each of these was
 instead evaluated in exact rational arithmetic and compared against the
 sequence it computes, for small indices only. That is a check against
 transcription error, not a proof, and the distinction is the reason this list
@@ -2200,7 +2279,8 @@ $F^{PATH}$ at any one path with the given occurrence vector.
 
 The finite-order variants are formalized as well: the occurrence-set form of
 the Manaian over $OS(n,p)$, and the addition formula for $Man(n+m,\alpha)$ for
-a sequence of length $p$. Nothing stated in this paper is left to the prose.
+a sequence of length $p$. What is not formalized is exactly the list given
+above.
 
 The second of those is where the convention $Man(x)=0$ for $x<0$ earns its
 place. The two addition formulas are not one range restriction apart: the
@@ -2277,7 +2357,12 @@ statement it formalizes here was verified by hand.
      {\em The Theory of Partitions,}
      Encyclopedia of Mathematics and its Applications, Vol. 2,
      Addison-Wesley, 1976; reprinted by Cambridge University Press, 1998,
-     Chapter 1.
+     Chapters 1--2.
+\bibitem{Corteel-Lovejoy-overpartitions}
+     {\sc Corteel, S.} and {\sc Lovejoy, J.},
+     {\em Overpartitions,}
+     Transactions of the American Mathematical Society,
+     Vol. 356, No. 4, pp. 1623--1635, 2004.
 \bibitem{Comtet-combinatorics}
      {\sc Comtet, L.},
      {\em Advanced Combinatorics: The Art of Finite and Infinite

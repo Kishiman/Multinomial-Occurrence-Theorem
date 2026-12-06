@@ -82,7 +82,7 @@ inside the framework, which no finite-order treatment reaches.
 
 ---
 
-## 2. Overpartitions — same trick, squares instead of pentagons
+## 2. Overpartitions — same trick, squares instead of pentagons — now added to the draft
 
 From $\prod_{n\ge1}\frac{1-q^n}{1+q^n}=1+2\sum_{k\ge1}(-1)^kq^{k^2}$:
 
@@ -95,6 +95,23 @@ Verified: $1,2,4,8,14,24,40,64,100,154,232,344,504,728,1040$.
 
 Generalises: every theta-reciprocal / eta-quotient whose reciprocal is *sparse*
 yields one of these. That is a subsection, not a single example.
+
+**As written into the draft.** A subsection *Overpartitions: sums over squares*
+right after the partition addition formula. It goes through the ordinary form
+of the reciprocal proposition, using Gauss's identity, so the recurrence is
+never written down. The sign turned out simpler than for $p(n)$: $k^2$ is even
+exactly when $k$ is, so
+
+$$\overline p(n)=\sum_{o}\binom{\sum o}{o}\,2^{\sum o}\,(-1)^{\#\text{even parts}}$$
+
+over the partitions of $n$ into squares. Worked case $n=9$:
+$2+24-384+512=154$. Length of the expansion: $16$ terms at $n=24$ and $27$ at
+$n=30$, against $p(n)=1575$ and $5604$. It closes with one paragraph on the
+generalisation to sparse reciprocals (Euler, Gauss, Jacobi products) rather
+than a separate subsection. Cited: Corteel–Lovejoy (2004) for overpartitions,
+Andrews ch. 2 for Gauss. Checked exactly to $n=30$, the addition formula too
+for $n,m\le14$. Not in Lean; the formal verification section lists it among
+the numerically checked results.
 
 ---
 
@@ -351,6 +368,12 @@ derives $h_n=Man(n,\alpha)$ from the reciprocal proposition.
 verification section previously opened by claiming the statements of the paper
 were formalized; that is no longer true of the added material, so it now names
 what Lean covers and lists separately what is only checked numerically: the
-reciprocal definition and propositions, the five reciprocal-family identities,
-the symmetric-function and Girard–Waring identities with their Chebyshev and
-$q$-integer specialisations, and the Bernoulli addition formula.
+reciprocal definition and propositions, the overpartition identity, the five
+reciprocal-family identities, the symmetric-function and Girard–Waring
+identities with their Chebyshev and $q$-integer specialisations, and the $U_n$
+addition formula (a one-line substitution, but not stated in Lean). The three
+addition-formula specialisations — order 2/Honsberger, Bernoulli
+(`bernoulli_add`) and partitions (`partCount_add`) — are in the formalized
+list. The closing claim "Nothing stated in this paper is left to the prose"
+was false once the reciprocal material arrived and has been replaced by
+"What is not formalized is exactly the list given above."

@@ -17,16 +17,16 @@ abstract: >-
   function, the Lucas sequences, the p-bonacci numbers, the Bell numbers and the
   Hermite and Legendre polynomials. The theorems and most of the applications are
   machine-checked; the paper lists the statements that are not. The development
-  contains no sorry and no added axiom, and all 70 audited results depend on
+  contains no sorry and no added axiom, and all 78 audited results depend on
   nothing beyond propext, Classical.choice and Quot.sound.
 type: software
 authors:
   - family-names: Manai
     given-names: Fares
     affiliation: "Ecole Nationale d'Ingenieurs de Tunis (ENIT)"
-version: "1.2"
+version: "1.2.1"
 date-released: "2026-12-07"
-doi: 10.5281/zenodo.24930429
+doi: 10.5281/zenodo.24694109
 identifiers:
   - type: doi
     value: 10.5281/zenodo.24694109

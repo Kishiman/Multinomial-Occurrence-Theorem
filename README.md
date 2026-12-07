@@ -164,9 +164,10 @@ Version 1.2 is the snapshot the paper's claims were checked against:
 
 > Manai, F. *Multinomial occurrence theorem for linear recursive sequences: paper
 > and Lean 4 formalization*, version 1.2, Zenodo, 2026.
-> [doi:10.5281/zenodo.24694109](https://doi.org/10.5281/zenodo.24694109)
+> [doi:10.5281/zenodo.24930429](https://doi.org/10.5281/zenodo.24930429)
 
-That is the concept DOI, which always resolves to the latest version. Each release also
-has a DOI of its own, listed on the Zenodo page; version 1.1 is
+To cite whichever release is newest instead, use the concept DOI
+[10.5281/zenodo.24694109](https://doi.org/10.5281/zenodo.24694109) — it always
+resolves to the latest version, and it is the one the paper cites. Version 1.1 is
 [10.5281/zenodo.24694110](https://doi.org/10.5281/zenodo.24694110). `CITATION.cff` carries the same details in
 machine-readable form, which is what GitHub's "Cite this repository" button reads.

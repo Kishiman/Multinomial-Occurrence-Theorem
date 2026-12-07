@@ -20,7 +20,7 @@ second kind follow.
 | `draft.tex` | the paper (LaTeX source) |
 | `draft-fixes.csv` | every editorial fix applied to the draft, with the previous text and the problem it had |
 | `MOS/MultinomialOccurrence.lean` | the Lean 4 / Mathlib formalization |
-| `AxiomAudit.lean` | `#print axioms` check for every result; run it to reproduce the claims below |
+| `AxiomAudit.lean` | `#print axioms` check for the main results; run it to reproduce the claims below |
 | `axioms.log` | output of that check, as committed |
 | `.zenodo.json`, `CITATION.cff` | deposit and citation metadata |
 | `MOS.lean` | library root |
@@ -48,8 +48,8 @@ CI builds the project on every push (`.github/workflows/lean_action_ci.yml`).
 ## What is machine-checked
 
 Everything in `MOS/MultinomialOccurrence.lean` is proved. There is no `sorry` in the
-file and no added axiom: `#print axioms` reports exactly `[propext, Classical.choice,
-Quot.sound]` — Lean's standard three — for every result, including the counting lemma
+file and no added axiom: `#print axioms` reports nothing beyond `[propext, Classical.choice,
+Quot.sound]` — Lean's standard three — for every audited result, including the counting lemma
 `card_paths_with_parts` (`|Occ⁻¹(o)| = binom(Σ o, o)`) and the `man_eq_sum_partitions`
 derived from it.
 
@@ -67,7 +67,7 @@ Reproduce that audit with:
 lake env lean AxiomAudit.lean
 ```
 
-It prints the axiom dependencies of all 43 results. None carries `sorryAx`.
+It prints the axiom dependencies of 70 results. None carries `sorryAx`.
 `axioms.log` is the committed output of that run. CI runs this same audit on every push
 and fails the build if any result depends on `sorryAx` or on any axiom outside the three
 above, so a green badge now means something.
@@ -80,10 +80,16 @@ closed form of the order-2 Manaian; Fibonacci; the Lucas sequences `U_n` and `V_
 Manaians; the closed forms of `U_n` and `V_n`, with the Lucas, Pell and Pell–Lucas
 specializations; the characteristic-polynomial identities including the double root;
 the Bernoulli identity `B_n = n! · Man(n, α)` with `α_i = −1/(i+1)!`; the partition
-identity `p(n) = Man(n, α)` for the pentagonal `α`, with its occurrence-set form; and the
-addition formula for `Man(n + m, α)`.
+identity `p(n) = Man(n, α)` for the pentagonal `α`, with its occurrence-set form; the
+addition formula for `Man(n + m, α)` and its order-2, Bernoulli and partition cases; the
+`p`-bonacci numbers; and the class-sum form of Theorem 5, with the Bell numbers and the
+explicit formulas for the Hermite and Legendre polynomials.
 
-**Every statement of the paper is formalized**, including both finite-order (`length p`)
+**Not every statement of the paper is formalized.** The reciprocal method and the
+applications resting on it (overpartitions, secant, Euler, tangent, Fubini and Gregory
+numbers), the symmetric-function and Girard–Waring identities, and the Narayana, Padovan
+and Perrin forms are checked numerically only. The paper's formal verification section
+gives the exact list. The theory is covered, including both finite-order (`length p`)
 variants: `man_trunc_eq_sum_partitions` for the occurrence-set form over `OS(n, p)`, and
 `man_add_trunc` for the addition formula.
 
@@ -111,9 +117,11 @@ denominator requires `(n − k)` to be nonzero *in the ring*. The division-free 
 also what a formal statement needs: the paper's `binom(n−1−k,k−1)` is meant to vanish at
 `k = 0`, but `ℕ` truncates `0 − 1` to `0`, making it `1` instead.
 
-One route differs from the paper's: `bernoulli_eq_man` proves the Bernoulli identity
+Some routes differ from the paper's. `bernoulli_eq_man` proves the Bernoulli identity
 by induction on the recurrence rather than through the occurrence-set derivation of
 the paper. The statement is the same; the derivation is not the one verified.
+`pbonacci_eq_man` is likewise a direct induction, and the Bell and Hermite class sums are
+evaluated by a first-step recurrence rather than by the paper's bijections.
 
 The partition application rests on Mathlib's pentagonal number theorem
 (`PowerSeries.pentagonalSeries`), but not on it alone: Mathlib's partition generating
@@ -152,13 +160,13 @@ Cite the paper for the mathematics. For the formalization, cite the archived
 snapshot rather than the repository: the sorry-free status and the pinned Mathlib
 revision are both properties of a particular commit, and `main` moves.
 
-Version 1.1 is the snapshot the paper's claims were checked against:
+Version 1.2 is the snapshot the paper's claims were checked against:
 
 > Manai, F. *Multinomial occurrence theorem for linear recursive sequences: paper
-> and Lean 4 formalization*, version 1.1, Zenodo, 2026.
-> [doi:10.5281/zenodo.24694110](https://doi.org/10.5281/zenodo.24694110)
+> and Lean 4 formalization*, version 1.2, Zenodo, 2026.
+> [doi:10.5281/zenodo.24694109](https://doi.org/10.5281/zenodo.24694109)
 
-To cite whichever release is newest instead, use the concept DOI
-[10.5281/zenodo.24694109](https://doi.org/10.5281/zenodo.24694109) — it always
-resolves to the latest version. `CITATION.cff` carries the same details in
+That is the concept DOI, which always resolves to the latest version. Each release also
+has a DOI of its own, listed on the Zenodo page; version 1.1 is
+[10.5281/zenodo.24694110](https://doi.org/10.5281/zenodo.24694110). `CITATION.cff` carries the same details in
 machine-readable form, which is what GitHub's "Cite this repository" button reads.

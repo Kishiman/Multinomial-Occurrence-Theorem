@@ -7,24 +7,26 @@ title: >-
   Multinomial occurrence theorem for linear recursive sequences:
   paper and Lean 4 formalization
 abstract: >-
-  Paper and complete Lean 4 / Mathlib formalization of the multinomial
+  Paper and Lean 4 / Mathlib formalization of the multinomial
   occurrence theorem for linear recursive sequences. The paper introduces the
   Manaian Man(n, alpha), a purely recursive function of a coefficient sequence,
   and uses it to express linear recursive sequences -- homogeneous and
   non-homogeneous, of finite and of infinite order, and with variable
   coefficients -- in terms of multinomials over occurrence sets (integer
-  partitions). New identities for the Bernoulli numbers and for the Lucas
-  sequences of the first and second kind follow. Every statement of the paper is
-  machine-checked: the development contains no sorry and no added axiom, and all
-  33 audited results depend only on propext, Classical.choice and Quot.sound.
+  partitions). Applications include the Bernoulli numbers, the partition
+  function, the Lucas sequences, the p-bonacci numbers, the Bell numbers and the
+  Hermite and Legendre polynomials. The theorems and most of the applications are
+  machine-checked; the paper lists the statements that are not. The development
+  contains no sorry and no added axiom, and all 70 audited results depend on
+  nothing beyond propext, Classical.choice and Quot.sound.
 type: software
 authors:
   - family-names: Manai
     given-names: Fares
     affiliation: "Ecole Nationale d'Ingenieurs de Tunis (ENIT)"
-version: "1.1"
-date-released: "2026-11-30"
-doi: 10.5281/zenodo.24694110
+version: "1.2"
+date-released: "2026-12-07"
+doi: 10.5281/zenodo.24694109
 identifiers:
   - type: doi
     value: 10.5281/zenodo.24694109
@@ -40,6 +42,8 @@ keywords:
   - Bernoulli numbers
   - Lucas sequences
   - Pell numbers
+  - Bell numbers
+  - orthogonal polynomials
   - Lean 4
   - Mathlib
   - formal verification

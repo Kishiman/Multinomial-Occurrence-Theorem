@@ -1,5 +1,6 @@
 {
   "title": "Multinomial occurrence theorem for linear recursive sequences: paper and Lean 4 formalization",
+  "version": "1.2",
   "upload_type": "software",
   "access_right": "open",
   "license": "Apache-2.0",
@@ -9,7 +10,7 @@
       "affiliation": "Ecole Nationale d'Ingenieurs de Tunis (ENIT)"
     }
   ],
-  "description": "<p>Paper and complete Lean 4 / Mathlib formalization of the multinomial occurrence theorem for linear recursive sequences.</p><p>The paper introduces the <em>Manaian</em> <code>Man(n, &alpha;)</code>, a purely recursive function of a coefficient sequence, and uses it to express linear recursive sequences &mdash; homogeneous and non-homogeneous, of finite and of infinite order, and with variable coefficients &mdash; in terms of multinomials over occurrence sets (integer partitions). New identities for the Bernoulli numbers and for the Lucas sequences of the first and second kind follow.</p><p>Every statement of the paper is machine-checked. The development contains no <code>sorry</code> and no added axiom: <code>#print axioms</code> reports exactly <code>[propext, Classical.choice, Quot.sound]</code>, Lean's three standard axioms, for all 33 audited results. The audit is reproducible with <code>lake env lean AxiomAudit.lean</code>, and continuous integration fails the build if any result comes to depend on <code>sorryAx</code>.</p><p>The build is pinned: toolchain <code>leanprover/lean4:v4.36.0</code> against the Mathlib revision recorded in <code>lake-manifest.json</code>.</p>",
+  "description": "<p>Paper and Lean 4 / Mathlib formalization of the multinomial occurrence theorem for linear recursive sequences.</p><p>The paper introduces the <em>Manaian</em> <code>Man(n, &alpha;)</code>, a purely recursive function of a coefficient sequence, and uses it to express linear recursive sequences &mdash; homogeneous and non-homogeneous, of finite and of infinite order, and with variable coefficients &mdash; in terms of multinomials over occurrence sets (integer partitions). Applications include the Bernoulli numbers, the partition function, the Lucas sequences, the <em>p</em>-bonacci numbers, the Bell numbers and the Hermite and Legendre polynomials.</p><p>The theorems and most of the applications are machine-checked; the paper's formal verification section lists the statements that are not. The development contains no <code>sorry</code> and no added axiom: <code>#print axioms</code> reports nothing beyond <code>[propext, Classical.choice, Quot.sound]</code>, Lean's three standard axioms, for all 70 audited results. The audit is reproducible with <code>lake env lean AxiomAudit.lean</code>, and continuous integration fails the build if any result comes to depend on <code>sorryAx</code>.</p><p>The build is pinned: toolchain <code>leanprover/lean4:v4.36.0</code> against the Mathlib revision recorded in <code>lake-manifest.json</code>.</p>",
   "keywords": [
     "linear recurrence",
     "recursive sequences",
@@ -19,6 +20,8 @@
     "Bernoulli numbers",
     "Lucas sequences",
     "Pell numbers",
+    "Bell numbers",
+    "orthogonal polynomials",
     "Lean 4",
     "Mathlib",
     "formal verification",

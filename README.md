@@ -67,7 +67,7 @@ Reproduce that audit with:
 lake env lean AxiomAudit.lean
 ```
 
-It prints the axiom dependencies of 70 results. None carries `sorryAx`.
+It prints the axiom dependencies of 78 results. None carries `sorryAx`.
 `axioms.log` is the committed output of that run. CI runs this same audit on every push
 and fails the build if any result depends on `sorryAx` or on any axiom outside the three
 above, so a green badge now means something.
@@ -82,13 +82,14 @@ specializations; the characteristic-polynomial identities including the double r
 the Bernoulli identity `B_n = n! · Man(n, α)` with `α_i = −1/(i+1)!`; the partition
 identity `p(n) = Man(n, α)` for the pentagonal `α`, with its occurrence-set form; the
 addition formula for `Man(n + m, α)` and its order-2, Bernoulli and partition cases; the
-`p`-bonacci numbers; and the class-sum form of Theorem 5, with the Bell numbers and the
+`p`-bonacci numbers; the Narayana, Padovan and Perrin sequences; and the class-sum form of
+Theorem 5, with the Bell numbers and the
 explicit formulas for the Hermite and Legendre polynomials.
 
 **Not every statement of the paper is formalized.** The reciprocal method and the
 applications resting on it (overpartitions, secant, Euler, tangent, Fubini and Gregory
-numbers), the symmetric-function and Girard–Waring identities, and the Narayana, Padovan
-and Perrin forms are checked numerically only. The paper's formal verification section
+numbers) and the symmetric-function and Girard–Waring identities are checked numerically
+only. The paper's formal verification section
 gives the exact list. The theory is covered, including both finite-order (`length p`)
 variants: `man_trunc_eq_sum_partitions` for the occurrence-set form over `OS(n, p)`, and
 `man_add_trunc` for the addition formula.
@@ -120,7 +121,9 @@ also what a formal statement needs: the paper's `binom(n−1−k,k−1)` is mean
 Some routes differ from the paper's. `bernoulli_eq_man` proves the Bernoulli identity
 by induction on the recurrence rather than through the occurrence-set derivation of
 the paper. The statement is the same; the derivation is not the one verified.
-`pbonacci_eq_man` is likewise a direct induction, and the Bell and Hermite class sums are
+`pbonacci_eq_man` is likewise a direct induction; the Narayana and Padovan closed forms are
+proved by Pascal's rule rather than read off the occurrence sets; `perrin_closed` is derived
+from `perrin_eq_man` rather than from Girard–Waring; and the Bell and Hermite class sums are
 evaluated by a first-step recurrence rather than by the paper's bijections.
 
 The partition application rests on Mathlib's pentagonal number theorem

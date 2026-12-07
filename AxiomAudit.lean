@@ -83,6 +83,15 @@ open Manaian
 #print axioms Manaian.pbonacci_add
 #print axioms Manaian.tribonacci_four
 #print axioms Manaian.tribonacci_six
+-- and Narayana, Padovan, Perrin
+#print axioms Manaian.narayana_eq_man
+#print axioms Manaian.narayana_closed
+#print axioms Manaian.man_zero_one_one
+#print axioms Manaian.padovan_eq_man
+#print axioms Manaian.padovan_closed
+#print axioms Manaian.perrin_eq_man
+#print axioms Manaian.perrin_eq_power_sum
+#print axioms Manaian.perrin_closed
 
 -- Theorem 5 without invariance: Bell, Hermite, Legendre
 #print axioms Manaian.thm_variable_coefficients_class

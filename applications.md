@@ -219,7 +219,12 @@ and Perrin to $n=40$; Perrin's Girard–Waring form to $n=39$.
 All build, and all are in `AxiomAudit.lean` with only the standard three
 axioms. `pbonacci_eq_man` is proved by direct strong induction, not through
 Theorem 1. Still only numerically checked: the free-entry reindexing
-($o_1$ eliminated) and Narayana / Padovan / Perrin.
+($o_1$ eliminated).
+
+**Also in Lean (§12, `section ThirdOrder`):** `narayana_eq_man`,
+`narayana_closed`, `man_zero_one_one`, `padovan_eq_man`, `padovan_closed`,
+`perrin_eq_man` (through Theorem 1), `perrin_eq_power_sum`, and `perrin_closed`
+(the Girard–Waring form, proved from `perrin_eq_man`).
 
 ---
 

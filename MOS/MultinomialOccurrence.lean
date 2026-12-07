@@ -21,7 +21,7 @@ Conventions used throughout (they match the paper up to re-indexing):
 
 Status: every statement below is proved. There is no `sorry` in this file and no added
 axiom: `#print axioms` reports at most `[propext, Classical.choice, Quot.sound]` --
-Lean's standard three -- for every one of the 70 results audited by `AxiomAudit.lean`,
+Lean's standard three -- for every one of the 78 results audited by `AxiomAudit.lean`,
 the counting lemma `card_paths_with_parts` (the paper's `|Occ⁻¹(o)| = binom(Σ o, o)`)
 and the `man_eq_sum_partitions` derived from it included.
 
@@ -1923,7 +1923,7 @@ theorem partCount_add (n m : ℕ) :
 
 end AdditionApplications
 
-/-! ## 12. Sequences of order `p ≥ 3`: the `p`-bonacci numbers
+/-! ## 12. Sequences of order `p ≥ 3`: `p`-bonacci, Narayana, Padovan, Perrin
 
 The paper's subsection on recursive series of `p`-th order. The coefficient sequence is
 `(1, …, 1)` of length `p`, modelled as `trunc p (fun _ => 1)`.
@@ -2072,6 +2072,361 @@ theorem tribonacci_six : man (trunc 3 (fun _ => (1 : R))) 6 = 24 := by
   norm_num
 
 end PBonacci
+
+/-! ### Other sequences of third order: Narayana, Padovan, Perrin
+
+Each sequence is any `u : ℕ → R` with the stated recurrence and initial values.
+`narayana_eq_man` and `padovan_eq_man` compare recurrences and initial values, as the paper does;
+`perrin_eq_man` instantiates Theorem 1. The closed forms are proved by Pascal's rule
+against the recurrence, not through the occurrence-set form of the Manaian. -/
+
+section ThirdOrder
+
+/-- The finite sequence `(x, y, z)`. -/
+def c3 (x y z : R) : ℕ → R
+  | 1 => x
+  | 2 => y
+  | 3 => z
+  | _ => 0
+
+@[simp] theorem c3_one (x y z : R) : c3 x y z 1 = x := rfl
+@[simp] theorem c3_two (x y z : R) : c3 x y z 2 = y := rfl
+@[simp] theorem c3_three (x y z : R) : c3 x y z 3 = z := rfl
+
+theorem man_three_rec (α : ℕ → R) (n : ℕ) :
+    man (trunc 3 α) (n + 3) = α 1 * man (trunc 3 α) (n + 2) + α 2 * man (trunc 3 α) (n + 1)
+      + α 3 * man (trunc 3 α) n := by
+  rw [man_trunc_rec 3 α (n + 3) (by omega) (by omega)]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.reduceAdd]
+  rw [show n + 3 - 1 = n + 2 by omega, show n + 3 - 2 = n + 1 by omega,
+    show n + 3 - 3 = n by omega]
+
+theorem man_three_two (α : ℕ → R) : man (trunc 3 α) 2 = α 1 ^ 2 + α 2 := by
+  have h := man_succ (trunc 3 α) 1
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.reduceAdd,
+    Nat.sub_zero, Nat.sub_self, man_zero, mul_one] at h
+  rw [h, man_trunc_one 3 (by norm_num), trunc_of_le α (by norm_num : 1 ≤ 3),
+    trunc_of_le α (by norm_num : 2 ≤ 3)]
+  ring
+
+/-- Two sequences with the same third order recurrence and the same first three terms are
+equal. -/
+theorem third_order_unique (x y z : R) (u v : ℕ → R)
+    (hu : ∀ n, u (n + 3) = x * u (n + 2) + y * u (n + 1) + z * u n)
+    (hv : ∀ n, v (n + 3) = x * v (n + 2) + y * v (n + 1) + z * v n)
+    (h0 : u 0 = v 0) (h1 : u 1 = v 1) (h2 : u 2 = v 2) : ∀ n, u n = v n
+  | 0 => h0
+  | 1 => h1
+  | 2 => h2
+  | n + 3 => by
+    rw [hu, hv, third_order_unique x y z u v hu hv h0 h1 h2 n,
+      third_order_unique x y z u v hu hv h0 h1 h2 (n + 1),
+      third_order_unique x y z u v hu hv h0 h1 h2 (n + 2)]
+
+/-- **Narayana's cows sequence is a Manaian**: `N(n) = Man(n, (1, 0, 1))`. -/
+theorem narayana_eq_man (u : ℕ → R) (h0 : u 0 = 1) (h1 : u 1 = 1) (h2 : u 2 = 1)
+    (hu : ∀ n, u (n + 3) = u (n + 2) + u n) (n : ℕ) :
+    u n = man (trunc 3 (c3 1 0 1)) n := by
+  refine third_order_unique 1 0 1 u _ (fun n => by rw [hu]; ring)
+    (fun n => by rw [man_three_rec]; simp) ?_ ?_ ?_ n
+  · rw [h0, man_zero]
+  · rw [h1, man_trunc_one 3 (by norm_num), c3_one]
+  · rw [h2, man_three_two]; simp
+
+/-- Terms of Narayana's sum with `3k > n` vanish, so its range can be extended freely. -/
+theorem narayana_sum_extend (n N : ℕ) (hN : n / 3 + 1 ≤ N) :
+    ∑ k ∈ range (n / 3 + 1), (n - 2 * k).choose k = ∑ k ∈ range N, (n - 2 * k).choose k := by
+  apply Finset.sum_subset (Finset.range_mono hN)
+  intro k _ hk
+  rw [mem_range] at hk
+  exact Nat.choose_eq_zero_of_lt (by omega)
+
+theorem narayana_sum_rec (n : ℕ) :
+    ∑ k ∈ range ((n + 3) / 3 + 1), (n + 3 - 2 * k).choose k
+      = ∑ k ∈ range ((n + 2) / 3 + 1), (n + 2 - 2 * k).choose k
+        + ∑ k ∈ range (n / 3 + 1), (n - 2 * k).choose k := by
+  rw [narayana_sum_extend (n + 3) (n + 3 + 1) (by omega),
+    narayana_sum_extend (n + 2) (n + 3 + 1) (by omega),
+    narayana_sum_extend n (n + 3) (by omega),
+    Finset.sum_range_succ' (fun k => (n + 3 - 2 * k).choose k),
+    Finset.sum_range_succ' (fun k => (n + 2 - 2 * k).choose k)]
+  have key : ∀ k ∈ range (n + 3), (n + 3 - 2 * (k + 1)).choose (k + 1)
+      = (n + 2 - 2 * (k + 1)).choose (k + 1) + (n - 2 * k).choose k := by
+    intro k _
+    by_cases h : 2 * k ≤ n
+    · rw [show n + 3 - 2 * (k + 1) = (n - 2 * k) + 1 by omega,
+        show n + 2 - 2 * (k + 1) = n - 2 * k by omega, Nat.choose_succ_succ, add_comm]
+    · rw [Nat.choose_eq_zero_of_lt (show n + 3 - 2 * (k + 1) < k + 1 by omega),
+        Nat.choose_eq_zero_of_lt (show n + 2 - 2 * (k + 1) < k + 1 by omega),
+        Nat.choose_eq_zero_of_lt (show n - 2 * k < k by omega)]
+  rw [Finset.sum_congr rfl key, Finset.sum_add_distrib]
+  simp only [Nat.choose_zero_right]
+  ring
+
+/-- **Closed form of Narayana's sequence**: `N(n) = ∑_{k=0}^{⌊n/3⌋} binom(n - 2k, k)`. -/
+theorem narayana_closed (u : ℕ → R) (h0 : u 0 = 1) (h1 : u 1 = 1) (h2 : u 2 = 1)
+    (hu : ∀ n, u (n + 3) = u (n + 2) + u n) (n : ℕ) :
+    u n = ∑ k ∈ range (n / 3 + 1), ((n - 2 * k).choose k : R) := by
+  refine third_order_unique 1 0 1 u
+    (fun n => ∑ k ∈ range (n / 3 + 1), ((n - 2 * k).choose k : R))
+    (fun n => by rw [hu]; ring) (fun n => ?_) ?_ ?_ ?_ n
+  · have h := congrArg (Nat.cast : ℕ → R) (narayana_sum_rec n)
+    push_cast at h
+    simp only [one_mul, zero_mul, add_zero]
+    exact h
+  · simp [h0]
+  · simp [h1]
+  · simp [h2]
+
+/-- `∑_{2a+3b=m} binom(a+b, a)` grouped by the number of parts `s = a + b`, for which
+`b = m - 2s`. -/
+def sum23 (m : ℕ) : ℕ := ∑ s ∈ range (m + 1), if 2 * s ≤ m then s.choose (m - 2 * s) else 0
+
+theorem sum23_rec (m : ℕ) : sum23 (m + 3) = sum23 (m + 1) + sum23 m := by
+  have e1 : sum23 (m + 1)
+      = ∑ s ∈ range (m + 3), if 2 * s ≤ m + 1 then s.choose (m + 1 - 2 * s) else 0 := by
+    unfold sum23
+    apply Finset.sum_subset (Finset.range_mono (by omega))
+    intro s _ hs
+    rw [mem_range] at hs
+    rw [if_neg (by omega)]
+  have e0 : sum23 m
+      = ∑ s ∈ range (m + 3), if 2 * s ≤ m then s.choose (m - 2 * s) else 0 := by
+    unfold sum23
+    apply Finset.sum_subset (Finset.range_mono (by omega))
+    intro s _ hs
+    rw [mem_range] at hs
+    rw [if_neg (by omega)]
+  rw [e1, e0, ← Finset.sum_add_distrib]
+  unfold sum23
+  rw [Finset.sum_range_succ']
+  simp only [mul_zero, Nat.zero_le, if_true, Nat.sub_zero, Nat.choose_zero_succ, add_zero]
+  refine Finset.sum_congr rfl fun s _ => ?_
+  rcases Nat.lt_trichotomy (2 * s) (m + 1) with h | h | h
+  · rw [if_pos (by omega), if_pos (by omega), if_pos (by omega),
+      show m + 3 - 2 * (s + 1) = (m - 2 * s) + 1 by omega,
+      show m + 1 - 2 * s = (m - 2 * s) + 1 by omega, Nat.choose_succ_succ, add_comm]
+  · rw [if_pos (by omega), if_pos (by omega), if_neg (by omega),
+      show m + 3 - 2 * (s + 1) = 0 by omega, show m + 1 - 2 * s = 0 by omega]
+    simp
+  · rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+
+/-- The pairs `(a, b)` with `2a + 3b = m`: the partitions of `m` into parts `2` and `3`. -/
+def pairs23 (m : ℕ) : Finset (ℕ × ℕ) :=
+  (range (m + 1) ×ˢ range (m + 1)).filter fun x => 2 * x.1 + 3 * x.2 = m
+
+theorem mem_pairs23 {m : ℕ} {x : ℕ × ℕ} : x ∈ pairs23 m ↔ 2 * x.1 + 3 * x.2 = m := by
+  simp only [pairs23, Finset.mem_filter, Finset.mem_product, mem_range]
+  constructor
+  · exact fun h => h.2
+  · exact fun h => ⟨⟨by omega, by omega⟩, h⟩
+
+/-- Regrouping a sum over `2a + 3b = m` by `s = a + b`. -/
+theorem sum_pairs23 {M : Type*} [AddCommMonoid M] (m : ℕ) (f : ℕ → ℕ → M) :
+    ∑ x ∈ pairs23 m, f (x.1 + x.2) x.2
+      = ∑ s ∈ (range (m + 1)).filter (fun s => 2 * s ≤ m ∧ m ≤ 3 * s), f s (m - 2 * s) := by
+  refine Finset.sum_nbij' (fun x => x.1 + x.2) (fun s => (3 * s - m, m - 2 * s)) ?_ ?_ ?_ ?_ ?_
+  · intro x hx
+    rw [mem_pairs23] at hx
+    simp only [Finset.mem_filter, mem_range]
+    omega
+  · intro s hs
+    simp only [Finset.mem_filter, mem_range] at hs
+    rw [mem_pairs23]
+    dsimp only
+    omega
+  · intro x hx
+    rw [mem_pairs23] at hx
+    ext <;> dsimp only <;> omega
+  · intro s hs
+    simp only [Finset.mem_filter, mem_range] at hs
+    dsimp only
+    omega
+  · intro x hx
+    rw [mem_pairs23] at hx
+    rw [show m - 2 * (x.1 + x.2) = x.2 by omega]
+
+theorem sum23_eq_pairs (m : ℕ) : sum23 m = ∑ x ∈ pairs23 m, (x.1 + x.2).choose x.1 := by
+  have h : ∑ x ∈ pairs23 m, (x.1 + x.2).choose x.1 = ∑ x ∈ pairs23 m, (x.1 + x.2).choose x.2 :=
+    Finset.sum_congr rfl fun x _ => Nat.choose_symm_add
+  rw [h, sum_pairs23 m (fun s b => s.choose b), Finset.sum_filter]
+  unfold sum23
+  refine Finset.sum_congr rfl fun s _ => ?_
+  by_cases h1 : 2 * s ≤ m
+  · by_cases h2 : m ≤ 3 * s
+    · rw [if_pos h1, if_pos ⟨h1, h2⟩]
+    · rw [if_pos h1, if_neg (fun h => h2 h.2), Nat.choose_eq_zero_of_lt (by omega)]
+  · rw [if_neg h1, if_neg (fun h => h1 h.1)]
+
+theorem man_c3_eq_sum23 (m : ℕ) : man (trunc 3 (c3 (0 : R) 1 1)) m = (sum23 m : R) := by
+  refine third_order_unique 0 1 1 _ (fun m => (sum23 m : R))
+    (fun n => by rw [man_three_rec]; simp) (fun n => ?_) ?_ ?_ ?_ m
+  · rw [sum23_rec]
+    push_cast
+    ring
+  · simp [sum23]
+  · rw [man_trunc_one 3 (by norm_num)]
+    simp [sum23, Finset.sum_range_succ]
+  · rw [man_three_two]
+    simp [sum23, Finset.sum_range_succ]
+
+/-- `Man(m, (0, 1, 1)) = ∑_{2a+3b=m} binom(a+b, a)`: since `α_1 = 0`, only the partitions
+into parts `2` and `3` contribute. -/
+theorem man_zero_one_one (m : ℕ) :
+    man (trunc 3 (c3 (0 : R) 1 1)) m = ∑ x ∈ pairs23 m, ((x.1 + x.2).choose x.1 : R) := by
+  rw [man_c3_eq_sum23, sum23_eq_pairs]
+  push_cast
+  rfl
+
+/-- **The Padovan sequence is a shifted Manaian**: `P(n) = Man(n + 2, (0, 1, 1))`. -/
+theorem padovan_eq_man (u : ℕ → R) (h0 : u 0 = 1) (h1 : u 1 = 1) (h2 : u 2 = 1)
+    (hu : ∀ n, u (n + 3) = u (n + 1) + u n) (n : ℕ) :
+    u n = man (trunc 3 (c3 0 1 1)) (n + 2) := by
+  have m1 : man (trunc 3 (c3 (0 : R) 1 1)) 1 = 0 := by
+    rw [man_trunc_one 3 (by norm_num), c3_one]
+  have m2 : man (trunc 3 (c3 (0 : R) 1 1)) 2 = 1 := by rw [man_three_two]; simp
+  have m3 : man (trunc 3 (c3 (0 : R) 1 1)) 3 = 1 := by
+    have h := man_three_rec (c3 (0 : R) 1 1) 0
+    simpa [m1] using h
+  have m4 : man (trunc 3 (c3 (0 : R) 1 1)) 4 = 1 := by
+    have h := man_three_rec (c3 (0 : R) 1 1) 1
+    simpa [m1, m2] using h
+  refine third_order_unique 0 1 1 u (fun n => man (trunc 3 (c3 0 1 1)) (n + 2))
+    (fun n => by rw [hu]; ring) (fun n => ?_) (by rw [h0]; exact m2.symm)
+    (by rw [h1]; exact m3.symm) (by rw [h2]; exact m4.symm) n
+  have h := man_three_rec (c3 (0 : R) 1 1) (n + 2)
+  simpa using h
+
+/-- **Closed form of the Padovan sequence**: `P(n) = ∑_{2a+3b=n+2} binom(a+b, a)`. -/
+theorem padovan_closed (u : ℕ → R) (h0 : u 0 = 1) (h1 : u 1 = 1) (h2 : u 2 = 1)
+    (hu : ∀ n, u (n + 3) = u (n + 1) + u n) (n : ℕ) :
+    u n = ∑ x ∈ pairs23 (n + 2), ((x.1 + x.2).choose x.1 : R) := by
+  rw [padovan_eq_man u h0 h1 h2 hu, man_zero_one_one]
+
+/-- **The Perrin sequence through Theorem 1**: `R(n) = 3 M(n - 3) + 2 M(n - 2)` for `n ≥ 3`,
+with `M(n) = Man(n, (0, 1, 1))`. -/
+theorem perrin_eq_man (u : ℕ → R) (h0 : u 0 = 3) (h1 : u 1 = 0) (h2 : u 2 = 2)
+    (hu : ∀ n, u (n + 3) = u (n + 1) + u n) (n : ℕ) (hn : 3 ≤ n) :
+    u n = 3 * man (trunc 3 (c3 0 1 1)) (n - 3) + 2 * man (trunc 3 (c3 0 1 1)) (n - 2) := by
+  have hrec : ∀ m, 3 ≤ m → u m = ∑ i ∈ range 3, c3 (0 : R) 1 1 (i + 1) * u (m - (i + 1)) := by
+    intro m hm
+    obtain ⟨k, rfl⟩ : ∃ k, m = k + 3 := ⟨m - 3, by omega⟩
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.reduceAdd, c3_one,
+      c3_two, c3_three, zero_mul, one_mul]
+    rw [hu, show k + 3 - 2 = k + 1 by omega, show k + 3 - 3 = k by omega]
+  have h := thm_homogeneous_order_p 3 (c3 (0 : R) 1 1) u hrec n hn
+  have r := manZ_rec 3 (c3 (0 : R) 1 1) ((n : ℤ) - 2) (by omega)
+  have i3 : Icc (3 - 0) 3 = ({3} : Finset ℕ) := by decide
+  have i1 : Icc (3 - 2) 3 = ({1, 2, 3} : Finset ℕ) := by decide
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.reduceAdd, c3_one,
+    c3_two, c3_three, zero_mul, one_mul] at r
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, h0, h1, h2, mul_zero,
+    Finset.sum_const_zero, add_zero, i3, i1] at h
+  rw [Finset.sum_singleton, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+    Finset.sum_singleton] at h
+  simp only [c3_one, c3_two, c3_three, mul_zero, zero_mul, mul_one, zero_add] at h
+  rw [← manZ_natCast, ← manZ_natCast, show ((n - 3 : ℕ) : ℤ) = n - 3 by omega,
+    show ((n - 2 : ℕ) : ℤ) = n - 2 by omega, h, r]
+  push_cast
+  ring_nf
+
+/-- The Perrin numbers are the power sums of the roots of `X³ - X - 1`, the roots entering
+through their elementary symmetric functions `0, -1, 1`. -/
+theorem perrin_eq_power_sum (u : ℕ → R) (h0 : u 0 = 3) (h1 : u 1 = 0) (h2 : u 2 = 2)
+    (hu : ∀ n, u (n + 3) = u (n + 1) + u n) (x y z : R) (e1 : x + y + z = 0)
+    (e2 : x * y + y * z + z * x = -1) (e3 : x * y * z = 1) (n : ℕ) :
+    u n = x ^ n + y ^ n + z ^ n := by
+  have hx : x ^ 3 = x + 1 := by linear_combination x ^ 2 * e1 - x * e2 + e3
+  have hy : y ^ 3 = y + 1 := by linear_combination y ^ 2 * e1 - y * e2 + e3
+  have hz : z ^ 3 = z + 1 := by linear_combination z ^ 2 * e1 - z * e2 + e3
+  refine third_order_unique 0 1 1 u (fun n => x ^ n + y ^ n + z ^ n)
+    (fun n => by rw [hu]; ring) (fun n => ?_) ?_ ?_ ?_ n
+  · linear_combination x ^ n * hx + y ^ n * hy + z ^ n * hz
+  · rw [h0]; norm_num
+  · rw [h1]; linear_combination -e1
+  · rw [h2]; linear_combination -(x + y + z) * e1 + 2 * e2
+
+/-- **Second closed form of the Perrin sequence**, the paper's Girard-Waring form:
+`R(n) = n ∑_{2a+3b=n} binom(a+b, a) / (a+b)` for `n ≥ 1`. Proved from `perrin_eq_man`, not
+from the Girard-Waring formula, which is not formalized. -/
+theorem perrin_closed {K : Type*} [Field K] [CharZero K] (u : ℕ → K) (h0 : u 0 = 3)
+    (h1 : u 1 = 0) (h2 : u 2 = 2) (hu : ∀ n, u (n + 3) = u (n + 1) + u n) (n : ℕ)
+    (hn : 1 ≤ n) :
+    u n = n * ∑ x ∈ pairs23 n, 1 / ((x.1 : K) + x.2) * ((x.1 + x.2).choose x.1 : K) := by
+  rcases Nat.lt_or_ge n 3 with h | h
+  · interval_cases n
+    · rw [h1, show pairs23 1 = ∅ by decide]
+      simp
+    · rw [h2, show pairs23 2 = {(1, 0)} by decide]
+      simp
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
+  -- `n = 2a + 3b` splits each term by absorption into `2 binom(a+b, a) + binom(a+b-1, b-1)`
+  have split : ∀ x ∈ pairs23 (m + 3),
+      ((m + 3 : ℕ) : K) * (1 / ((x.1 : K) + x.2) * ((x.1 + x.2).choose x.1 : K))
+        = 2 * ((x.1 + x.2).choose x.1 : K)
+          + (if x.2 = 0 then 0 else ((x.1 + x.2 - 1).choose x.1 : K)) := by
+    rintro ⟨a, b⟩ hx
+    rw [mem_pairs23] at hx
+    dsimp only at hx ⊢
+    have hs : ((a : K) + b) ≠ 0 := by
+      have : a + b ≠ 0 := by omega
+      exact_mod_cast this
+    rw [← hx]
+    cases b with
+    | zero =>
+      push_cast at hs ⊢
+      field_simp
+      simp [mul_comm]
+    | succ b =>
+      have ab : (a + b + 1) * (a + b).choose a = (a + b + 1).choose a * (b + 1) := by
+        have := Nat.add_one_mul_choose_eq (a + b) b
+        rw [← Nat.choose_symm_add (a := a) (b := b)] at this
+        have e := Nat.choose_symm_add (a := a) (b := b + 1)
+        rw [← add_assoc] at e
+        rw [e]
+        exact this
+      have ab' : ((a : K) + b + 1) * ((a + b).choose a : K)
+          = ((a + b + 1).choose a : K) * (b + 1) := by exact_mod_cast ab
+      rw [if_neg (by omega), show a + (b + 1) - 1 = a + b by omega,
+        show a + (b + 1) = a + b + 1 by omega]
+      push_cast at hs ⊢
+      field_simp
+      linear_combination -ab'
+  -- dropping one part `3` is a bijection from the pairs with `b ≥ 1` to `pairs23 m`
+  have shift : ∑ x ∈ pairs23 (m + 3), (if x.2 = 0 then 0 else ((x.1 + x.2 - 1).choose x.1 : K))
+      = ∑ x ∈ pairs23 m, ((x.1 + x.2).choose x.1 : K) := by
+    have e : ∀ x : ℕ × ℕ, (if x.2 = 0 then 0 else ((x.1 + x.2 - 1).choose x.1 : K))
+        = if x.2 ≠ 0 then ((x.1 + x.2 - 1).choose x.1 : K) else 0 := by
+      intro x
+      split_ifs <;> first | rfl | contradiction
+    rw [Finset.sum_congr rfl fun x _ => e x, ← Finset.sum_filter]
+    refine Finset.sum_nbij' (fun x => (x.1, x.2 - 1)) (fun x => (x.1, x.2 + 1)) ?_ ?_ ?_ ?_ ?_
+    · intro x hx
+      rw [Finset.mem_filter, mem_pairs23] at hx
+      rw [mem_pairs23]
+      dsimp only
+      omega
+    · intro x hx
+      rw [mem_pairs23] at hx
+      rw [Finset.mem_filter, mem_pairs23]
+      dsimp only
+      omega
+    · intro x hx
+      rw [Finset.mem_filter] at hx
+      ext <;> dsimp only <;> omega
+    · intro x _
+      rfl
+    · intro x hx
+      rw [Finset.mem_filter] at hx
+      dsimp only
+      rw [show x.1 + (x.2 - 1) = x.1 + x.2 - 1 by omega]
+  rw [Finset.mul_sum, Finset.sum_congr rfl split, Finset.sum_add_distrib, ← Finset.mul_sum,
+    shift, ← man_zero_one_one, ← man_zero_one_one, perrin_eq_man u h0 h1 h2 hu (m + 3) h,
+    man_three_rec, show m + 3 - 3 = m by omega, show m + 3 - 2 = m + 1 by omega]
+  simp only [c3_one, c3_two, c3_three]
+  ring
+
+end ThirdOrder
 
 /-! ## 13. Theorem 5 without invariance: Bell, Hermite, Legendre
 

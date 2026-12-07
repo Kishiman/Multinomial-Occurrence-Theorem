@@ -332,7 +332,37 @@ values in one bilinear step.
 
 ---
 
-## 7. Theorem 5 beyond Bernoulli, including an honest failure
+## 7. Theorem 5 beyond Bernoulli, including an honest failure — now added to the draft
+
+*As written into the draft:* a new proposition (`proposition-class-sum`)
+follows Theorem 5's proof: without invariance the paths still group by
+occurrence vector, giving $u(n)=u_0\sum_{o}F^{\Sigma}(o)$ with class sums
+$F^{\Sigma}$; if $F^{PATH}=G(occ(k))\cdot H(k)$ the class sum is $G(o)c(o)$,
+and $H\equiv1$ gives back the occurrence-set form. The draft says plainly
+that this is a regrouping; the content is in evaluating $c(o)$. Three
+subsections then close the variable-coefficient section:
+
+- **Bell** — path form $Bell(n)=n!\sum_k\prod_i 1/((k_i-1)!(n-s_{i-1}))$;
+  $(1,2)\mapsto1$, $(2,1)\mapsto2$ breaks invariance, and forcing the OS form
+  gives 4 or 6 instead of $Bell(3)=5$. Class sums are evaluated by a bijection
+  (blocks listed by decreasing largest element), recovering
+  $\sum_o n!/\prod_j (j!)^{o_j}o_j!$; table at $n=4$; contrast with Fubini.
+- **Hermite** — $c(o)=S(n,m)$ counts matchings of $m$ pairs, giving the
+  classical explicit formula; check at $H_4$.
+- **Legendre** — $c(o)=T(n,m)$ has no combinatorial reading; evaluated by the
+  first-step recurrence, verified against $2^{-n}\binom nm\binom{2n-2m}n$;
+  check at $P_4$.
+
+The general "partial invariance" criterion is **not** offered: the draft says
+each class sum was found by its own argument. Numerically verified (exact
+rationals): Bell path and class sums to $n=12$, Hermite and Legendre class
+sums to $n=15$.
+
+*In Lean* (§13 `ClassSums`): `thm_variable_coefficients_class`,
+`bell_eq_sum_paths`, `bell_not_invariant`, `bell_eq_sum_os`,
+`hermite_explicit`, `legendre_explicit`. Not in Lean: the bijections with set
+partitions and matchings (the class sums are evaluated by the first-step
+recurrence instead) and the telescoped shape of the Bell path form.
 
 Theorem 5 currently has exactly one application. Two more:
 
@@ -385,7 +415,8 @@ separate, and so that the addition lemma precedes every use of it:
    *Recursive series of $p^{th}$ order*, with the order-$p$ Manaian,
    $p$-bonacci, and Narayana / Padovan / Perrin.
 4. **Applications of variable coefficients** — Bernoulli numbers and their
-   addition formula.
+   addition formula; Bell numbers, Hermite and Legendre polynomials through the
+   class-sum proposition, which sits after Theorem 5 in §1.
 5. **The reciprocal method** — the reciprocal definition and the two
    propositions, the partition function and its addition formula, the reciprocal
    family, secant and Euler, tangent, Fubini, Gregory, expansion lengths, and

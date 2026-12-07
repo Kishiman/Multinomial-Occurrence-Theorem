@@ -20,16 +20,16 @@ Conventions used throughout (they match the paper up to re-indexing):
 * Sums `∑_{i=1}^{p} α_i x_{n-i}` are written `∑ i ∈ range p, α (i + 1) * x (n - (i + 1))`.
 
 Status: every statement below is proved. There is no `sorry` in this file and no added
-axiom: `#print axioms` reports exactly `[propext, Classical.choice, Quot.sound]` --
-Lean's standard three -- for every one of the 49 results audited by `AxiomAudit.lean`,
+axiom: `#print axioms` reports at most `[propext, Classical.choice, Quot.sound]` --
+Lean's standard three -- for every one of the 70 results audited by `AxiomAudit.lean`,
 the counting lemma `card_paths_with_parts` (the paper's `|Occ⁻¹(o)| = binom(Σ o, o)`)
 and the `man_eq_sum_partitions` derived from it included.
 
 Builds with `lake build` on toolchain `leanprover/lean4:v4.36.0` against the Mathlib
 revision pinned in `lake-manifest.json`: 0 errors.
 
-Every statement of the paper is formalized here, the finite-order (length `p`) variants
-included: `man_trunc_eq_sum_partitions` for the occurrence-set form over `OS(n, p)` and
+The paper's formal verification section lists what is and is not formalized here. The
+finite-order (length `p`) variants of the theory are included: `man_trunc_eq_sum_partitions` for the occurrence-set form over `OS(n, p)` and
 `man_add_trunc` for the `Man(n + m)` addition formula.
 
 Two things the formalization brought out that the paper's exposition hides.
@@ -2072,5 +2072,639 @@ theorem tribonacci_six : man (trunc 3 (fun _ => (1 : R))) 6 = 24 := by
   norm_num
 
 end PBonacci
+
+/-! ## 13. Theorem 5 without invariance: Bell, Hermite, Legendre
+
+`thm_variable_coefficients_class` is the paper's class-sum proposition. The class sums are
+evaluated here through one mechanism, splitting a class on the first step of its paths
+(`sum_arrangements_fpath`). The paper does this for Legendre only; for Bell and Hermite it
+counts set partitions and matchings instead, and those bijections are not formalized.
+
+`Nat.bell` is Mathlib's, defined by the recurrence. The Hermite (physicists') and Legendre
+polynomials are defined by their three-term recurrences, evaluated at a point `x`. -/
+
+section ClassSums
+
+/-! ### The class-sum proposition -/
+
+/-- The paper's `Occ⁻¹(o)` is the set of orderings of `o`. -/
+theorem paths_filter_eq_arrangements (n : ℕ) (π : n.Partition) :
+    (paths n).filter (fun l : List ℕ => (l : Multiset ℕ) = π.parts) = arrangements π.parts := by
+  ext l
+  simp only [Finset.mem_filter, mem_arrangements]
+  refine ⟨fun h => h.2, fun h => ⟨(mem_paths n l).2 ⟨?_, ?_⟩, h⟩⟩
+  · intro x hx
+    exact π.parts_pos (by rw [← h]; exact Multiset.mem_coe.mpr hx)
+  · rw [← Multiset.sum_coe, h]
+    exact π.parts_sum
+
+/-- Grouping a sum over `PATH(n)` by occurrence vector, with no invariance assumed. -/
+theorem sum_paths_eq_sum_classes (n : ℕ) (f : List ℕ → R) :
+    ∑ l ∈ paths n, f l = ∑ π : n.Partition, ∑ l ∈ arrangements π.parts, f l := by
+  have hcover : paths n = (Finset.univ : Finset n.Partition).biUnion
+      (fun π => (paths n).filter (fun l : List ℕ => (l : Multiset ℕ) = π.parts)) := by
+    ext l
+    simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_filter]
+    constructor
+    · intro hl
+      have h := (mem_paths n l).1 hl
+      exact ⟨⟨(l : Multiset ℕ), fun {i} hi => h.1 i (Multiset.mem_coe.1 hi),
+        by rw [Multiset.sum_coe]; exact h.2⟩, hl, rfl⟩
+    · rintro ⟨π, hl, _⟩
+      exact hl
+  rw [hcover, Finset.sum_biUnion]
+  · exact Finset.sum_congr rfl fun π _ => by rw [paths_filter_eq_arrangements]
+  · intro π₁ _ π₂ _ hne
+    simp only [Function.onFun]
+    rw [Finset.disjoint_left]
+    intro l h1 h2
+    rw [Finset.mem_filter] at h1 h2
+    exact hne (Nat.Partition.ext (h1.2.symm.trans h2.2))
+
+/-- The class sum `F^Σ(o) = ∑_{k ∈ Occ⁻¹(o)} F^{PATH}(k)`. -/
+noncomputable def classSum (F : ℕ → ℕ → R) {n : ℕ} (π : n.Partition) : R :=
+  ∑ l ∈ arrangements π.parts, fpath F n l
+
+theorem classSum_eq_sum_occ (F : ℕ → ℕ → R) {n : ℕ} (π : n.Partition) :
+    classSum F π
+      = ∑ l ∈ (paths n).filter (fun l : List ℕ => (l : Multiset ℕ) = π.parts), fpath F n l := by
+  rw [classSum, paths_filter_eq_arrangements]
+
+/-- **Class-sum form of Theorem 5**: no invariance needed,
+`u n = u 0 · ∑_{o ∈ OS(n)} F^Σ(o)`. -/
+theorem thm_variable_coefficients_class (F : ℕ → ℕ → R) (u : ℕ → R)
+    (hu : ∀ n, u (n + 1) = ∑ k ∈ range (n + 1), F (n + 1) (k + 1) * u (n - k)) (n : ℕ) :
+    u n = u 0 * ∑ π : n.Partition, classSum F π := by
+  rw [thm_variable_coefficients F u hu n, sum_paths_eq_sum_classes]
+  rfl
+
+/-- A factor depending only on the occurrence vector leaves the class sum. -/
+theorem classSum_factor (F : ℕ → ℕ → R) {n : ℕ} (π : n.Partition) (G : R) (H : List ℕ → R)
+    (h : ∀ l ∈ arrangements π.parts, fpath F n l = G * H l) :
+    classSum F π = G * ∑ l ∈ arrangements π.parts, H l := by
+  rw [classSum, Finset.sum_congr rfl h, Finset.mul_sum]
+
+/-- With `H ≡ 1` the class sum is `binom(Σ o, o) F^{OS}(o)`: the class-sum form contains the
+occurrence-set form of Theorem 5. -/
+theorem classSum_of_invariant (F : ℕ → ℕ → R) {n : ℕ}
+    (hinv : ∀ l l' : List ℕ, l.Perm l' → fpath F n l = fpath F n l') (π : n.Partition) :
+    classSum F π = (occMultinomial π : R) * fos F π := by
+  rw [classSum_factor F π (fos F π) (fun _ => 1) fun l hl => by
+    rw [mul_one]; exact fpath_eq_fos F n hinv π l (mem_arrangements.mp hl)]
+  rw [Finset.sum_const, nsmul_eq_mul, mul_one, card_arrangements, ← occMultinomial_eq, mul_comm]
+
+/-- Splitting a class on the first step of its paths. -/
+theorem sum_arrangements_fpath (F : ℕ → ℕ → R) {m : Multiset ℕ} (hm : m ≠ 0) (N : ℕ) :
+    ∑ l ∈ arrangements m, fpath F N l
+      = ∑ a ∈ m.toFinset, F N a * ∑ t ∈ arrangements (m.erase a), fpath F (N - a) t := by
+  rw [arrangements_eq_biUnion hm, Finset.sum_biUnion]
+  · refine Finset.sum_congr rfl fun a _ => ?_
+    rw [Finset.sum_image (fun _ _ _ _ h => List.cons_injective h), Finset.mul_sum]
+    rfl
+  · intro a _ b _ hab
+    simp only [Function.onFun]
+    simp only [Finset.disjoint_left, Finset.mem_image]
+    rintro l ⟨t, _, rfl⟩ ⟨t', _, h⟩
+    exact hab (List.head_eq_of_cons_eq h).symm
+
+theorem fpath_eq_zero (F : ℕ → ℕ → R) (a : ℕ) (ha : ∀ N, F N a = 0) :
+    ∀ (N : ℕ) (l : List ℕ), a ∈ l → fpath F N l = 0
+  | _, [], h => by simp at h
+  | N, b :: t, h => by
+    rw [fpath]
+    rcases List.mem_cons.mp h with rfl | h
+    · rw [ha, zero_mul]
+    · rw [fpath_eq_zero F a ha (N - b) t h, mul_zero]
+
+/-- A class containing a step `a` with `F(·, a) = 0` sums to zero. -/
+theorem classSum_eq_zero (F : ℕ → ℕ → R) {n : ℕ} (π : n.Partition) (a : ℕ) (ha : a ∈ π.parts)
+    (hF : ∀ N, F N a = 0) : classSum F π = 0 := by
+  rw [classSum]
+  refine Finset.sum_eq_zero fun l hl => fpath_eq_zero F a hF n l ?_
+  rw [mem_arrangements] at hl
+  rw [← Multiset.mem_coe, hl]
+  exact ha
+
+/-! ### Bell numbers -/
+
+/-- Bell's coefficient `F(n, k) = binom(n-1, k-1)`. -/
+def bellF (N k : ℕ) : R := ((N - 1).choose (k - 1) : R)
+
+theorem bell_rec_F (n : ℕ) :
+    ((n + 1).bell : R) = ∑ k ∈ range (n + 1), bellF (n + 1) (k + 1) * ((n - k).bell : R) := by
+  rw [Nat.bell_succ, ← Nat.range_succ_eq_Iic]
+  push_cast
+  refine Finset.sum_congr rfl fun k _ => ?_
+  simp [bellF]
+
+/-- Theorem 5's path form for the Bell numbers. -/
+theorem bell_eq_sum_paths (n : ℕ) : (n.bell : R) = ∑ l ∈ paths n, fpath bellF n l := by
+  have h := thm_variable_coefficients (bellF (R := R)) (fun n => (n.bell : R))
+    (fun n => bell_rec_F n) n
+  simpa using h
+
+theorem bell_fpath_one_two : fpath (bellF (R := R)) 3 [1, 2] = 1 := by
+  simp [fpath, bellF]
+
+theorem bell_fpath_two_one : fpath (bellF (R := R)) 3 [2, 1] = 2 := by
+  simp [fpath, bellF]
+
+/-- The Bell coefficients are not permutation invariant, so Theorem 5's occurrence-set form
+does not apply to them. -/
+theorem bell_not_invariant :
+    ¬ ∀ l l' : List ℕ, l.Perm l' → fpath (bellF (R := ℤ)) 3 l = fpath bellF 3 l' := by
+  intro h
+  have := h [1, 2] [2, 1] (List.Perm.swap 2 1 [])
+  rw [bell_fpath_one_two, bell_fpath_two_one] at this
+  norm_num at this
+
+theorem sum_arrangements_bell (m : Multiset ℕ) (hm : ∀ a ∈ m, 0 < a) :
+    ∑ l ∈ arrangements m, fpath (bellF (R := R)) m.sum l = (m.bell : R) := by
+  induction m using Multiset.strongInductionOn with
+  | _ m ih =>
+    rcases eq_or_ne m 0 with rfl | hm0
+    · simp [arrangements, fpath]
+    · obtain ⟨n, hn⟩ : ∃ n, m.sum = n + 1 := by
+        obtain ⟨a, ha⟩ := Multiset.exists_mem_of_ne_zero hm0
+        have h1 := Multiset.le_sum_of_mem ha
+        have h2 := hm a ha
+        exact ⟨m.sum - 1, by omega⟩
+      let p : (n + 1).Partition := ⟨m, fun {i} hi => hm i hi, hn⟩
+      have hb : m.bell = ∑ a ∈ m.toFinset, n.choose (a - 1) * (m.erase a).bell :=
+        Nat.bell_eq_sum_erase p
+      rw [hb, sum_arrangements_fpath _ hm0, hn]
+      push_cast
+      refine Finset.sum_congr rfl fun a ha => ?_
+      have ha' := Multiset.mem_toFinset.mp ha
+      have hs : n + 1 - a = (m.erase a).sum := by
+        have := Multiset.sum_erase ha'
+        omega
+      rw [hs, ih (m.erase a) (Multiset.erase_lt.mpr ha')
+        (fun b hb => hm b (Multiset.mem_of_mem_erase hb))]
+      simp [bellF]
+
+/-- The Bell class sums are Mathlib's `Multiset.bell`. This is proved from the first-step
+recurrence both satisfy, not by the paper's bijection with set partitions. -/
+theorem classSum_bell {n : ℕ} (π : n.Partition) :
+    classSum (bellF (R := R)) π = (π.parts.bell : R) := by
+  have h := sum_arrangements_bell (R := R) π.parts (fun a ha => π.parts_pos ha)
+  rw [π.parts_sum] at h
+  exact h
+
+/-- The class-sum form for the Bell numbers. -/
+theorem bell_eq_sum_classes (n : ℕ) : (n.bell : R) = ∑ π : n.Partition, (π.parts.bell : R) := by
+  rw [thm_variable_coefficients_class bellF (fun n => (n.bell : R)) (fun n => bell_rec_F n) n]
+  simp [classSum_bell]
+
+/-- The closed form of a Bell class sum: `n! / ∏_j (j!)^{o_j} o_j!`, division-free. -/
+theorem bell_class_closed {n : ℕ} (π : n.Partition) :
+    π.parts.bell * (π.parts.map (fun j => j.factorial)).prod
+        * ∏ j ∈ π.parts.toFinset, (π.parts.count j).factorial = n.factorial := by
+  have h0 : (0 : ℕ) ∉ π.parts.toFinset := fun h => by
+    have := π.parts_pos (Multiset.mem_toFinset.mp h)
+    omega
+  have h := Multiset.bell_mul_eq π.parts
+  rwa [Finset.erase_eq_of_notMem h0, π.parts_sum] at h
+
+/-- The paper's occurrence-set formula `Bell(n) = ∑_o n! / ∏_j (j!)^{o_j} o_j!`. -/
+theorem bell_eq_sum_os (n : ℕ) :
+    (n.bell : ℚ) = ∑ π : n.Partition, (n.factorial : ℚ)
+      / (((π.parts.map (fun j => j.factorial)).prod
+          * ∏ j ∈ π.parts.toFinset, (π.parts.count j).factorial : ℕ) : ℚ) := by
+  rw [bell_eq_sum_classes]
+  refine Finset.sum_congr rfl fun π _ => ?_
+  have h := bell_class_closed π
+  rw [mul_assoc] at h
+  refine eq_div_of_mul_eq (Nat.cast_ne_zero.mpr fun h0 => ?_) (by exact_mod_cast h)
+  rw [h0, mul_zero] at h
+  exact n.factorial_ne_zero h.symm
+
+/-! ### Variable coefficients supported on steps `1` and `2` -/
+
+theorem sum_of_one_two {m : Multiset ℕ} (h : ∀ a ∈ m, a = 1 ∨ a = 2) :
+    m.sum = m.count 1 + 2 * m.count 2 := by
+  induction m using Multiset.induction_on with
+  | empty => simp
+  | cons a m ih =>
+    have ih := ih (fun b hb => h b (Multiset.mem_cons_of_mem hb))
+    rcases h a (Multiset.mem_cons_self a m) with rfl | rfl
+    · simp [ih]
+      omega
+    · simp [ih]
+      omega
+
+theorem eq_replicate_one_two {m : Multiset ℕ} (h : ∀ a ∈ m, a = 1 ∨ a = 2) :
+    m = Multiset.replicate (m.count 1) 1 + Multiset.replicate (m.count 2) 2 := by
+  ext a
+  rw [Multiset.count_add]
+  by_cases h1 : a = 1
+  · subst h1
+    simp [Multiset.count_replicate]
+  · by_cases h2 : a = 2
+    · subst h2
+      simp [Multiset.count_replicate]
+    · rw [Multiset.count_eq_zero.mpr (fun ha => by rcases h a ha with rfl | rfl <;> contradiction)]
+      simp [Multiset.count_replicate, Ne.symm h1, Ne.symm h2]
+
+/-- Class sums for coefficients supported on `{1, 2}`: any `Φ` satisfying the first-step
+recurrence is the class sum of the class with `j` ones and `k` twos. -/
+theorem sum_arrangements_two (F : ℕ → ℕ → R) (Φ : ℕ → ℕ → R) (h00 : Φ 0 0 = 1)
+    (hΦ : ∀ j k, j + k ≠ 0 → Φ j k
+      = (if 0 < j then F (j + 2 * k) 1 * Φ (j - 1) k else 0)
+        + (if 0 < k then F (j + 2 * k) 2 * Φ j (k - 1) else 0))
+    (m : Multiset ℕ) (hm : ∀ a ∈ m, a = 1 ∨ a = 2) :
+    ∑ l ∈ arrangements m, fpath F m.sum l = Φ (m.count 1) (m.count 2) := by
+  induction m using Multiset.strongInductionOn with
+  | _ m ih =>
+    rcases eq_or_ne m 0 with rfl | hm0
+    · simp [arrangements, fpath, h00]
+    · have hsum := sum_of_one_two hm
+      have hne : m.count 1 + m.count 2 ≠ 0 := by
+        obtain ⟨a, ha⟩ := Multiset.exists_mem_of_ne_zero hm0
+        have hc := Multiset.count_pos.mpr ha
+        rcases hm a ha with rfl | rfl <;> omega
+      have hsub : m.toFinset = ({1, 2} : Finset ℕ).filter (fun a => a ∈ m) := by
+        ext a
+        simp only [Multiset.mem_toFinset, Finset.mem_filter, Finset.mem_insert,
+          Finset.mem_singleton]
+        exact ⟨fun ha => ⟨hm a ha, ha⟩, fun h => h.2⟩
+      rw [sum_arrangements_fpath F hm0, hsub, Finset.sum_filter,
+        Finset.sum_pair (by decide : (1 : ℕ) ≠ 2), hΦ _ _ hne]
+      have hrest : ∀ b ∈ m, ∀ c ∈ m.erase b, c = 1 ∨ c = 2 :=
+        fun b _ c hc => hm c (Multiset.mem_of_mem_erase hc)
+      congr 1
+      · by_cases h1 : 1 ∈ m
+        · have hc : 0 < m.count 1 := Multiset.count_pos.mpr h1
+          rw [if_pos h1, if_pos hc]
+          have hs : m.sum - 1 = (m.erase 1).sum := by
+            have := Multiset.sum_erase h1
+            omega
+          rw [hs, ih _ (Multiset.erase_lt.mpr h1) (hrest 1 h1), Multiset.count_erase_self,
+            Multiset.count_erase_of_ne (by decide : (2 : ℕ) ≠ 1), hsum]
+        · have hc : ¬ 0 < m.count 1 := by rw [Multiset.count_pos]; exact h1
+          rw [if_neg h1, if_neg hc]
+      · by_cases h2 : 2 ∈ m
+        · have hc : 0 < m.count 2 := Multiset.count_pos.mpr h2
+          rw [if_pos h2, if_pos hc]
+          have hs : m.sum - 2 = (m.erase 2).sum := by
+            have := Multiset.sum_erase h2
+            omega
+          rw [hs, ih _ (Multiset.erase_lt.mpr h2) (hrest 2 h2), Multiset.count_erase_self,
+            Multiset.count_erase_of_ne (by decide : (1 : ℕ) ≠ 2), hsum]
+        · have hc : ¬ 0 < m.count 2 := by rw [Multiset.count_pos]; exact h2
+          rw [if_neg h2, if_neg hc]
+
+/-- Partitions of `n` into parts `≤ 2` are indexed by their number `k` of twos. -/
+theorem sum_partitions_le_two (n : ℕ) (g : ℕ → ℕ → R) :
+    ∑ π : n.Partition,
+        (if ∀ a ∈ π.parts, a ≤ 2 then g (π.parts.count 1) (π.parts.count 2) else 0)
+      = ∑ k ∈ range (n / 2 + 1), g (n - 2 * k) k := by
+  rw [← Finset.sum_filter]
+  have h12 : ∀ π : n.Partition, (∀ a ∈ π.parts, a ≤ 2) → ∀ a ∈ π.parts, a = 1 ∨ a = 2 :=
+    fun π h a ha => by
+      have := π.parts_pos ha
+      have := h a ha
+      omega
+  have hcount : ∀ π : n.Partition, (∀ a ∈ π.parts, a ≤ 2) →
+      n = π.parts.count 1 + 2 * π.parts.count 2 := fun π h => by
+    rw [← sum_of_one_two (h12 π h), π.parts_sum]
+  let mk : ℕ → n.Partition := fun k =>
+    if hk : 2 * k ≤ n then
+      ⟨Multiset.replicate (n - 2 * k) 1 + Multiset.replicate k 2, fun {i} hi => by
+        simp only [Multiset.mem_add, Multiset.mem_replicate] at hi
+        omega, by simp; omega⟩
+    else default
+  refine Finset.sum_nbij' (fun π => π.parts.count 2) mk ?_ ?_ ?_ ?_ ?_
+  · intro π hπ
+    simp only [Finset.mem_univ, true_and,
+      Finset.mem_filter] at hπ
+    have := hcount π hπ
+    simp only [Finset.mem_range]
+    omega
+  · intro k hk
+    simp only [Finset.mem_range] at hk
+    have hk' : 2 * k ≤ n := by omega
+    simp only [Finset.mem_univ, true_and,
+      Finset.mem_filter, mk, dif_pos hk']
+    intro a ha
+    simp only [Multiset.mem_add, Multiset.mem_replicate] at ha
+    omega
+  · intro π hπ
+    simp only [Finset.mem_univ, true_and,
+      Finset.mem_filter] at hπ
+    have hn := hcount π hπ
+    have hk' : 2 * π.parts.count 2 ≤ n := by omega
+    simp only [mk, dif_pos hk']
+    apply Nat.Partition.ext
+    simp only
+    rw [show n - 2 * π.parts.count 2 = π.parts.count 1 by omega]
+    exact (eq_replicate_one_two (h12 π hπ)).symm
+  · intro k hk
+    simp only [Finset.mem_range] at hk
+    have hk' : 2 * k ≤ n := by omega
+    simp only [mk, dif_pos hk']
+    simp [Multiset.count_replicate]
+  · intro π hπ
+    simp only [Finset.mem_univ, true_and,
+      Finset.mem_filter] at hπ
+    have hn := hcount π hπ
+    congr 1
+    omega
+
+/-- **Theorem 5 for steps `1` and `2`, by class sums.** If `F(·, a) = 0` for `a > 2` and
+`Φ` solves the first-step recurrence, then `u n = u 0 · ∑_{k ≤ n/2} Φ(n - 2k, k)`. -/
+theorem thm_order_two_classes (F : ℕ → ℕ → R) (u : ℕ → R) (Φ : ℕ → ℕ → R) (h00 : Φ 0 0 = 1)
+    (hΦ : ∀ j k, j + k ≠ 0 → Φ j k
+      = (if 0 < j then F (j + 2 * k) 1 * Φ (j - 1) k else 0)
+        + (if 0 < k then F (j + 2 * k) 2 * Φ j (k - 1) else 0))
+    (hF : ∀ N a, 2 < a → F N a = 0)
+    (hu : ∀ n, u (n + 1) = ∑ k ∈ range (n + 1), F (n + 1) (k + 1) * u (n - k)) (n : ℕ) :
+    u n = u 0 * ∑ k ∈ range (n / 2 + 1), Φ (n - 2 * k) k := by
+  rw [thm_variable_coefficients_class F u hu n, ← sum_partitions_le_two]
+  congr 1
+  refine Finset.sum_congr rfl fun π _ => ?_
+  split_ifs with h
+  · have h12 : ∀ a ∈ π.parts, a = 1 ∨ a = 2 := fun a ha => by
+      have := π.parts_pos ha
+      have := h a ha
+      omega
+    have h' := sum_arrangements_two F Φ h00 hΦ π.parts h12
+    rw [π.parts_sum] at h'
+    exact h'
+  · push_neg at h
+    obtain ⟨a, ha, ha2⟩ := h
+    exact classSum_eq_zero F π a ha (fun N => hF N a ha2)
+
+/-- A recurrence `u(n) = F(n,1) u(n-1) + F(n,2) u(n-2)` in the form Theorem 5 takes. -/
+theorem sum_range_two_support (F : ℕ → ℕ → R) (u : ℕ → R) (hF : ∀ N a, 2 < a → F N a = 0)
+    (n : ℕ) :
+    ∑ k ∈ range (n + 2), F (n + 2) (k + 1) * u (n + 1 - k)
+      = F (n + 2) 1 * u (n + 1) + F (n + 2) 2 * u n := by
+  rw [Finset.sum_range_succ', Finset.sum_range_succ',
+    Finset.sum_eq_zero (fun k _ => by rw [hF _ _ (by omega), zero_mul])]
+  simp only [zero_add, Nat.sub_zero]
+  rw [show n + 1 - 1 = n by omega]
+  ring
+
+/-! ### Hermite polynomials -/
+
+/-- The physicists' Hermite polynomials, by their three-term recurrence. -/
+def hermite (x : R) : ℕ → R
+  | 0 => 1
+  | 1 => 2 * x
+  | n + 2 => 2 * x * hermite x (n + 1) - 2 * ((n + 1 : ℕ) : R) * hermite x n
+
+/-- Hermite's coefficients: `F(n,1) = 2x`, `F(n,2) = -2(n-1)`, `F(n,k) = 0` for `k ≥ 3`. -/
+def hermF (x : R) (N k : ℕ) : R :=
+  if k = 1 then 2 * x else if k = 2 then -2 * ((N - 1 : ℕ) : R) else 0
+
+theorem hermF_zero (x : R) (N a : ℕ) (ha : 2 < a) : hermF x N a = 0 := by
+  simp [hermF, show a ≠ 1 by omega, show a ≠ 2 by omega]
+
+theorem hermite_rec_F (x : R) (n : ℕ) :
+    hermite x (n + 1) = ∑ k ∈ range (n + 1), hermF x (n + 1) (k + 1) * hermite x (n - k) := by
+  rcases n with _ | n
+  · simp [hermite, hermF]
+  · rw [sum_range_two_support _ _ (hermF_zero x)]
+    simp [hermite, hermF]
+    ring
+
+/-- Theorem 5's path form for the Hermite polynomials. -/
+theorem hermite_eq_sum_paths (x : R) (n : ℕ) :
+    hermite x n = ∑ l ∈ paths n, fpath (hermF x) n l := by
+  have h := thm_variable_coefficients (hermF x) (hermite x) (hermite_rec_F x) n
+  simpa [hermite] using h
+
+/-- The paper's `S(n, k)` with `n = j + 2k`, defined by the first-step recurrence. The paper
+reads it as a number of matchings (not formalized): the largest point is unmatched, or matched to one of the others. -/
+def matchNum : ℕ → ℕ → ℕ
+  | 0, 0 => 1
+  | j + 1, 0 => matchNum j 0
+  | 0, k + 1 => (2 * k + 1) * matchNum 0 k
+  | j + 1, k + 1 => matchNum j (k + 1) + (j + 2 * k + 2) * matchNum (j + 1) k
+
+/-- `S(j,k) = (j+2k)! / (2^k k! j!)`, division-free. -/
+theorem matchNum_mul : ∀ j k : ℕ,
+    matchNum j k * (2 ^ k * k.factorial * j.factorial) = (j + 2 * k).factorial
+  | 0, 0 => by simp [matchNum]
+  | j + 1, 0 => by
+    have ih := matchNum_mul j 0
+    simp only [matchNum, pow_zero, Nat.factorial_zero, one_mul, mul_zero, add_zero] at ih ⊢
+    rw [Nat.factorial_succ]
+    calc matchNum j 0 * ((j + 1) * j.factorial)
+        = (j + 1) * (matchNum j 0 * j.factorial) := by ring
+      _ = (j + 1) * j.factorial := by rw [ih]
+  | 0, k + 1 => by
+    have ih := matchNum_mul 0 k
+    simp only [matchNum, Nat.factorial_zero, mul_one, zero_add] at ih ⊢
+    rw [show 2 * (k + 1) = 2 * k + 1 + 1 by ring, Nat.factorial_succ (2 * k + 1),
+      Nat.factorial_succ (2 * k), ← ih, Nat.factorial_succ k, pow_succ]
+    ring
+  | j + 1, k + 1 => by
+    have ih1 := matchNum_mul j (k + 1)
+    have ih2 := matchNum_mul (j + 1) k
+    simp only [matchNum]
+    have e1 : (j + 2 * (k + 1)).factorial = (j + 2 * k + 2) * (j + 1 + 2 * k).factorial := by
+      rw [show j + 2 * (k + 1) = (j + 1 + 2 * k) + 1 by ring, Nat.factorial_succ]
+      ring_nf
+    have e2 : (j + 1 + 2 * (k + 1)).factorial
+        = (j + 2 * k + 3) * (j + 2 * (k + 1)).factorial := by
+      rw [show j + 1 + 2 * (k + 1) = (j + 2 * (k + 1)) + 1 by ring, Nat.factorial_succ]
+      ring_nf
+    rw [e2]
+    calc (matchNum j (k + 1) + (j + 2 * k + 2) * matchNum (j + 1) k)
+          * (2 ^ (k + 1) * (k + 1).factorial * (j + 1).factorial)
+        = (j + 1) * (matchNum j (k + 1) * (2 ^ (k + 1) * (k + 1).factorial * j.factorial))
+          + (j + 2 * k + 2) * (2 * (k + 1))
+            * (matchNum (j + 1) k * (2 ^ k * k.factorial * (j + 1).factorial)) := by
+          rw [Nat.factorial_succ j, Nat.factorial_succ k, pow_succ]
+          ring
+      _ = (j + 2 * k + 3) * (j + 2 * (k + 1)).factorial := by
+          rw [ih1, ih2, e1]
+          ring
+
+/-- The Hermite class sum: `(2x)^j (-2)^k S(j,k)`. -/
+def hermPhi (x : R) (j k : ℕ) : R := (2 * x) ^ j * (-2) ^ k * (matchNum j k : R)
+
+theorem hermPhi_rec (x : R) (j k : ℕ) (hjk : j + k ≠ 0) :
+    hermPhi x j k
+      = (if 0 < j then hermF x (j + 2 * k) 1 * hermPhi x (j - 1) k else 0)
+        + (if 0 < k then hermF x (j + 2 * k) 2 * hermPhi x j (k - 1) else 0) := by
+  rcases j with _ | j <;> rcases k with _ | k
+  · simp at hjk
+  · simp only [hermPhi, hermF, matchNum, lt_irrefl, ite_false, zero_add, Nat.succ_pos,
+      ite_true, Nat.add_sub_cancel]
+    norm_num
+    ring
+  · simp only [hermPhi, hermF, matchNum, lt_irrefl, ite_false, add_zero, Nat.succ_pos,
+      ite_true, Nat.add_sub_cancel]
+    ring
+  · simp only [hermPhi, hermF, matchNum, Nat.succ_pos, ite_true, Nat.add_sub_cancel]
+    norm_num
+    ring
+
+/-- The class-sum form for the Hermite polynomials. -/
+theorem hermite_eq_sum_classes (x : R) (n : ℕ) :
+    hermite x n = ∑ k ∈ range (n / 2 + 1),
+      (2 * x) ^ (n - 2 * k) * (-2) ^ k * (matchNum (n - 2 * k) k : R) := by
+  have h := thm_order_two_classes (hermF x) (hermite x) (hermPhi x) (by simp [hermPhi, matchNum])
+    (hermPhi_rec x) (fun N a ha => hermF_zero x N a ha) (hermite_rec_F x) n
+  simpa [hermite, hermPhi] using h
+
+/-- The classical explicit formula `H_n = n! ∑_m (-1)^m (2x)^{n-2m} / (m! (n-2m)!)`. -/
+theorem hermite_explicit {K : Type*} [Field K] [CharZero K] (x : K) (n : ℕ) :
+    hermite x n = n.factorial * ∑ k ∈ range (n / 2 + 1),
+      (-1) ^ k * (2 * x) ^ (n - 2 * k) / (k.factorial * (n - 2 * k).factorial) := by
+  rw [hermite_eq_sum_classes, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  rw [Finset.mem_range] at hk
+  obtain ⟨j, rfl⟩ : ∃ j, n = j + 2 * k := ⟨n - 2 * k, by omega⟩
+  rw [show j + 2 * k - 2 * k = j by omega]
+  have hm := matchNum_mul j k
+  have hk0 : (k.factorial : K) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
+  have hj0 : (j.factorial : K) ≠ 0 := Nat.cast_ne_zero.mpr j.factorial_ne_zero
+  have hm' : (matchNum j k : K) = (j + 2 * k).factorial / (2 ^ k * k.factorial * j.factorial) := by
+    rw [eq_div_iff (mul_ne_zero (mul_ne_zero (pow_ne_zero k two_ne_zero) hk0) hj0)]
+    exact_mod_cast hm
+  rw [hm', show (-2 : K) ^ k = (-1) ^ k * 2 ^ k by rw [← mul_pow]; norm_num]
+  field_simp
+
+theorem hermite_four (x : R) : hermite x 4 = 16 * x ^ 4 - 48 * x ^ 2 + 12 := by
+  simp [hermite]
+  ring
+
+theorem matchNum_four : matchNum 4 0 = 1 ∧ matchNum 2 1 = 6 ∧ matchNum 0 2 = 3 := by
+  simp [matchNum]
+
+/-! ### Legendre polynomials -/
+
+variable {K : Type*} [Field K] [CharZero K]
+
+/-- The Legendre polynomials, by Bonnet's recurrence `n P_n = (2n-1) x P_{n-1} - (n-1) P_{n-2}`. -/
+def legendre (x : K) : ℕ → K
+  | 0 => 1
+  | 1 => x
+  | n + 2 => ((2 * (n : K) + 3) * x * legendre x (n + 1) - ((n : K) + 1) * legendre x n)
+      / ((n : K) + 2)
+
+/-- Legendre's coefficients: `F(n,1) = (2n-1)x/n`, `F(n,2) = -(n-1)/n`. -/
+def legF (x : K) (N k : ℕ) : K :=
+  if k = 1 then (2 * (N : K) - 1) / N * x else if k = 2 then -((N : K) - 1) / N else 0
+
+omit [CharZero K] in
+theorem legF_zero (x : K) (N a : ℕ) (ha : 2 < a) : legF x N a = 0 := by
+  simp [legF, show a ≠ 1 by omega, show a ≠ 2 by omega]
+
+theorem legendre_rec_F (x : K) (n : ℕ) :
+    legendre x (n + 1) = ∑ k ∈ range (n + 1), legF x (n + 1) (k + 1) * legendre x (n - k) := by
+  rcases n with _ | n
+  · simp [legendre, legF]
+    ring
+  · rw [sum_range_two_support _ _ (legF_zero x)]
+    simp only [legendre, legF, ite_true, show (2 : ℕ) ≠ 1 by decide, ite_false]
+    have h : ((n : K) + 2) ≠ 0 := by exact_mod_cast (show n + 2 ≠ 0 by omega)
+    have h' : ((n : K) + 1 + 1) ≠ 0 := by exact_mod_cast (show n + 1 + 1 ≠ 0 by omega)
+    push_cast
+    field_simp
+    ring
+
+/-- Theorem 5's path form for the Legendre polynomials. -/
+theorem legendre_eq_sum_paths (x : K) (n : ℕ) :
+    legendre x n = ∑ l ∈ paths n, fpath (legF x) n l := by
+  have h := thm_variable_coefficients (legF x) (legendre x) (legendre_rec_F x) n
+  simpa [legendre] using h
+
+/-- The Legendre class sum `T(j,k) = (2j+2k)! / (2^{j+2k} j! k! (j+k)!)`. -/
+def legT (j k : ℕ) : K :=
+  ((2 * j + 2 * k).factorial : K) / (2 ^ (j + 2 * k) * j.factorial * k.factorial
+    * (j + k).factorial)
+
+def legPhi (x : K) (j k : ℕ) : K := (-1) ^ k * x ^ j * legT j k
+
+theorem legPhi_rec (x : K) (j k : ℕ) (hjk : j + k ≠ 0) :
+    legPhi x j k
+      = (if 0 < j then legF x (j + 2 * k) 1 * legPhi x (j - 1) k else 0)
+        + (if 0 < k then legF x (j + 2 * k) 2 * legPhi x j (k - 1) else 0) := by
+  have hf : ∀ m : ℕ, (m.factorial : K) ≠ 0 := fun m => Nat.cast_ne_zero.mpr m.factorial_ne_zero
+  rcases j with _ | j <;> rcases k with _ | k
+  · simp at hjk
+  · -- j = 0
+    have h1 : (k : K) + 1 ≠ 0 := Nat.cast_add_one_ne_zero k
+    have h2 : 2 * (k : K) + 1 + 1 ≠ 0 := by exact_mod_cast (show 2 * k + 1 + 1 ≠ 0 by omega)
+    have h3 := hf k
+    simp only [legPhi, legT, legF, lt_irrefl, ite_false, zero_add, Nat.succ_pos, ite_true,
+      Nat.add_sub_cancel, show (2 : ℕ) ≠ 1 by decide, mul_zero, add_zero, zero_mul]
+    rw [show 2 * (k + 1) = 2 * k + 1 + 1 by ring, Nat.factorial_succ (2 * k + 1),
+      Nat.factorial_succ (2 * k), Nat.factorial_succ k]
+    push_cast
+    field_simp
+    ring
+  · -- k = 0
+    have h1 : (j : K) + 1 ≠ 0 := Nat.cast_add_one_ne_zero j
+    have h3 := hf j
+    simp only [legPhi, legT, legF, lt_irrefl, ite_false, add_zero, Nat.succ_pos, ite_true,
+      Nat.add_sub_cancel, mul_zero, zero_mul, pow_zero, one_mul, Nat.factorial_zero,
+      Nat.cast_one, mul_one]
+    rw [show 2 * (j + 1) = 2 * j + 1 + 1 by ring, Nat.factorial_succ (2 * j + 1),
+      Nat.factorial_succ (2 * j), Nat.factorial_succ j]
+    push_cast
+    field_simp
+    ring
+  · have h1 : (j : K) + 1 ≠ 0 := Nat.cast_add_one_ne_zero j
+    have h2 : (k : K) + 1 ≠ 0 := Nat.cast_add_one_ne_zero k
+    have h3 : (j : K) + k + 1 + 1 ≠ 0 := by exact_mod_cast (show j + k + 1 + 1 ≠ 0 by omega)
+    have h4 : (j : K) + 1 + 2 * (k + 1) ≠ 0 := by
+      exact_mod_cast (show j + 1 + 2 * (k + 1) ≠ 0 by omega)
+    have h5 := hf j
+    have h6 := hf k
+    have h7 := hf (j + k + 1)
+    simp only [legPhi, legT, legF, Nat.succ_pos, ite_true, Nat.add_sub_cancel,
+      show (2 : ℕ) ≠ 1 by decide, ite_false]
+    rw [show 2 * (j + 1) + 2 * (k + 1) = (2 * j + 2 * k + 2) + 1 + 1 by ring,
+      show 2 * j + 2 * (k + 1) = 2 * j + 2 * k + 2 by ring,
+      show 2 * (j + 1) + 2 * k = 2 * j + 2 * k + 2 by ring,
+      show j + 1 + (k + 1) = (j + k + 1) + 1 by ring,
+      show j + (k + 1) = j + k + 1 by ring,
+      show j + 1 + k = j + k + 1 by ring,
+      Nat.factorial_succ (2 * j + 2 * k + 2 + 1), Nat.factorial_succ (2 * j + 2 * k + 2),
+      Nat.factorial_succ (j + k + 1), Nat.factorial_succ j, Nat.factorial_succ k]
+    push_cast
+    field_simp
+    ring
+
+/-- The class-sum form for the Legendre polynomials. -/
+theorem legendre_eq_sum_classes (x : K) (n : ℕ) :
+    legendre x n = ∑ k ∈ range (n / 2 + 1), (-1) ^ k * x ^ (n - 2 * k) * legT (n - 2 * k) k := by
+  have h := thm_order_two_classes (legF x) (legendre x) (legPhi x) (by simp [legPhi, legT])
+    (legPhi_rec x) (fun N a ha => legF_zero x N a ha) (legendre_rec_F x) n
+  simpa [legendre, legPhi] using h
+
+/-- The classical explicit formula `P_n = 2^{-n} ∑_m (-1)^m binom(n,m) binom(2n-2m,n) x^{n-2m}`. -/
+theorem legendre_explicit (x : K) (n : ℕ) :
+    legendre x n = (1 / 2 ^ n) * ∑ k ∈ range (n / 2 + 1),
+      (-1) ^ k * (n.choose k : K) * ((2 * n - 2 * k).choose n : K) * x ^ (n - 2 * k) := by
+  rw [legendre_eq_sum_classes, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  rw [Finset.mem_range] at hk
+  obtain ⟨j, rfl⟩ : ∃ j, n = j + 2 * k := ⟨n - 2 * k, by omega⟩
+  rw [show j + 2 * k - 2 * k = j by omega,
+    show 2 * (j + 2 * k) - 2 * k = 2 * j + 2 * k by omega,
+    Nat.cast_choose K (show k ≤ j + 2 * k by omega),
+    Nat.cast_choose K (show j + 2 * k ≤ 2 * j + 2 * k by omega),
+    show j + 2 * k - k = j + k by omega,
+    show 2 * j + 2 * k - (j + 2 * k) = j by omega, legT]
+  have hf : ∀ m : ℕ, (m.factorial : K) ≠ 0 := fun m => Nat.cast_ne_zero.mpr m.factorial_ne_zero
+  have h1 := hf j
+  have h2 := hf k
+  have h3 := hf (j + k)
+  have h4 := hf (j + 2 * k)
+  field_simp
+
+theorem legendre_four (x : K) : legendre x 4 = (35 * x ^ 4 - 30 * x ^ 2 + 3) / 8 := by
+  simp [legendre]
+  field_simp
+  ring
+
+end ClassSums
 
 end Manaian

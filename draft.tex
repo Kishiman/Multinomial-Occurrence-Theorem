@@ -113,7 +113,7 @@
 % abstract, keywords and Subject classification are optional.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{abstract}
-    This paper introduces a theorem providing an expression for linear homogeneous/non-homogeneous recursive sequences of finite/infinite order using a purely recursive function, the Manaian, expressible in terms of multinomials, occurrence sets (partitions) and the recurrence coefficients. The same function is then characterised as the coefficient sequence of a reciprocal formal power series, so that any sequence whose generating function is a reciprocal is reached by naming a series rather than by solving a recurrence. Through this framework we derive identities for the Bernoulli numbers, for the partition function by way of Euler's pentagonal recurrence, for the secant, Euler, tangent, Fubini and Gregory numbers, and for the Lucas sequences of the first and second kind. At general finite order the Manaian of the signed elementary symmetric polynomials is the complete homogeneous symmetric polynomial, and the companion expansion of the power sums is the Girard--Waring formula, which exhibits the closed forms of Lucas, of Chebyshev and of the $q$-integers as specialisations: these classical identities serve as checks on the framework, while the Bernoulli, partition-function and reciprocal-series expansions are offered as new in this form. The characterisation of the recursive function as the coefficient sequence of a reciprocal series, together with the applications that rest on it -- the partition function, the family of reciprocal series, the symmetric functions and power sums, and the addition formula for the Bernoulli numbers -- were developed with the assistance of Claude (Anthropic); the author's own contribution is the recursive function, the theorems of section~\ref{Multinomial-Occurrence-Theorem} and the applications to the Bernoulli numbers and to the Lucas sequences.
+    This paper introduces a theorem providing an expression for linear homogeneous/non-homogeneous recursive sequences of finite/infinite order using a purely recursive function, the Manaian, expressible in terms of multinomials, occurrence sets (partitions) and the recurrence coefficients. The same function is then characterised as the coefficient sequence of a reciprocal formal power series, so that any sequence whose generating function is a reciprocal is reached by naming a series rather than by solving a recurrence. Through this framework we derive identities for the Bernoulli numbers, for the partition function by way of Euler's pentagonal recurrence, for the secant, Euler, tangent, Fubini and Gregory numbers, and for the Lucas sequences of the first and second kind. At general finite order the Manaian of the signed elementary symmetric polynomials is the complete homogeneous symmetric polynomial, and the companion expansion of the power sums is the Girard--Waring formula, which exhibits the closed forms of Lucas, of Chebyshev and of the $q$-integers as specialisations: these classical identities serve as checks on the framework, while the Bernoulli, partition-function and reciprocal-series expansions are offered as new in this form. The characterisation of the recursive function as the coefficient sequence of a reciprocal series, together with the applications that rest on it -- the partition function, the family of reciprocal series, the symmetric functions and power sums, the addition formula for the Bernoulli numbers, and the class-sum form of the variable-coefficient theorem with its applications to the Bell numbers and to the Hermite and Legendre polynomials -- were developed with the assistance of Claude (Anthropic); the author's own contribution is the recursive function, the theorems of section~\ref{Multinomial-Occurrence-Theorem} and the applications to the Bernoulli numbers and to the Lucas sequences.
 \end{abstract}
 
 % Most people don't use these, so they are "commented out"
@@ -797,6 +797,41 @@ while $n-k_1-\dots-k_{|k|-1} > 0$ we continue to evaluate $u_{n-k_1-\dots-k_{|k|
 \end{align*}
 
 \end{proof}
+
+the occurrence-set form~\eqref{equation-homegenous-variable-os} needs permutation
+invariance, and section~\ref{applications-variable} shows that natural recurrences fail
+it. Without the hypothesis the paths can still be grouped by occurrence vector; what is
+lost is only that each group sums to its size times a common value. The groups are
+the sets $Occ^{-1}(o)$ defined above, the paths of $PATH(n)$ whose occurrence vector is
+$o$.
+
+\begin{proposition}\label{proposition-class-sum}
+let $u$ be as in theorem~\ref{theorem-5}, with no invariance assumed, and define for
+$o \in OS(n)$ the \emph{class sum}
+\begin{align*}
+F^{\Sigma}(o)&=\sum_{k \in Occ^{-1}(o)} F^{PATH}(k)\\
+\end{align*}
+then
+\begin{equation}\label{equation-class-sum}
+u(n)=u_0\sum_{o \in OS(n)} F^{\Sigma}(o)
+\end{equation}
+if moreover $F^{PATH}(k)=G(occ(k)) \cdot H(k)$ for some function $G$ of the occurrence
+vector alone, then $F^{\Sigma}(o)=G(o) \cdot c(o)$ with
+$c(o)=\sum_{k \in Occ^{-1}(o)} H(k)$. When $H \equiv 1$, $c(o)=\binom{\sum o}{o}$ and
+equation~\eqref{equation-class-sum} is equation~\eqref{equation-homegenous-variable-os}.
+\end{proposition}
+\begin{proof}
+the sets $Occ^{-1}(o)$, $o \in OS(n)$, partition $PATH(n)$, so
+equation~\eqref{equation-class-sum} is equation~\eqref{equation-homegenous-variable-path}
+summed class by class. The factor $G(o)$ is constant on $Occ^{-1}(o)$ and comes out of
+the class sum; for $H \equiv 1$ what remains counts the class, which is
+$\binom{\sum o}{o}$ by the lemma $\lvert Occ^{-1}(o) \rvert=\binom{\sum o}{o}$.
+\end{proof}
+the proposition is a regrouping and carries no content of its own. The content lies in
+evaluating $c(o)$, and the three applications that close
+section~\ref{applications-variable} are cases in which $H$ depends on the order of the
+path, so that theorem~\ref{theorem-5} gives the path form only, but $c(o)$ still has a
+closed form.
 \newpage
 % [FIX 33b] PROBLEM: the Complexity section had no label; FIX 33 refers to its addition formula.
 % [FIX 33b] OLD: \section{Complexity}
@@ -1639,6 +1674,173 @@ the smallest non-degenerate case is $n=m=2$, where the double sum has four terms
 \end{align*}
 and $4! \cdot \frac{-1}{720}=\frac{-1}{30}=B_4$.
 
+\subsection{Bell numbers: where invariance fails}\label{applications-bell}
+the Bernoulli numbers satisfy the invariance hypothesis of theorem~\ref{theorem-5}, and
+so far nothing in this paper shows that the hypothesis is needed. The Bell numbers
+show that it is. $Bell(n)$ counts the partitions of an $n$-element set into non-empty
+blocks; fixing the block that contains the element $n$, of size $j$, gives
+\cite{Comtet-combinatorics}
+\begin{align*}
+Bell(0)&=1\\
+Bell(n)&=\sum_{j=1}^{n}\binom{n-1}{j-1}Bell(n-j)&n>0\\
+\end{align*}
+which is theorem~\ref{theorem-5} with $F(n,k)=\binom{n-1}{k-1}$. With the partial sums
+$s_i=\sum_{j \leq i}k_j$ of the Bernoulli subsection the general factor is
+\begin{align*}
+F(n-s_{i-1},k_i)&=\frac{(n-s_{i-1}-1)!}{(k_i-1)!\,(n-s_i)!}
+=\frac{1}{(k_i-1)!} \cdot \frac{(n-s_{i-1})!}{(n-s_i)!} \cdot \frac{1}{n-s_{i-1}}\\
+\end{align*}
+the middle factor telescopes to $n!$ exactly as it did for the Bernoulli numbers, but
+the binomial is off by one and leaves a last factor that does not:
+\begin{equation}\label{bell-path}
+Bell(n)=n!\sum_{k \in PATH(n)}\prod_{i=1}^{|k|}\frac{1}{(k_i-1)!\,(n-s_{i-1})}
+\end{equation}
+the factor $\frac{1}{n-s_{i-1}}$ depends on how much of $n$ the earlier terms of the
+path have used, so it depends on their order. At $n=3$ the two orderings of $1+2$ give
+\begin{align*}
+F^{PATH}((1,2))&=F(3,1)F(2,2)=1 \cdot 1=1\\
+F^{PATH}((2,1))&=F(3,2)F(1,1)=2 \cdot 1=2\\
+\end{align*}
+so $F^{PATH}$ is not permutation invariant and no $F^{OS}$ exists.
+Equation~\eqref{equation-homegenous-variable-os}, applied regardless with $F^{OS}$ read
+off one of the two paths, gives $1+2 \cdot 1+1=4$ or $1+2 \cdot 2+1=6$, while
+$Bell(3)=5$. The path form~\eqref{bell-path} is what theorem~\ref{theorem-5} proves.
+
+proposition~\ref{proposition-class-sum} still regroups it. Each $F^{PATH}(k)$ is a
+count: $\prod_i \binom{n-s_{i-1}-1}{k_i-1}$ is the number of set partitions of
+$\{1,\cdots,n\}$ whose blocks, listed by decreasing largest element, have sizes
+$k_1,\cdots,k_{|k|}$. The first block contains $n$ and $k_1-1$ elements chosen among the
+other $n-1$, the next contains the largest element left, and so on. Every set partition
+is counted exactly once, under the path that lists its block sizes in that order. The
+class sum $F^{\Sigma}(o)$ therefore counts the set partitions with $o_j$ blocks of size
+$j$ for each $j$, which is $\frac{n!}{\prod_j (j!)^{o_j}\,o_j!}$
+\cite{Comtet-combinatorics}, and equation~\eqref{equation-class-sum} gives
+\begin{equation}\label{bell-os}
+Bell(n)=\sum_{o \in OS(n)}\frac{n!}{\prod_{j=1}^{n}(j!)^{o_j}\,o_j!}
+=\sum_{o \in OS(n)}\binom{\sum o}{o}\frac{n!}{(\sum o)!\,\prod_{j=1}^{n}(j!)^{o_j}}
+\end{equation}
+the second form has the shape of equation~\eqref{equation-homegenous-variable-os}, but
+its last factor is the average of $F^{PATH}$ over the class, not a value the class
+shares. Table~\ref{table-bell-4} shows the classes at $n=4$.
+
+\begin{table}[H]
+\centering
+\caption{The paths of $PATH(4)$ grouped by occurrence vector, with
+$F^{PATH}(k)=\prod_i \binom{n-s_{i-1}-1}{k_i-1}$. Within a class the values differ,
+which is the failure of invariance; the class sums are the numbers of set partitions of
+each type, and they add up to $Bell(4)=15$.}
+\label{table-bell-4}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lll}
+\toprule
+partition & paths and $F^{PATH}$ & $F^{\Sigma}(o)$\\
+\midrule
+$1+1+1+1$ & $(1,1,1,1) \mapsto 1$ & $1$\\
+$2+1+1$   & $(2,1,1) \mapsto 3$, $(1,2,1) \mapsto 2$, $(1,1,2) \mapsto 1$ & $6$\\
+$3+1$     & $(3,1) \mapsto 3$, $(1,3) \mapsto 1$ & $4$\\
+$2+2$     & $(2,2) \mapsto 3$ & $3$\\
+$4$       & $(4) \mapsto 1$ & $1$\\
+\midrule
+          & sum & $15$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+the comparison with the Fubini numbers of section~\ref{applications-reciprocal} is the
+point of the example. An ordered set partition is a composition together with a choice
+of elements, and the number of choices, $\frac{n!}{k_1! \cdots k_{|k|}!}$, does not
+depend on the order of the parts. An unordered set partition has to be listed in some
+canonical order before it can be matched with a path, and the canonical order is what
+breaks the symmetry.
+
+\subsection{Hermite polynomials}\label{applications-hermite}
+the (physicists') Hermite polynomials satisfy $H_0=1$, $H_1=2x$ and
+$H_n=2xH_{n-1}-2(n-1)H_{n-2}$ for $n \geq 2$ \cite{Abramowitz-Stegun}. The coefficient of
+$H_{n-2}$ vanishes at $n=1$, so a single rule covers every $n \geq 1$, and
+theorem~\ref{theorem-5} applies with
+\begin{align*}
+F(n,1)&=2x, & F(n,2)&=-2(n-1), & F(n,k)&=0 \quad (k \geq 3)\\
+\end{align*}
+only the paths of $PATH(n,2)$ contribute. Write $r_i=n-s_{i-1}$ for what remains of $n$
+before the $i^{th}$ step. A path with $m$ steps of size $2$ has $n-2m$ steps of size $1$,
+and
+\begin{align*}
+F^{PATH}(k)&=(2x)^{n-2m}(-2)^{m} \prod_{i:\,k_i=2}(r_i-1)\\
+\end{align*}
+the first two factors depend on the occurrence vector $o=(n-2m,m)$ alone; the product
+does not. At $n=3$ it is $1$ for the path $(1,2)$ and $2$ for $(2,1)$. In the notation of
+proposition~\ref{proposition-class-sum}, $G(o)=(2x)^{n-2m}(-2)^{m}$ and
+$c(o)=S(n,m)$, the sum of $\prod_{k_i=2}(r_i-1)$ over the $\binom{n-m}{m}$ paths of the
+class.
+
+$S(n,m)$ counts the matchings of $m$ disjoint pairs among $n$ points. Read a path from
+left to right with the points $1,\cdots,r_i$ still available: a step of size $1$ leaves
+the largest available point unmatched, and a step of size $2$ pairs it with one of the
+$r_i-1$ others. Every matching is produced exactly once, the path recording which largest
+points were paired and the product recording the partners. Choosing the $2m$ matched
+points and then pairing them gives
+\begin{align*}
+S(n,m)&=\binom{n}{2m}\frac{(2m)!}{2^{m}\,m!}=\frac{n!}{2^{m}\,m!\,(n-2m)!}\\
+\end{align*}
+and equation~\eqref{equation-class-sum} becomes
+\begin{equation}\label{hermite-os}
+H_n=\sum_{m=0}^{\lfloor n/2 \rfloor}(2x)^{n-2m}(-2)^{m}\frac{n!}{2^{m}\,m!\,(n-2m)!}
+=n!\sum_{m=0}^{\lfloor n/2 \rfloor}\frac{(-1)^{m}(2x)^{n-2m}}{m!\,(n-2m)!}
+\end{equation}
+which is the classical explicit formula \cite{Abramowitz-Stegun}. Here the framework
+derives it rather than checks against it: the only input beyond
+theorem~\ref{theorem-5} is the count of matchings. At $n=4$ the class $m=1$ has the
+paths $(2,1,1)$, $(1,2,1)$ and $(1,1,2)$ with products $3$, $2$ and $1$, so
+$S(4,1)=6$, while $S(4,0)=1$ and $S(4,2)=3$; this gives $H_4=16x^4-48x^2+12$.
+
+\subsection{Legendre polynomials}\label{applications-legendre}
+the Legendre polynomials satisfy $P_0=1$, $P_1=x$ and
+$nP_n=(2n-1)xP_{n-1}-(n-1)P_{n-2}$ for $n \geq 2$ \cite{Abramowitz-Stegun}. Dividing by
+$n$, which is again valid at $n=1$, gives theorem~\ref{theorem-5} with
+\begin{align*}
+F(n,1)&=\frac{2n-1}{n}x, & F(n,2)&=-\frac{n-1}{n}, & F(n,k)&=0 \quad (k \geq 3)\\
+\end{align*}
+now both step sizes carry a coefficient that depends on $r_i$, and
+\begin{align*}
+F^{PATH}(k)&=(-1)^{m}x^{n-2m}\prod_{i:\,k_i=1}\frac{2r_i-1}{r_i}\prod_{i:\,k_i=2}\frac{r_i-1}{r_i}\\
+\end{align*}
+with $G(o)=(-1)^{m}x^{n-2m}$ and $c(o)=T(n,m)$ the sum of the two products over the
+class. Unlike $S(n,m)$, $T(n,m)$ is a sum of fractions and has no evident combinatorial
+reading. It is evaluated instead through the recurrence obtained by splitting each path on
+its first step:
+\begin{align*}
+T(n,m)&=\frac{2n-1}{n}T(n-1,m)+\frac{n-1}{n}T(n-2,m-1), & T(0,0)&=1\\
+\end{align*}
+with $T(n,m)=0$ unless $0 \leq 2m \leq n$. The claim is
+\begin{align*}
+T(n,m)&=A(n,m)=\frac{1}{2^{n}}\binom{n}{m}\binom{2n-2m}{n}\\
+\end{align*}
+$A(0,0)=1$, and $A$ satisfies the same recurrence: from
+$\binom{n-1}{m}=\frac{n-m}{n}\binom{n}{m}$,
+$\binom{n-2}{m-1}=\frac{m(n-m)}{n(n-1)}\binom{n}{m}$ and the corresponding ratios for
+$\binom{2n-2m}{n}$,
+\begin{align*}
+\frac{2n-1}{n}A(n-1,m)&=A(n,m)\frac{(2n-1)(n-2m)}{n(2n-2m-1)}\\
+\frac{n-1}{n}A(n-2,m-1)&=A(n,m)\frac{2m(n-1)}{n(2n-2m-1)}\\
+\end{align*}
+and $(2n-1)(n-2m)+2m(n-1)=n(2n-2m-1)$, so the two terms add up to $A(n,m)$. At the edges
+$m=0$ and $2m=n$ one term vanishes on each side. Hence
+\begin{equation}\label{legendre-os}
+P_n=\frac{1}{2^{n}}\sum_{m=0}^{\lfloor n/2 \rfloor}(-1)^{m}\binom{n}{m}\binom{2n-2m}{n}x^{n-2m}
+\end{equation}
+the classical explicit formula \cite{Abramowitz-Stegun}. At $n=4$ the class $m=1$
+contributes $\frac{35}{24}+\frac{7}{6}+\frac{9}{8}=\frac{15}{4}$ from the paths
+$(1,1,2)$, $(1,2,1)$ and $(2,1,1)$, and with $T(4,0)=\frac{35}{8}$ and
+$T(4,2)=\frac{3}{8}$ the formula gives $P_4=\frac{35x^4-30x^2+3}{8}$.
+
+the three examples answer the question theorem~\ref{theorem-5} leaves open. Its
+invariance hypothesis is not idle: the Bell, Hermite and Legendre recurrences all fail
+it. Failing it does not reduce theorem~\ref{theorem-5} to the path form, since the class
+sums of proposition~\ref{proposition-class-sum} can still be evaluated. They were
+evaluated here by three different arguments, however: a bijection with set partitions,
+a count of matchings and a recurrence checked against the known closed form. A general
+criterion on $F$ under which $c(o)$ has a closed form is not offered here.
+
 \newpage
 \section{The reciprocal method}\label{applications-reciprocal}
 everything to this point has started from a recurrence: a sequence was given by the
@@ -2362,7 +2564,13 @@ axioms of Lean's logic (\texttt{propext}, \texttt{Classical.choice},
       form as a sum of multinomials over $OS(n-p+1,p)$, the value $2^{m-1}$ of
       $Man(m,(1,\cdots,1))$ for $p \geq m \geq 1$, the $p$-bonacci addition
       formula, and the tribonacci values $Man(4,(1,1,1))=7$ and
-      $Man(6,(1,1,1))=24$ used there.
+      $Man(6,(1,1,1))=24$ used there;
+\item proposition~\ref{proposition-class-sum}, and from it the occurrence-set
+      formula~\eqref{bell-os} for the Bell numbers and the explicit
+      formulas~\eqref{hermite-os} and~\eqref{legendre-os} for the Hermite and
+      Legendre polynomials, with the values of $H_4$ and $P_4$; the path form
+      of each of the three; and the failure of permutation invariance for the
+      Bell numbers at $n=3$.
 \end{itemize}
 The remaining results carry no machine guarantee. Not formalized are the
 addition formula for the Lucas sequences $U_n$ stated after
@@ -2373,6 +2581,10 @@ equations~\eqref{order-p-manaian} and~\eqref{p-bonacci-manaian} that eliminates
 $o_1$ and sums over $o_2,\cdots,o_p$ alone, the sum over $OS(n,p)$ it starts
 from being formalized; and the Narayana, Padovan and Perrin forms of
 table~\ref{table-order-p};
+the telescoped shape of equation~\eqref{bell-path}, its path form being
+formalized with the binomials $\binom{n-s_{i-1}-1}{k_i-1}$ left as they are;
+the readings of the Bell and Hermite class sums as numbers of set partitions
+and of matchings;
 definition~\ref{definition-reciprocal} and
 propositions~\ref{proposition-man-gf} and~\ref{proposition-reciprocal}; the
 identities of section~\ref{applications-reciprocal}, namely
@@ -2435,7 +2647,12 @@ routes agree on the result, and only the first is verified. The same holds for
 $F^{(p)}(n)=Man(n-p+1,(1,\cdots,1))$: it is proved by strong induction against
 definition~\eqref{definition-manaian-recursive-p} directly, not by instantiating
 theorem~\ref{theorem-finite-homogeneous}, whose double sum has a single
-surviving row when only one initial value is non-zero.
+surviving row when only one initial value is non-zero. The class sums of the
+Bell numbers and of the Hermite polynomials are likewise evaluated in the
+development by splitting each path on its first step, as is done above for the
+Legendre polynomials, and not by the bijections given in the text. The Bell
+numbers are there Mathlib's, defined by the recurrence, and the two families of
+polynomials are defined by their three-term recurrences.
 
 Equation~\eqref{partition-manaian} is checked against Mathlib's pentagonal
 number theorem, though not against it alone: Mathlib's generating function for

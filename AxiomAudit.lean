@@ -11,7 +11,7 @@ Run from the project root:
 
     lake env lean AxiomAudit.lean
 
-Every name below should report `[propext, Classical.choice, Quot.sound]` — Lean's three
+Every name below should report at most `[propext, Classical.choice, Quot.sound]` — Lean's three
 standard axioms — and nothing else. In particular no result carries `sorryAx`: the
 counting lemma `card_paths_with_parts` is proved, not assumed.
 
@@ -83,3 +83,26 @@ open Manaian
 #print axioms Manaian.pbonacci_add
 #print axioms Manaian.tribonacci_four
 #print axioms Manaian.tribonacci_six
+
+-- Theorem 5 without invariance: Bell, Hermite, Legendre
+#print axioms Manaian.thm_variable_coefficients_class
+#print axioms Manaian.classSum_eq_sum_occ
+#print axioms Manaian.classSum_factor
+#print axioms Manaian.classSum_of_invariant
+#print axioms Manaian.bell_eq_sum_paths
+#print axioms Manaian.bell_not_invariant
+#print axioms Manaian.classSum_bell
+#print axioms Manaian.bell_eq_sum_classes
+#print axioms Manaian.bell_class_closed
+#print axioms Manaian.bell_eq_sum_os
+#print axioms Manaian.thm_order_two_classes
+#print axioms Manaian.hermite_eq_sum_paths
+#print axioms Manaian.matchNum_mul
+#print axioms Manaian.hermite_eq_sum_classes
+#print axioms Manaian.hermite_explicit
+#print axioms Manaian.hermite_four
+#print axioms Manaian.matchNum_four
+#print axioms Manaian.legendre_eq_sum_paths
+#print axioms Manaian.legendre_eq_sum_classes
+#print axioms Manaian.legendre_explicit
+#print axioms Manaian.legendre_four
